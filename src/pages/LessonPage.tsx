@@ -4,6 +4,7 @@ import { courses, getLesson } from '../lib/content'
 import { NotFound } from '../App'
 import { mdxComponents } from '../components/mdxComponents'
 import { useProgressContext } from '../lib/progress'
+import { ConnectionsPanel } from '../components/Connection'
 
 export default function LessonPage() {
   const { course = '', slug = '' } = useParams()
@@ -35,6 +36,7 @@ export default function LessonPage() {
           )}
         </p>
       )}
+      <ConnectionsPanel lesson={lesson} />
       <nav className="prevnext">
         {prev ? <Link to={`/${course}/${prev.slug}`}>← {prev.title}</Link> : <span />}
         {next && <Link to={`/${course}/${next.slug}`}>{next.title} →</Link>}

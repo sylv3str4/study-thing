@@ -24,3 +24,10 @@ for (const p of problems.filter((q) => q.type !== 'self'))
   test(`${p.file} ${p.id} answer parses`, () => {
   expect(parseAnswer(p.answer ?? '', p.type as AnswerType)).toEqual({ ok: true })
   })
+
+test('every <Connection to> points at an existing lesson', async () => {
+  const { allLessons } = await import('./content')
+  const keys = new Set(allLessons.map((l) => `${l.course}/${l.slug}`))
+  const broken = allLessons.flatMap((l) => l.connections.filter((k) => !keys.has(k)).map((k) => `${l.course}/${l.slug} -> ${k}`))
+  expect(broken).toEqual([])
+})

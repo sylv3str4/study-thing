@@ -8,6 +8,8 @@ export type Lesson = {
   unit?: string
   week?: number
   problemIds: string[]
+  /** "course/slug" targets of <Connection to=...> in this lesson. */
+  connections: string[]
   Component: ComponentType
 }
 export type Course = { id: 'calc1' | 'linalg'; title: string; lessons: Lesson[] }
@@ -22,13 +24,29 @@ export function extractProblemIds(raw: string): string[] {
   return [...raw.matchAll(/<Problem\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1])
 }
 
+export function extractConnections(raw: string): string[] {
+  return [...new Set([...raw.matchAll(/<Connection\b[^>]*?\bto="([^"]+)"/g)].map((m) => m[1]))]
+}
+
+type Linkable = { course: string; slug: string; connections: string[] }
+const key = (l: Linkable) => `${l.course}/${l.slug}`
+
+/** Lessons this one points to, and lessons that point to it. */
+export function linksFor<T extends Linkable>(lesson: T, all: T[]): { outgoing: T[]; incoming: T[] } {
+  const byKey = new Map(all.map((l) => [key(l), l]))
+  return {
+    outgoing: lesson.connections.map((k) => byKey.get(k)).filter((l): l is T => !!l),
+    incoming: all.filter((l) => l !== lesson && l.connections.includes(key(lesson))),
+  }
+}
+
 type LessonModule = { default: ComponentType; frontmatter?: Record<string, unknown> }
 const modules = import.meta.glob<LessonModule>('/content/**/*.mdx', { eager: true })
 const raws = import.meta.glob<string>('/content/**/*.mdx', { eager: true, query: '?raw', import: 'default' })
 
-const COURSE_TITLES = { calc1: 'Calculus 1', linalg: 'Linear Algebra' } as const
+export const COURSE_TITLES: Record<string, string> = { calc1: 'Calculus 1', linalg: 'Linear Algebra' }
 
-export const courses: Course[] = (Object.keys(COURSE_TITLES) as Course['id'][]).map((id) => ({
+export const courses: Course[] = (Object.keys(COURSE_TITLES) as Course["id"][]).map((id) => ({
   id,
   title: COURSE_TITLES[id],
   lessons: Object.entries(modules)
@@ -43,6 +61,7 @@ export const courses: Course[] = (Object.keys(COURSE_TITLES) as Course['id'][]).
         unit: fm.unit as string | undefined,
         week: fm.week as number | undefined,
         problemIds: extractProblemIds(raws[path] ?? ''),
+        connections: extractConnections(raws[path] ?? ''),
         Component: mod.default,
       }
     })
@@ -53,3 +72,5 @@ export const courses: Course[] = (Object.keys(COURSE_TITLES) as Course['id'][]).
 export function getLesson(course: string, slug: string): Lesson | undefined {
   return courses.find((c) => c.id === course)?.lessons.find((l) => l.slug === slug)
 }
+
+export const allLessons = courses.flatMap((c) => c.lessons)
