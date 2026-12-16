@@ -1,0 +1,32 @@
+import { MDXProvider } from '@mdx-js/react'
+import { Link, useParams } from 'react-router-dom'
+import { courses, getLesson } from '../lib/content'
+import { NotFound } from '../App'
+
+export default function LessonPage() {
+  const { course = '', slug = '' } = useParams()
+  const lesson = getLesson(course, slug)
+  if (!lesson) return <NotFound />
+  const lessons = courses.find((c) => c.id === course)!.lessons
+  const i = lessons.indexOf(lesson)
+  const prev = lessons[i - 1]
+  const next = lessons[i + 1]
+  const { Component } = lesson
+  return (
+    <main className="lesson">
+      <nav className="crumbs">
+        <Link to={`/${course}`}>← {courses.find((c) => c.id === course)!.title}</Link>
+        {lesson.week != null && <span className="badge">Week {lesson.week}</span>}
+      </nav>
+      <article>
+        <MDXProvider components={{}}>
+          <Component />
+        </MDXProvider>
+      </article>
+      <nav className="prevnext">
+        {prev ? <Link to={`/${course}/${prev.slug}`}>← {prev.title}</Link> : <span />}
+        {next && <Link to={`/${course}/${next.slug}`}>{next.title} →</Link>}
+      </nav>
+    </main>
+  )
+}
