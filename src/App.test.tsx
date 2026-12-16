@@ -58,3 +58,27 @@ test('lesson page shows its title immediately while the body loads, in the same 
   await waitFor(() => expect(container.querySelectorAll('article p').length).toBeGreaterThan(0))
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(h1.textContent)
 })
+
+test('Back returns to where you were scrolled; new pages open at the top', async () => {
+  const { fireEvent, act } = await import('@testing-library/react')
+  const { useNavigate } = await import('react-router-dom')
+  let y = 0
+  Object.defineProperty(window, 'scrollY', { configurable: true, get: () => y })
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(((_x: number, top: number) => {
+    y = top
+    return Promise.resolve()
+  }) as never)
+  let nav!: ReturnType<typeof useNavigate>
+  const Grab = () => {
+    nav = useNavigate()
+    return null
+  }
+  render(<MemoryRouter initialEntries={['/calc1']}><App /><Grab /></MemoryRouter>)
+  y = 600
+  fireEvent.scroll(window)
+  fireEvent.click(screen.getAllByRole('link', { name: /Limits/ })[0])
+  expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+  await act(async () => nav(-1))
+  await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith(0, 600))
+  scrollTo.mockRestore()
+})

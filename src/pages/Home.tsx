@@ -24,7 +24,7 @@ export default function Home() {
           const s = summarize(statuses, c)
           const next = nextLesson(statuses, c)
           const units = [...new Set(c.lessons.map((l) => l.unit).filter(Boolean))]
-          const started = user && s.lessonsDone > 0
+          const started = s.lessonsDone > 0
           const titleId = `course-${c.id}`
           return (
             <article key={c.id} className="course-card" aria-labelledby={titleId}>
@@ -35,7 +35,7 @@ export default function Home() {
               <p className="meta">
                 {units.length} units · {c.lessons.length} lessons · {s.problemsTotal} problems
               </p>
-              {user && (
+              {(user || started || s.problemsCorrect > 0) && (
                 <div className="progress">
                   <div
                     role="progressbar"

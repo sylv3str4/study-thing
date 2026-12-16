@@ -43,9 +43,42 @@ test('surfaces save errors', async () => {
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/boom/))
 })
 
-test('without a client, save is a no-op and nothing breaks', async () => {
+test('without a client, nothing breaks', async () => {
+  localStorage.clear()
   render(<ProgressProvider client={null}><Probe /></ProgressProvider>)
   await act(() => ctx.save('p1', 'correct'))
-  expect(ctx.statuses.size).toBe(0)
   expect(screen.getByText('anon')).toBeInTheDocument()
+})
+
+describe('logged out: progress kept on this device', () => {
+  beforeEach(() => localStorage.clear())
+
+  test('saves to localStorage and survives a remount', async () => {
+    const { unmount } = render(<ProgressProvider client={null}><Probe /></ProgressProvider>)
+    await act(() => ctx.save('p1', 'correct'))
+    expect(ctx.statuses.get('p1')).toBe('correct')
+    unmount()
+    render(<ProgressProvider client={null}><Probe /></ProgressProvider>)
+    expect(ctx.statuses.get('p1')).toBe('correct')
+  })
+
+  test('ignores corrupt or unknown stored values', () => {
+    localStorage.setItem('study-progress', JSON.stringify({ p1: 'correct', p2: 'hacked', p3: 7 }))
+    render(<ProgressProvider client={null}><Probe /></ProgressProvider>)
+    expect([...ctx.statuses]).toEqual([['p1', 'correct']])
+    localStorage.setItem('study-progress', '{not json')
+    render(<ProgressProvider client={null}><Probe /></ProgressProvider>)
+    expect(ctx.statuses.size).toBe(0)
+  })
+
+  test('on sign-in, local progress is merged up without downgrading, then cleared', async () => {
+    localStorage.setItem('study-progress', JSON.stringify({ p1: 'attempted', p2: 'correct' }))
+    const { client, upsert } = fakeClient([{ item_id: 'p1', status: 'correct' }])
+    render(<ProgressProvider client={client}><Probe /></ProgressProvider>)
+    await screen.findByText('me@x.com')
+    await waitFor(() => expect(ctx.statuses.get('p2')).toBe('correct'))
+    expect(ctx.statuses.get('p1')).toBe('correct')
+    expect(upsert).toHaveBeenCalledWith([expect.objectContaining({ item_id: 'p2', status: 'correct' })])
+    expect(localStorage.getItem('study-progress')).toBeNull()
+  })
 })

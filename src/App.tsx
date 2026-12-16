@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import Home from './pages/Home'
 import CoursePage from './pages/CoursePage'
 import LessonPage from './pages/LessonPage'
@@ -31,25 +31,48 @@ function TopBar() {
             {user.email} <button onClick={() => void supabase!.auth.signOut()}>Log out</button>
           </span>
         ) : (
-          <Link to="/login">Log in to save progress</Link>
+          <Link to="/login">Log in to sync progress</Link>
         ))}
     </header>
   )
 }
 
-// BrowserRouter keeps the old scroll position; a new lesson should open at its top.
-function ScrollToTop() {
-  const { pathname } = useLocation()
+// New pages open at the top; Back/Forward return to where the reader was. Positions are kept per history entry.
+// shortcut: in memory only, so after a reload Back opens at the top; use sessionStorage if that bites.
+const scrollPositions = new Map<string, number>()
+
+function ScrollManager() {
+  const { key } = useLocation()
+  const navType = useNavigationType()
+  const current = useRef(key)
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    history.scrollRestoration = 'manual'
+    const onScroll = () => {
+      scrollPositions.set(current.current, window.scrollY)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  useLayoutEffect(() => {
+    current.current = key
+    const target = navType === 'POP' ? (scrollPositions.get(key) ?? 0) : 0
+    // A lesson body may still be loading, so the page can be too short to reach the target yet: retry for ~2s.
+    let tries = 0
+    let frame = 0
+    const go = () => {
+      window.scrollTo(0, target)
+      if (Math.abs(window.scrollY - target) > 1 && tries++ < 120) frame = requestAnimationFrame(go)
+    }
+    go()
+    return () => cancelAnimationFrame(frame)
+  }, [key, navType])
   return null
 }
 
 export default function App() {
   return (
     <ProgressProvider>
-      <ScrollToTop />
+      <ScrollManager />
       <TopBar />
       <Routes>
         <Route path="/" element={<Home />} />

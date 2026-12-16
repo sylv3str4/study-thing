@@ -5,9 +5,31 @@ import { nextStatus, ProgressContext, type Status } from '../lib/progress'
 
 type User = { id: string; email?: string }
 
+// Logged out (or no Supabase configured), progress lives in this browser and is merged into the account on sign-in.
+const LOCAL_KEY = 'study-progress'
+const STATUSES = new Set<string>(['attempted', 'correct', 'done'])
+
+function readLocal(): Map<string, Status> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '{}')
+    if (!raw || typeof raw !== 'object') return new Map()
+    return new Map(Object.entries(raw).filter((e): e is [string, Status] => typeof e[1] === 'string' && STATUSES.has(e[1])))
+  } catch {
+    return new Map()
+  }
+}
+
+function writeLocal(m: Map<string, Status>) {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(Object.fromEntries(m)))
+  } catch {
+    // storage full or blocked (private mode): progress stays in memory for this visit
+  }
+}
+
 export default function ProgressProvider({ client = supabase, children }: { client?: SupabaseClient | null; children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [statuses, setStatuses] = useState<Map<string, Status>>(new Map())
+  const [statuses, setStatuses] = useState<Map<string, Status>>(readLocal)
   const [error, setError] = useState<string | null>(null)
   const statusesRef = useRef(statuses)
   statusesRef.current = statuses
@@ -18,11 +40,24 @@ export default function ProgressProvider({ client = supabase, children }: { clie
     const apply = async (u: User | null) => {
       if (!active) return
       setUser(u)
-      if (!u) return setStatuses(new Map())
+      if (!u) return setStatuses(readLocal())
       const { data, error } = await client.from('progress').select('item_id, status')
       if (!active) return
       if (error) return setError(`Could not load progress: ${error.message}`)
-      setStatuses(new Map((data ?? []).map((r) => [r.item_id as string, r.status as Status])))
+      const server = new Map((data ?? []).map((r) => [r.item_id as string, r.status as Status]))
+      const ups = [...readLocal()]
+        .map(([id, st]) => [id, nextStatus(server.get(id), st)] as const)
+        .filter(([id, st]) => st !== server.get(id))
+      for (const [id, st] of ups) server.set(id, st)
+      setStatuses(server)
+      if (ups.length) {
+        const now = new Date().toISOString()
+        const { error: upErr } = await client.from('progress').upsert(ups.map(([item_id, status]) => ({ item_id, status, updated_at: now })))
+        if (!active) return
+        // keep the local copy if the upload failed, so the next sign-in retries it
+        if (upErr) return setError(`Progress from this device not saved: ${upErr.message}`)
+      }
+      localStorage.removeItem(LOCAL_KEY)
     }
     void client.auth.getSession().then(({ data }) => apply(data.session?.user ?? null))
     const { data } = client.auth.onAuthStateChange((_event, session) => void apply(session?.user ?? null))
@@ -34,11 +69,13 @@ export default function ProgressProvider({ client = supabase, children }: { clie
 
   const save = useCallback(
     async (itemId: string, status: Status) => {
-      if (!client || !user) return
       const prev = statusesRef.current.get(itemId)
       const next = nextStatus(prev, status)
       if (next === prev) return
-      setStatuses((m) => new Map(m).set(itemId, next))
+      const updated = new Map(statusesRef.current).set(itemId, next)
+      statusesRef.current = updated
+      setStatuses(updated)
+      if (!client || !user) return writeLocal(updated)
       const { error } = await client.from('progress').upsert({ item_id: itemId, status: next, updated_at: new Date().toISOString() })
       if (error) setError(`Progress not saved: ${error.message}`)
     },
