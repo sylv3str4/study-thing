@@ -5,6 +5,14 @@ import Connection from './Connection'
 import TangentLine from '../sims/calc/TangentLine'
 import RiemannSum from '../sims/calc/RiemannSum'
 import LimitZoom from '../sims/calc/LimitZoom'
+import FunctionPlayground from '../sims/calc/FunctionPlayground'
+import CriticalPoints from '../sims/calc/CriticalPoints'
+import NewtonMethod from '../sims/calc/NewtonMethod'
+import Accumulation from '../sims/calc/Accumulation'
+import AreaBetween from '../sims/calc/AreaBetween'
+import SlopeField from '../sims/calc/SlopeField'
+import PartialSums from '../sims/calc/PartialSums'
+import TaylorPoly from '../sims/calc/TaylorPoly'
 import MatrixTransform from '../sims/linalg/MatrixTransform'
 import VectorPlayground from '../sims/linalg/VectorPlayground'
 import NormBall from '../sims/linalg/NormBall'
@@ -21,6 +29,6 @@ import LowRankImage from '../sims/linalg/LowRankImage'
 import Dynamics from '../sims/linalg/Dynamics'
 
 export const mdxComponents: Record<string, ComponentType<any>> = {
-  Problem, Solution, Example, Connection, TangentLine, RiemannSum, LimitZoom, MatrixTransform,
+  Problem, Solution, Example, Connection, TangentLine, RiemannSum, LimitZoom, FunctionPlayground, CriticalPoints, NewtonMethod, Accumulation, AreaBetween, SlopeField, PartialSums, TaylorPoly, MatrixTransform,
   VectorPlayground, NormBall, HyperplaneGradient, SpanBasis, GramSchmidt, LinearSystem2D, LeastSquaresFit, LSClassifier, TradeoffCurve, ConstrainedLS, PCACloud, LowRankImage, Dynamics,
 }
