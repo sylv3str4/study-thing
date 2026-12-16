@@ -1,0 +1,226 @@
+---
+title: Techniques of integration
+order: 13
+unit: Techniques of integration
+---
+
+# Techniques of integration
+
+FTC 2 turns every definite integral into a search for an antiderivative, but the basic table only covers simple integrands. This lesson collects the main tools for rewriting an integral into one you can do: substitution, integration by parts, trigonometric integrals, trigonometric substitution and partial fractions.
+
+## The substitution rule
+
+Substitution is the chain rule run backwards. If $u = g(x)$ is differentiable and $f$ is continuous on its range, then
+
+$$
+\int f\big(g(x)\big)\,g'(x)\,dx = \int f(u)\,du .
+$$
+
+In practice: choose $u$ as an "inside" function whose derivative also appears (up to a constant), write $du = g'(x)\,dx$, and rewrite everything in $u$.
+
+<Example title="Applying substitution">
+$\int x^3\cos(x^4 + 2)\,dx$: let $u = x^4 + 2$, so $du = 4x^3\,dx$ and $x^3\,dx = \tfrac14 du$:
+
+$$
+\int \cos u\cdot\tfrac14\,du = \tfrac14\sin u + C = \tfrac14\sin(x^4 + 2) + C .
+$$
+</Example>
+
+**Definite integrals: change the limits.** With $u = g(x)$,
+
+$$
+\int_a^b f\big(g(x)\big)\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du ,
+$$
+
+so you never have to return to $x$.
+
+<Example title="Change the limits">
+$\int_0^4 \sqrt{2x+1}\,dx$: let $u = 2x + 1$, $dx = \tfrac12 du$; $x = 0 \to u = 1$ and $x = 4 \to u = 9$:
+
+$$
+\tfrac12\int_1^9 u^{1/2}\,du = \tfrac12\cdot\tfrac23\Big[u^{3/2}\Big]_1^9 = \tfrac13(27 - 1) = \tfrac{26}{3}.
+$$
+</Example>
+
+**Symmetry.** If $f$ is even, $\int_{-a}^a f = 2\int_0^a f$. If $f$ is odd, $\int_{-a}^a f = 0$. For example $\int_{-1}^1 \frac{\tan x}{1 + x^2 + x^4}\,dx = 0$ because the integrand is odd.
+
+## Integration by parts
+
+Integrate the product rule $(fg)' = f'g + fg'$ and rearrange. With $u = f(x)$ and $v = g(x)$:
+
+$$
+\int u\,dv = uv - \int v\,du, \qquad \int_a^b u\,dv = \Big[uv\Big]_a^b - \int_a^b v\,du .
+$$
+
+**Choosing $u$ and $dv$.** The goal is a simpler $\int v\,du$. Pick $u$ to be a factor that gets simpler when differentiated (a polynomial, $\ln x$, $\tan^{-1}x$) and $dv$ to be something you can integrate ($e^x$, $\sin x$, $\cos x$). A bad choice makes the new integral harder.
+
+<Example title="A product of algebraic and trigonometric factors">
+$\int x\sin x\,dx$: take $u = x$, $dv = \sin x\,dx$, so $du = dx$, $v = -\cos x$:
+
+$$
+\int x\sin x\,dx = -x\cos x + \int\cos x\,dx = -x\cos x + \sin x + C .
+$$
+
+Choosing $u = \sin x$, $dv = x\,dx$ would give $\int \tfrac{x^2}{2}\cos x\,dx$, which is worse.
+</Example>
+
+<Example title="A hidden product">
+$\int \ln x\,dx$: take $u = \ln x$, $dv = dx$, so $du = \tfrac1x dx$, $v = x$:
+
+$$
+\int\ln x\,dx = x\ln x - \int 1\,dx = x\ln x - x + C .
+$$
+</Example>
+
+<Example title="Repeated integration by parts">
+$\int x^2 e^x\,dx$: with $u = x^2$, $dv = e^x dx$ we get $x^2 e^x - \int 2x e^x\,dx$. Apply parts again with $u = 2x$: $\int 2xe^x\,dx = 2xe^x - 2e^x$. So
+
+$$
+\int x^2 e^x\,dx = e^x(x^2 - 2x + 2) + C .
+$$
+</Example>
+
+## Trigonometric integrals
+
+For $\int \sin^m x\cos^n x\,dx$:
+
+- **An odd power of cosine:** save one $\cos x$, turn the rest into sines with $\cos^2 x = 1 - \sin^2 x$, and substitute $u = \sin x$.
+- **An odd power of sine:** save one $\sin x$, use $\sin^2 x = 1 - \cos^2 x$, and substitute $u = \cos x$.
+- **Both powers even:** use the half-angle identities $\sin^2 x = \tfrac12(1 - \cos 2x)$ and $\cos^2 x = \tfrac12(1 + \cos 2x)$.
+
+<Example title="An odd power of cosine">
+$\int\cos^3 x\,dx = \int (1 - \sin^2 x)\cos x\,dx$. With $u = \sin x$: $\int (1 - u^2)\,du = \sin x - \tfrac13\sin^3 x + C$.
+</Example>
+
+<Example title="An even power">
+$\int_0^\pi \sin^2 x\,dx = \tfrac12\int_0^\pi (1 - \cos 2x)\,dx = \tfrac12\Big[x - \tfrac12\sin 2x\Big]_0^\pi = \tfrac{\pi}{2}$.
+</Example>
+
+For $\int \tan^m x\sec^n x\,dx$ the same idea applies: with an even power of secant save $\sec^2 x$ and use $u = \tan x$; with an odd power of tangent save $\sec x\tan x$ and use $u = \sec x$. The identity is $\sec^2 x = 1 + \tan^2 x$.
+
+## Trigonometric substitution
+
+Square roots of quadratics simplify with a trigonometric substitution, which turns them into a single trig function:
+
+$$
+\sqrt{a^2 - x^2}:\ x = a\sin\theta, \qquad \sqrt{a^2 + x^2}:\ x = a\tan\theta, \qquad \sqrt{x^2 - a^2}:\ x = a\sec\theta .
+$$
+
+Afterwards, return to $x$ with a right triangle: for $x = a\sin\theta$, the sides are $x$ (opposite), $a$ (hypotenuse) and $\sqrt{a^2 - x^2}$ (adjacent).
+
+<Example title="Area enclosed by an ellipse">
+The ellipse $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$ has area $4\cdot\frac{b}{a}\int_0^a \sqrt{a^2 - x^2}\,dx$. Put $x = a\sin\theta$, $dx = a\cos\theta\,d\theta$; $x: 0\to a$ becomes $\theta: 0 \to \pi/2$:
+
+$$
+\frac{4b}{a}\int_0^{\pi/2} a^2\cos^2\theta\,d\theta = 4ab\cdot\frac{\pi}{4} = \pi ab .
+$$
+
+When $a = b = r$ this is the area of a circle, $\pi r^2$.
+</Example>
+
+## Partial fractions
+
+To integrate a rational function $P(x)/Q(x)$:
+
+1. **Check the degrees.** If $\deg P \ge \deg Q$, divide first, leaving a polynomial plus a proper fraction.
+2. **Factor $Q$** into linear factors and irreducible quadratics.
+3. **Decompose:**
+   - a distinct linear factor $(ax + b)$ contributes $\frac{A}{ax + b}$;
+   - a repeated factor $(ax + b)^r$ contributes $\frac{A_1}{ax + b} + \cdots + \frac{A_r}{(ax + b)^r}$;
+   - an irreducible quadratic $ax^2 + bx + c$ contributes $\frac{Ax + B}{ax^2 + bx + c}$, which integrates to a logarithm plus an arctangent.
+4. **Find the constants**, by matching coefficients or plugging in convenient $x$ values, then integrate each piece.
+
+<Example title="Integrating a decomposition">
+$\int\frac{5x - 4}{2x^2 + x - 1}\,dx$. Factor: $2x^2 + x - 1 = (2x - 1)(x + 1)$. Write $\frac{5x - 4}{(2x-1)(x+1)} = \frac{A}{2x - 1} + \frac{B}{x + 1}$, so $5x - 4 = A(x+1) + B(2x - 1)$.
+
+- $x = -1$: $-9 = -3B$, so $B = 3$.
+- $x = \tfrac12$: $-\tfrac32 = \tfrac32 A$, so $A = -1$.
+
+$$
+\int\left(\frac{-1}{2x - 1} + \frac{3}{x + 1}\right)dx = -\tfrac12\ln|2x - 1| + 3\ln|x + 1| + C .
+$$
+</Example>
+
+<Example title="The arctangent term">
+$\int\frac{dx}{x^2 + 4} = \tfrac12\tan^{-1}\!\left(\tfrac x2\right) + C$, from the formula $\int\frac{dx}{x^2 + a^2} = \frac1a\tan^{-1}\frac xa + C$.
+</Example>
+
+## A practical strategy
+
+1. **Simplify** the integrand algebraically or with an identity.
+2. Look for an **obvious substitution** (an inner function whose derivative is present).
+3. **Classify by form:** a product of unlike factors suggests parts; powers of trig functions suggest the trig rules; $\sqrt{\pm x^2 \pm a^2}$ suggests trig substitution; a rational function suggests partial fractions.
+4. **Try again:** rewrite, combine methods, or use a table or computer algebra, and always check by differentiating.
+
+## Practice
+
+<Problem id="calc1-13-1" type="expr" answer="(e^(x^2) - 1)/2">
+(Set 12–14 #1a) Find $\int x e^{x^2}\,dx$. Give the antiderivative $F$ with $F(0) = 0$.
+
+<Solution>
+Let $u = x^2$, $du = 2x\,dx$: $\int xe^{x^2}\,dx = \tfrac12\int e^u\,du = \tfrac12 e^{x^2} + C$. $F(0) = \tfrac12 + C = 0$ gives $C = -\tfrac12$, so $F(x) = \tfrac12\left(e^{x^2} - 1\right)$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-13-2" type="expr" answer="cos(x)^5/5 - cos(x)^3/3 + 2/15">
+(Set 12–14 #1e) Find $\int\sin^3 x\cos^2 x\,dx$. Give the antiderivative $F$ with $F(0) = 0$.
+
+<Solution>
+The power of sine is odd: save one $\sin x$ and convert $\sin^2 x = 1 - \cos^2 x$. With $u = \cos x$, $du = -\sin x\,dx$:
+
+$$
+\int (1 - \cos^2 x)\cos^2 x\sin x\,dx = -\int (u^2 - u^4)\,du = -\frac{\cos^3 x}{3} + \frac{\cos^5 x}{5} + C .
+$$
+
+At $x = 0$: $-\tfrac13 + \tfrac15 + C = 0$, so $C = \tfrac{2}{15}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-13-3" type="vector" answer="[2, -1]">
+(Set 12–14 #1f) Write $\dfrac{x - 9}{(x + 5)(x - 2)} = \dfrac{A}{x + 5} + \dfrac{B}{x - 2}$ and give $[A, B]$. Then write down the integral.
+
+<Solution>
+$x - 9 = A(x - 2) + B(x + 5)$.
+
+- $x = -5$: $-14 = -7A$, so $A = 2$.
+- $x = 2$: $-7 = 7B$, so $B = -1$.
+
+Hence $\displaystyle\int\frac{x - 9}{(x + 5)(x - 2)}\,dx = 2\ln|x + 5| - \ln|x - 2| + C$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-13-4" type="number" answer="85000/21">
+(Set 12–14 #3) Calculators are produced at the rate $\dfrac{dx}{dt} = 5000\left(1 - \dfrac{100}{(t + 10)^2}\right)$ per week, $t$ weeks after the start. How many are produced from the beginning of the third week to the end of the fourth week? Give the exact value (a fraction) or a decimal.
+
+<Solution>
+The third week begins at $t = 2$ and the fourth ends at $t = 4$. With $u = t + 10$, $\int\frac{100}{(t+10)^2}dt = -\frac{100}{t + 10}$, so
+
+$$
+\int_2^4 5000\left(1 - \frac{100}{(t+10)^2}\right)dt = 5000\Big[t + \frac{100}{t + 10}\Big]_2^4 = 5000\left(2 + \frac{100}{14} - \frac{100}{12}\right) = \frac{85000}{21} \approx 4047.6,
+$$
+
+that is about 4048 calculators.
+</Solution>
+</Problem>
+
+<Problem id="calc1-13-5" type="expr" answer="2 - e^(-x)*(x^2 + 2x + 2)">
+(Set 12–14 #4) A particle moves with velocity $v(t) = t^2e^{-t}$ m/s. How far does it travel during the first $x$ seconds? (Answer as a function of $x$.)
+
+<Solution>
+$v \ge 0$, so distance is $\int_0^x t^2e^{-t}\,dt$. Parts twice (with $u = t^2$, then $u = 2t$, and $dv = e^{-t}dt$):
+
+$$
+\int t^2e^{-t}\,dt = -t^2e^{-t} + \int 2te^{-t}\,dt = -t^2e^{-t} - 2te^{-t} - 2e^{-t} + C = -e^{-t}(t^2 + 2t + 2) + C.
+$$
+
+Evaluating from $0$ to $x$: $-e^{-x}(x^2 + 2x + 2) + 2$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Substitution reverses the chain rule; for definite integrals, change the limits along with the variable.
+- Integration by parts, $\int u\,dv = uv - \int v\,du$, reverses the product rule; choose $u$ to simplify when differentiated.
+- Odd powers of sine or cosine: save one factor and substitute; even powers: half-angle identities.
+- $\sqrt{a^2 - x^2}$, $\sqrt{a^2 + x^2}$, $\sqrt{x^2 - a^2}$ call for $x = a\sin\theta$, $a\tan\theta$, $a\sec\theta$.
+- Rational functions: divide if needed, factor the denominator, decompose into partial fractions, integrate each piece.

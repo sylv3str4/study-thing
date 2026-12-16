@@ -1,0 +1,160 @@
+---
+title: Approximate integration
+order: 14
+unit: Techniques of integration
+---
+
+# Approximate integration
+
+Many integrals have no elementary antiderivative ($\int_0^1 e^{x^2}dx$, $\int_0^1\cos(x^2)\,dx$), and sometimes $f$ is only known from measured data. Then we approximate. This lesson compares the Midpoint, Trapezoidal and Simpson's Rules, and shows how to bound their errors so you know how many subintervals you need.
+
+## From Riemann sums to better rules
+
+Split $[a,b]$ into $n$ subintervals of width $\Delta x = (b-a)/n$, with endpoints $x_0, \dots, x_n$ and midpoints $\bar x_i$. Left and right sums are the simplest approximations, but they are only accurate to order $\Delta x$. Two better ones:
+
+**Midpoint Rule:**
+
+$$
+M_n = \Delta x\,\big[f(\bar x_1) + f(\bar x_2) + \cdots + f(\bar x_n)\big].
+$$
+
+**Trapezoidal Rule:** replace each rectangle by a trapezoid, which is the average of the left and right sums:
+
+$$
+T_n = \frac{\Delta x}{2}\,\big[f(x_0) + 2f(x_1) + 2f(x_2) + \cdots + 2f(x_{n-1}) + f(x_n)\big].
+$$
+
+## Simpson's Rule
+
+Instead of straight lines, fit a **parabola** through each consecutive triple of points. This needs $n$ **even**:
+
+$$
+S_n = \frac{\Delta x}{3}\,\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 2f(x_{n-2}) + 4f(x_{n-1}) + f(x_n)\big].
+$$
+
+The three rules differ only in their **weight patterns**: the trapezoid uses $1, 2, 2, \dots, 2, 1$ (times $\tfrac{\Delta x}{2}$) and Simpson uses $1, 4, 2, 4, \dots, 2, 4, 1$ (times $\tfrac{\Delta x}{3}$). Simpson's Rule is also a weighted average of the other two: $S_{2n} = \tfrac13 T_n + \tfrac23 M_n$.
+
+<RiemannSum fn="1/x" a={1} b={2} exact={0.6931471805599453} />
+
+Switch to trap, then simpson, and increase $n$. The error readout falls like $1/n^2$ for the trapezoid but like $1/n^4$ for Simpson: doubling $n$ cuts the trapezoid error by about 4 and Simpson's by about 16.
+
+<Example title="Comparing the rules on ln 2">
+For $\int_1^2 \frac{dx}{x} = \ln 2 \approx 0.693147$ with $n = 4$ ($\Delta x = 0.25$, points $1, 1.25, 1.5, 1.75, 2$):
+
+- $T_4 = 0.125\,\big[1 + 2(0.8) + 2(0.6667) + 2(0.5714) + 0.5\big] \approx 0.697024$ (error $\approx -0.0039$);
+- $M_4 = 0.25\,\big[\tfrac{1}{1.125} + \tfrac{1}{1.375} + \tfrac{1}{1.625} + \tfrac{1}{1.875}\big] \approx 0.691220$ (error $\approx +0.0019$);
+- $S_4 = \tfrac{0.25}{3}\big[1 + 4(0.8) + 2(0.6667) + 4(0.5714) + 0.5\big] \approx 0.693254$ (error $\approx -0.0001$).
+</Example>
+
+Two patterns hold in general. The midpoint error is about **half** the trapezoid error, with the **opposite sign**. And for a concave-up $f$, $T_n$ overestimates and $M_n$ underestimates, so $M_n \le \int_a^b f \le T_n$.
+
+## Error bounds
+
+Why curvature matters: on a straight line both $T_n$ and $M_n$ are exact. The error comes from bending, measured by $f''$. Simpson's parabolas are exact for cubics, so its error is controlled by $f^{(4)}$.
+
+**Theorem (Trapezoidal and Midpoint).** If $|f''(x)| \le K$ on $[a,b]$, then
+
+$$
+|E_T| \le \frac{K(b-a)^3}{12n^2}, \qquad |E_M| \le \frac{K(b-a)^3}{24n^2}.
+$$
+
+**Theorem (Simpson).** If $|f^{(4)}(x)| \le K$ on $[a,b]$, then
+
+$$
+|E_S| \le \frac{K(b-a)^5}{180n^4}.
+$$
+
+<Example title="Choosing n from an error requirement">
+How large must $n$ be for $T_n$ to approximate $\int_1^2\frac{dx}{x}$ within $0.0001$? Here $f''(x) = 2/x^3 \le 2$ on $[1,2]$, so $K = 2$:
+
+$$
+\frac{2\cdot 1^3}{12n^2} \lt 0.0001 \iff n^2 \gt \frac{1}{0.0006} \approx 1666.7 \iff n \ge 41 .
+$$
+
+For Simpson, $f^{(4)} = 24/x^5 \le 24$, and $\frac{24}{180 n^4} \lt 0.0001$ needs only $n \ge 8$ (even).
+</Example>
+
+## Data from a table
+
+When $f$ is known only at equally spaced points, the rules still work: plug the tabulated values in. Simpson's Rule usually gives the best estimate, provided the number of intervals is even. Without a formula for $f''$ you can't use the error bounds, so compare estimates with different $n$ instead.
+
+**Using numerical integration responsibly:** state the rule and $n$, check that $n$ is even for Simpson, estimate $K$ honestly (bound $|f''|$ over the whole interval, not at one point), and give the error bound along with the answer.
+
+## Practice
+
+<Problem id="calc1-14-1" type="vector" answer="[7/6, 16/15]">
+Approximate $\int_0^2 \frac{dx}{1 + x}$ with $n = 2$. Give $[T_2, M_2]$.
+
+<Solution>
+$\Delta x = 1$.
+
+- $T_2 = \tfrac12\big[f(0) + 2f(1) + f(2)\big] = \tfrac12\big[1 + 1 + \tfrac13\big] = \tfrac76 \approx 1.1667$.
+- $M_2 = 1\cdot\big[f(0.5) + f(1.5)\big] = \tfrac23 + \tfrac25 = \tfrac{16}{15} \approx 1.0667$.
+
+The exact value is $\ln 3 \approx 1.0986$. The function is concave up, so $M_2 \lt \ln 3 \lt T_2$, as expected.
+</Solution>
+</Problem>
+
+<Problem id="calc1-14-2" type="vector" answer="[0.9023328434, 0.9056199571]">
+(Set 12–14 #6a) Find $T_8$ and $M_8$ for $\int_0^1\cos(x^2)\,dx$. Give $[T_8, M_8]$ to six decimal places.
+
+<Solution>
+$\Delta x = 0.125$.
+
+$T_8 = 0.0625\,\big[\cos 0 + 2\sum_{i=1}^{7}\cos\big((i/8)^2\big) + \cos 1\big] \approx 0.902333$,
+
+$M_8 = 0.125\sum_{i=1}^{8}\cos\big(((2i-1)/16)^2\big) \approx 0.905620$.
+
+(The official solution lists $[0.902369, 0.906204]$. Those values are wrong: direct computation gives $[0.902333, 0.905620]$. A check: the true value is $0.904524$, and $M_8$'s error should be about half of $T_8$'s with opposite sign. Here the errors are $+0.0022$ and $-0.0011$, as expected.)
+</Solution>
+</Problem>
+
+<Problem id="calc1-14-3" type="vector" answer="[1/128, 1/256]">
+(Set 12–14 #6b) Using $|f''(x)| \le 6$ for $f(x) = \cos(x^2)$ on $[0,1]$, bound the errors of $T_8$ and $M_8$. Give $[\text{bound for } T_8, \text{bound for } M_8]$.
+
+<Solution>
+$f''(x) = -2\sin(x^2) - 4x^2\cos(x^2)$, so $|f''(x)| \le 2 + 4 = 6$ on $[0,1]$. Then
+
+$$
+|E_T| \le \frac{6\cdot 1^3}{12\cdot 64} = \frac{1}{128} \approx 0.0078, \qquad |E_M| \le \frac{6}{24\cdot 64} = \frac{1}{256} \approx 0.0039 .
+$$
+
+The actual errors (about $0.0022$ and $0.0011$) are well inside these bounds.
+</Solution>
+</Problem>
+
+<Problem id="calc1-14-4" type="vector" answer="[224, 159]">
+(Set 12–14 #6c) How large must $n$ be so that $T_n$ and $M_n$ approximate $\int_0^1\cos(x^2)\,dx$ within $0.00001$? Use $K = 6$. Give $[n_T, n_M]$, the smallest such integers.
+
+<Solution>
+- Trapezoid: $\frac{6}{12n^2} \le 10^{-5} \iff n^2 \ge 50000 \iff n \ge 223.6$, so $n = 224$.
+- Midpoint: $\frac{6}{24n^2} \le 10^{-5} \iff n^2 \ge 25000 \iff n \ge 158.1$, so $n = 159$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-14-5" type="number" answer="2.07664740596">
+(Set 12–14 #7) A pendulum of length $L$ with maximum angle $\theta_0$ has period
+
+$$
+T = 4\sqrt{\frac Lg}\int_0^{\pi/2}\frac{dx}{\sqrt{1 - k^2\sin^2 x}}, \qquad k = \sin\left(\tfrac12\theta_0\right).
+$$
+
+With $L = 1$ m, $\theta_0 = 42^\circ$ and $g = 9.8$ m/s², use Simpson's Rule with $n = 10$ to find the period, in seconds to four decimal places.
+
+<Solution>
+$k = \sin 21^\circ \approx 0.358368$ and $\Delta x = \pi/20$. Simpson's Rule with $n = 10$ on $f(x) = (1 - k^2\sin^2 x)^{-1/2}$ gives $\int_0^{\pi/2} f \approx 1.62523$. Then
+
+$$
+T \approx 4\cdot\frac{1}{\sqrt{9.8}}\cdot 1.62523 \approx 2.0766 \text{ s}.
+$$
+
+(For comparison, the small-angle formula $2\pi\sqrt{L/g} \approx 2.0071$ s is too short.)
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $T_n$ averages the left and right sums; $M_n$ uses midpoints; $S_n$ fits parabolas and needs $n$ even.
+- Errors: $T_n$ and $M_n$ shrink like $1/n^2$ (bounded by $K = \max|f''|$); Simpson shrinks like $1/n^4$ (bounded by $\max|f^{(4)}|$).
+- $E_M \approx -\tfrac12 E_T$; for concave-up $f$, $M_n \le \int f \le T_n$.
+- Invert an error bound to choose $n$ before computing.

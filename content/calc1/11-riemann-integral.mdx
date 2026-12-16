@@ -1,0 +1,246 @@
+---
+title: The definite integral and Riemann sums
+order: 11
+unit: Integrals
+---
+
+# The definite integral and Riemann sums
+
+How do you find the area under a curve, or the distance travelled when the speed keeps changing? Both questions have the same answer: chop the interval into thin pieces, add up rectangles, and take a limit. That limit is the definite integral, and this lesson builds it from scratch.
+
+## The area problem
+
+Take $f(x)=x^2$ on $[0,1]$. We can't measure the curved region directly, but we can trap it between rectangles. Split $[0,1]$ into $n$ strips of width $\Delta x = 1/n$ and build a rectangle on each strip:
+
+- using the **left** endpoint height gives a sum $L_n$ that is too small (the function is increasing);
+- using the **right** endpoint height gives $R_n$, which is too large.
+
+So $L_n \le A \le R_n$. As $n$ grows, both squeeze toward the same number. For $x^2$:
+
+$$
+R_n = \sum_{i=1}^n \left(\frac{i}{n}\right)^2 \frac1n = \frac{1}{n^3}\cdot\frac{n(n+1)(2n+1)}{6} \longrightarrow \frac13 .
+$$
+
+<RiemannSum fn="x^2" a={0} b={1} exact={1/3} />
+
+Switch between left, mid and right, then raise $n$: all three sums close in on $1/3$, and the left and right sums always sit on opposite sides of it.
+
+In general, split $[a,b]$ into $n$ pieces of width $\Delta x = (b-a)/n$ with right endpoints $x_i = a + i\,\Delta x$, and define
+
+$$
+A = \lim_{n\to\infty} R_n = \lim_{n\to\infty} \sum_{i=1}^n f(x_i)\,\Delta x .
+$$
+
+For a continuous $f$ the limit exists, and using left endpoints, or any sample point $x_i^*$ in each strip, gives the same answer.
+
+## The distance problem
+
+If a car's speed is constant, distance = speed × time. If the speed changes, read the speedometer every few seconds and pretend the speed was constant in between. Each reading times its time step is a little rectangle, and the total is a Riemann sum. Shorter time steps give better estimates, and in the limit you get the exact distance. Area and distance are the same mathematics.
+
+## Definition of the definite integral
+
+Let $f$ be defined on $[a,b]$, split into $n$ equal subintervals of width $\Delta x=(b-a)/n$, and pick a sample point $x_i^*$ in the $i$-th one. The **definite integral** of $f$ from $a$ to $b$ is
+
+$$
+\int_a^b f(x)\,dx = \lim_{n\to\infty} \sum_{i=1}^n f(x_i^*)\,\Delta x ,
+$$
+
+when this limit exists and is the same for every choice of sample points. Then $f$ is **integrable** on $[a,b]$. Every continuous function is integrable, and so is any bounded function with finitely many jump discontinuities.
+
+Reading the notation: $\int$ is a stretched S for "sum", $f(x)$ is the integrand, $a$ and $b$ are the limits of integration, and $dx$ names the variable. The variable is a dummy: $\int_a^b f(x)\,dx = \int_a^b f(t)\,dt$.
+
+<Example title="Recognizing a Riemann sum">
+Write $\displaystyle\lim_{n\to\infty}\sum_{i=1}^n \left(x_i^3 + x_i\sin x_i\right)\Delta x$ on $[0,\pi]$ as an integral.
+
+The sum has the form $\sum f(x_i)\Delta x$ with $f(x) = x^3 + x\sin x$, so the limit is $\displaystyle\int_0^\pi (x^3 + x\sin x)\,dx$.
+</Example>
+
+## Signed area
+
+When $f$ takes negative values, the rectangles below the axis have negative height. So the integral is a **net** (signed) area:
+
+$$
+\int_a^b f(x)\,dx = A_{\text{above}} - A_{\text{below}} .
+$$
+
+<Example title="Evaluate by geometry">
+$\int_0^3 (x-1)\,dx$: the graph is a line. Below the axis on $[0,1]$ is a triangle of area $\tfrac12$; above it on $[1,3]$ is a triangle of area $\tfrac12\cdot 2\cdot 2 = 2$. The integral is $2 - \tfrac12 = \tfrac32$.
+
+$\int_0^1 \sqrt{1-x^2}\,dx$ is a quarter of the unit disc, so it equals $\pi/4$.
+</Example>
+
+## The Midpoint Rule
+
+Any Riemann sum approximates the integral. Using the midpoint $\bar x_i$ of each strip is usually much better than either endpoint:
+
+$$
+\int_a^b f(x)\,dx \approx M_n = \Delta x\,\big[f(\bar x_1) + \cdots + f(\bar x_n)\big].
+$$
+
+<Example title="Midpoint Rule for a decreasing exponential">
+Estimate $\int_0^2 e^{-x}\,dx$ with $n=4$. Then $\Delta x = \tfrac12$ and the midpoints are $0.25, 0.75, 1.25, 1.75$:
+
+$$
+M_4 = \tfrac12\left(e^{-0.25} + e^{-0.75} + e^{-1.25} + e^{-1.75}\right) \approx 0.855723 .
+$$
+
+The exact value is $1 - e^{-2}\approx 0.864665$.
+</Example>
+
+<RiemannSum fn="exp(-x)" a={0} b={2} exact={0.8646647167633873} />
+
+Set $n = 4$ in mid mode to reproduce $M_4$, then compare its error with the left and right sums at the same $n$.
+
+## Properties of the integral
+
+For integrable $f, g$ and a constant $c$:
+
+$$
+\int_a^b c\,dx = c(b-a), \qquad \int_a^b [f \pm g]\,dx = \int_a^b f\,dx \pm \int_a^b g\,dx, \qquad \int_a^b c f\,dx = c\int_a^b f\,dx,
+$$
+
+$$
+\int_a^c f\,dx + \int_c^b f\,dx = \int_a^b f\,dx, \qquad \int_b^a f\,dx = -\int_a^b f\,dx, \qquad \int_a^a f\,dx = 0 .
+$$
+
+The first line says the integral is **linear**. **Comparison properties:** if $f \ge 0$ then $\int_a^b f \ge 0$; if $f\ge g$ then $\int_a^b f \ge \int_a^b g$; and if $m \le f(x) \le M$ on $[a,b]$ then
+
+$$
+m(b-a) \le \int_a^b f(x)\,dx \le M(b-a).
+$$
+
+<Example title="Using the properties">
+Given $\int_0^1 x^2\,dx = \tfrac13$, we get $\int_0^1 (4 + 3x^2)\,dx = 4\cdot 1 + 3\cdot\tfrac13 = 5$.
+
+Since $e^{-1}\le e^{-x^2} \le 1$ on $[0,1]$, we know $0.367 \le \int_0^1 e^{-x^2}\,dx \le 1$ without computing it.
+</Example>
+
+## The Evaluation Theorem
+
+Limits of sums are hard work. The shortcut: if $f$ is continuous on $[a,b]$ and $F' = f$, then
+
+$$
+\int_a^b f(x)\,dx = F(b) - F(a) = \Big[F(x)\Big]_a^b .
+$$
+
+**Why it works.** Split $[a,b]$ at $x_0,\dots,x_n$. The differences telescope: $F(b) - F(a) = \sum_{i=1}^n \big(F(x_i) - F(x_{i-1})\big)$. By the Mean Value Theorem each difference equals $F'(x_i^*)\Delta x = f(x_i^*)\Delta x$ for some $x_i^*$ in the strip. So $F(b) - F(a)$ equals a Riemann sum for every $n$, and therefore equals the limit.
+
+<Example title="Evaluate with an antiderivative">
+$\int_0^2 (3x^2 - 2x + 1)\,dx$: an antiderivative is $F(x) = x^3 - x^2 + x$, so the integral is $F(2) - F(0) = (8 - 4 + 2) - 0 = 6$.
+</Example>
+
+## Indefinite integrals
+
+The notation $\int f(x)\,dx = F(x) + C$ means $F'(x) = f(x)$: the **general antiderivative** on an interval. A definite integral is a number; an indefinite integral is a family of functions. Useful entries:
+
+$$
+\int x^n\,dx = \frac{x^{n+1}}{n+1} + C\ (n\ne -1), \quad \int \frac1x\,dx = \ln|x| + C, \quad \int e^x\,dx = e^x + C,
+$$
+
+$$
+\int \sin x\,dx = -\cos x + C, \quad \int \cos x\,dx = \sin x + C, \quad \int \sec^2 x\,dx = \tan x + C, \quad \int \frac{dx}{1+x^2} = \tan^{-1}x + C .
+$$
+
+Simplify before integrating: $\int \frac{2x^2 + \sqrt{x}}{x}\,dx = \int (2x + x^{-1/2})\,dx = x^2 + 2\sqrt x + C$.
+
+## The Net Change Theorem
+
+Since $F$ is an antiderivative of $F'$, the evaluation theorem says
+
+$$
+\int_a^b F'(x)\,dx = F(b) - F(a):
+$$
+
+**integrating a rate of change gives the net change.** For a particle with velocity $v(t)$:
+
+- $\int_{t_1}^{t_2} v(t)\,dt$ is the **displacement** (net change in position);
+- $\int_{t_1}^{t_2} |v(t)|\,dt$ is the **total distance** travelled.
+
+They differ whenever the particle reverses direction.
+
+## Practice
+
+<Problem id="calc1-11-1" type="number" answer="3.5738383503">
+(Set 10–11 #1) Find the Riemann sum $L_6$ for $f(x) = x - 2\sin 2x$ on $0 \le x \le 3$, with six terms, taking the sample points to be left endpoints. Give your answer correct to six decimal places.
+
+<Solution>
+$\Delta x = 3/6 = 0.5$ and the left endpoints are $0, 0.5, 1, 1.5, 2, 2.5$:
+
+$$
+L_6 = 0.5\big[f(0) + f(0.5) + f(1) + f(1.5) + f(2) + f(2.5)\big].
+$$
+
+The values are $0,\ -1.18294,\ -0.81859,\ 1.21776,\ 3.51360,\ 4.41785$ (radians). Their sum is $7.14768$, so $L_6 \approx 3.573838$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-11-2" type="vector" answer="[-475, -85]">
+(Set 10–11 #2) An increasing function $f$ has the values below. Use the table to find lower and upper estimates for $\int_0^{25} f(x)\,dx$. Give $[\text{lower}, \text{upper}]$.
+
+$$
+\begin{array}{c|cccccc} x & 0 & 5 & 10 & 15 & 20 & 25 \\ \hline f(x) & -42 & -37 & -25 & -6 & 15 & 36 \end{array}
+$$
+
+<Solution>
+$\Delta x = 5$. Because $f$ is increasing, left endpoints give the lower estimate and right endpoints the upper one:
+
+$L_5 = 5(-42 - 37 - 25 - 6 + 15) = 5(-95) = -475$,
+
+$R_5 = 5(-37 - 25 - 6 + 15 + 36) = 5(-17) = -85$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-11-3" type="number" answer="41/6">
+(Set 10–11 #3c) Evaluate $\int_0^3 |3x - 5|\,dx$ by interpreting it in terms of areas. Give a fraction or decimal.
+
+<Solution>
+The graph is a V touching zero at $x = 5/3$. Two triangles:
+
+- on $[0, 5/3]$: base $5/3$, height $5$, area $\tfrac12\cdot\tfrac53\cdot 5 = \tfrac{25}{6}$;
+- on $[5/3, 3]$: base $4/3$, height $4$, area $\tfrac12\cdot\tfrac43\cdot 4 = \tfrac{16}{6}$.
+
+Total: $\tfrac{41}{6}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-11-4" type="number" answer="3300">
+(Set 10–11 #4) An animal population is increasing at a rate of $200 + 50t$ per year ($t$ in years). By how much does the population increase between the fourth and tenth years?
+
+<Solution>
+By the Net Change Theorem the increase is
+
+$$
+\int_4^{10} (200 + 50t)\,dt = \Big[200t + 25t^2\Big]_4^{10} = (2000 + 2500) - (800 + 400) = 3300 .
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-11-5" type="expr" answer="2x - x^2 + x^3/3 - x^4/4">
+(Set 10–11 #5c) Find $\int (1-t)(2+t^2)\,dt$. Write your answer in terms of $x$ (so with $t$ replaced by $x$), as the antiderivative $F$ with $F(0) = 0$.
+
+<Solution>
+Expand first: $(1-t)(2+t^2) = 2 - 2t + t^2 - t^3$. Integrating term by term,
+
+$$
+\int (2 - 2t + t^2 - t^3)\,dt = 2t - t^2 + \frac{t^3}{3} - \frac{t^4}{4} + C,
+$$
+
+and $F(0) = 0$ forces $C = 0$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-11-6" type="self">
+(Set 10–11 #6a) A machine loses value at the continuous rate $f(t)$ (per month), $t$ months after its last overhaul. Explain why $\int_0^t f(s)\,ds$ is the loss in value over those $t$ months.
+
+<Solution>
+$f(s)$ is the rate of change of the lost value $V(s)$ at time $s$, so $V' = f$. By the Net Change Theorem, $\int_0^t f(s)\,ds = V(t) - V(0)$, which is the total value lost between the overhaul (time 0) and time $t$. In Riemann-sum terms, over a short time step $\Delta s$ the machine loses about $f(s_i)\Delta s$; adding these and refining the steps gives the integral.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- The definite integral is the limit of Riemann sums $\sum f(x_i^*)\Delta x$; it measures **signed** area.
+- Left, right and midpoint sums all converge to it for continuous $f$; the midpoint sum is usually the most accurate.
+- The integral is linear and respects inequalities, which gives quick bounds.
+- Evaluation Theorem: $\int_a^b f = F(b) - F(a)$ for any antiderivative $F$. Integrating a rate gives a net change.
+- Displacement is $\int v$; total distance is $\int |v|$.

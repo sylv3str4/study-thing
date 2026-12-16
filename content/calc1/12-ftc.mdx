@@ -1,0 +1,173 @@
+---
+title: The Fundamental Theorem of Calculus
+order: 12
+unit: Integrals
+---
+
+# The Fundamental Theorem of Calculus
+
+Differential calculus came from the tangent problem, integral calculus from the area problem. The Fundamental Theorem of Calculus (FTC) shows they are inverse processes: differentiating an accumulated area gives back the function you started with.
+
+## Accumulated area is a function
+
+Fix a continuous $f$ on $[a,b]$ and let the upper limit move:
+
+$$
+g(x) = \int_a^x f(t)\,dt, \qquad a \le x \le b .
+$$
+
+For each $x$, $g(x)$ is the signed area under $f$ from $a$ to $x$. So $g$ is a new function, built by accumulating $f$.
+
+**The local change.** Increase $x$ by a small $h$. The extra area $g(x+h) - g(x) = \int_x^{x+h} f(t)\,dt$ is a thin strip of width $h$ and height about $f(x)$, so
+
+$$
+\frac{g(x+h) - g(x)}{h} \approx f(x) \quad\Longrightarrow\quad g'(x) = f(x).
+$$
+
+<Accumulation fn="cos(x)" a={0} />
+
+Drag $x$ and watch the tangent to $g$: its slope always equals the height of $f$ at the same $x$. Where $f$ crosses zero, $g$ has a peak or a valley.
+
+## The theorem
+
+**FTC Part 1.** If $f$ is continuous on $[a,b]$, then $g(x) = \int_a^x f(t)\,dt$ is continuous on $[a,b]$, differentiable on $(a,b)$, and
+
+$$
+\frac{d}{dx}\int_a^x f(t)\,dt = f(x).
+$$
+
+**FTC Part 2.** If $f$ is continuous on $[a,b]$ and $F$ is any antiderivative of $f$, then
+
+$$
+\int_a^b f(x)\,dx = F(b) - F(a).
+$$
+
+Part 2 follows from Part 1: $g$ is one antiderivative of $f$, any other one is $F = g + C$, and $F(b) - F(a) = g(b) - g(a) = g(b) = \int_a^b f$. Part 1 also shows that **every continuous function has an antiderivative**, even when we can't write it with familiar functions (for example $\int_0^x e^{t^2}\,dt$).
+
+**Check the hypotheses first.** $f$ must be continuous on the whole interval.
+
+## Differentiating an accumulation function
+
+If the upper limit is a function $u(x)$, combine FTC 1 with the chain rule:
+
+$$
+\frac{d}{dx}\int_a^{u(x)} f(t)\,dt = f\big(u(x)\big)\,u'(x).
+$$
+
+A variable lower limit flips the sign, since $\int_{v(x)}^a f = -\int_a^{v(x)} f$. With both limits variable,
+
+$$
+\frac{d}{dx}\int_{v(x)}^{u(x)} f(t)\,dt = f\big(u(x)\big)\,u'(x) - f\big(v(x)\big)\,v'(x).
+$$
+
+<Example title="Upper limit x squared">
+$\dfrac{d}{dx}\displaystyle\int_1^{x^2}\sec t\,dt$: set $u = x^2$. The result is $\sec(x^2)\cdot 2x$.
+</Example>
+
+<Example title="A variable lower limit">
+$\dfrac{d}{dx}\displaystyle\int_x^{5}\sqrt{1+t^3}\,dt = -\sqrt{1+x^3}$, because swapping the limits introduces a minus sign.
+</Example>
+
+## Evaluating integrals with FTC 2
+
+<Example title="A trigonometric integral">
+$\displaystyle\int_0^{\pi/2}\cos x\,dx = \Big[\sin x\Big]_0^{\pi/2} = 1 - 0 = 1$. The area under one arch-half of cosine is exactly 1.
+</Example>
+
+<Example title="A function with a corner">
+$\int_{-1}^{2} |x|\,dx$: $|x|$ is continuous but has a corner, so split at $0$:
+
+$$
+\int_{-1}^0 (-x)\,dx + \int_0^2 x\,dx = \tfrac12 + 2 = \tfrac52 .
+$$
+</Example>
+
+<Example title="When the hypothesis fails">
+A careless computation gives $\int_{-1}^{3}\frac{1}{x^2}\,dx = \Big[-\frac1x\Big]_{-1}^{3} = -\frac13 - 1 = -\frac43$. That can't be right, since the integrand is positive. The problem: $1/x^2$ is not continuous on $[-1,3]$ (it blows up at $0$), so FTC 2 does not apply. This integral is actually improper and diverges (lesson 15).
+</Example>
+
+## Average value
+
+The **average value** of $f$ on $[a,b]$ is
+
+$$
+f_{\text{ave}} = \frac{1}{b-a}\int_a^b f(x)\,dx .
+$$
+
+It is the height of the rectangle on $[a,b]$ with the same area as the region under $f$.
+
+**Mean Value Theorem for Integrals.** If $f$ is continuous on $[a,b]$, there is a $c$ in $[a,b]$ with $f(c) = f_{\text{ave}}$, that is $\int_a^b f(x)\,dx = f(c)(b-a)$.
+
+<Example title="Average value of a parabola">
+The average of $f(x) = 1 + x^2$ on $[-1, 2]$ is $\frac13\int_{-1}^2(1+x^2)\,dx = \frac13\big[x + \tfrac{x^3}{3}\big]_{-1}^{2} = \frac13\cdot 6 = 2$. It is attained where $1 + c^2 = 2$, at $c = \pm 1$.
+</Example>
+
+## Practice
+
+<Problem id="calc1-12-1" type="expr" answer="sqrt(1+2x)">
+(Set 10–11 #8b) Find $g'(x)$ for $g(x) = \displaystyle\int_0^x \sqrt{1+2t}\,dt$.
+
+<Solution>
+The integrand is continuous for $t \ge -\tfrac12$, so FTC 1 applies directly: $g'(x) = \sqrt{1+2x}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-12-2" type="expr" answer="2x*sqrt(1+2x^2)">
+(Variation on Set 10–11 #8b) Find $h'(x)$ for $h(x) = \displaystyle\int_0^{x^2} \sqrt{1+2t}\,dt$.
+
+<Solution>
+Let $u = x^2$. By FTC 1 and the chain rule, $h'(x) = \sqrt{1+2u}\cdot u' = \sqrt{1 + 2x^2}\cdot 2x$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-12-3" type="expr" answer="3*e^((3x-1)^2)">
+Find $G'(x)$ for $G(x) = \displaystyle\int_0^{3x-1} e^{t^2}\,dt$.
+
+<Solution>
+There is no elementary antiderivative of $e^{t^2}$, but we don't need one. With $u = 3x - 1$ and $u' = 3$, $G'(x) = e^{u^2}\cdot 3 = 3e^{(3x-1)^2}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-12-4" type="number" answer="20/3">
+(Set 10–11 #7a) Evaluate $\displaystyle\int_0^4 (1 + 3y - y^2)\,dy$. Give a fraction or decimal.
+
+<Solution>
+$$
+\Big[y + \tfrac32 y^2 - \tfrac13 y^3\Big]_0^4 = 4 + 24 - \tfrac{64}{3} = \tfrac{20}{3}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-12-5" type="number" answer="29/35">
+(Set 10–11 #7b) Evaluate $\displaystyle\int_0^1 u\left(\sqrt u + \sqrt[3]{u}\right)du$. Give a fraction or decimal.
+
+<Solution>
+Rewrite with powers: $u^{3/2} + u^{4/3}$. Then
+
+$$
+\Big[\tfrac25 u^{5/2} + \tfrac37 u^{7/3}\Big]_0^1 = \tfrac25 + \tfrac37 = \tfrac{14 + 15}{35} = \tfrac{29}{35}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-12-6" type="number" answer="1250/3">
+(Set 10–11 #9a) A particle has acceleration $a(t) = t + 4$ m/s² and initial velocity $v(0) = 5$ m/s. Find the distance travelled for $0 \le t \le 10$. Give a fraction or decimal.
+
+<Solution>
+Integrate the acceleration: $v(t) = \tfrac12 t^2 + 4t + C$, and $v(0) = 5$ gives $v(t) = \tfrac12 t^2 + 4t + 5$. This is positive for $t \ge 0$, so distance equals displacement:
+
+$$
+\int_0^{10}\left(\tfrac12 t^2 + 4t + 5\right)dt = \Big[\tfrac16 t^3 + 2t^2 + 5t\Big]_0^{10} = \tfrac{1000}{6} + 200 + 50 = \tfrac{1250}{3} \approx 416.67 \text{ m}.
+$$
+
+(The extracted text of the official solution reads "1250", having lost the "/3"; the correct value is $1250/3$.)
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- FTC 1: $\frac{d}{dx}\int_a^x f(t)\,dt = f(x)$. Accumulating and differentiating undo each other.
+- With a variable limit $u(x)$, multiply by $u'(x)$ (chain rule); a variable lower limit gives a minus sign.
+- FTC 2: $\int_a^b f = F(b) - F(a)$, but only if $f$ is continuous on all of $[a,b]$.
+- Every continuous function has an antiderivative, even when no formula for it exists.
+- Average value: $f_{\text{ave}} = \frac{1}{b-a}\int_a^b f$, and it is attained at some $c$ in $[a,b]$.
