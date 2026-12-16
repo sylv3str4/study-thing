@@ -1,3 +1,4 @@
+import { vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
@@ -34,4 +35,15 @@ test('lesson problems reveal solutions with typeset math', async () => {
 test('connections page is routed', () => {
   at('/connections')
   expect(screen.getByRole('heading', { name: 'Connections between courses', level: 1 })).toBeInTheDocument()
+})
+
+test('navigating to another page scrolls to the top', async () => {
+  const { fireEvent } = await import('@testing-library/react')
+  // Newer browsers return a Promise from scrollTo; React crashes if an effect returns it.
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation((() => Promise.resolve()) as never)
+  at('/calc1')
+  scrollTo.mockClear()
+  fireEvent.click(screen.getAllByRole('link', { name: /Limits/ })[0])
+  expect(scrollTo).toHaveBeenCalledWith(0, 0)
+  scrollTo.mockRestore()
 })

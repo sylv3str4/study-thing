@@ -1,4 +1,5 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import CoursePage from './pages/CoursePage'
 import LessonPage from './pages/LessonPage'
@@ -36,9 +37,19 @@ function TopBar() {
   )
 }
 
+// BrowserRouter keeps the old scroll position; a new lesson should open at its top.
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
     <ProgressProvider>
+      <ScrollToTop />
       <TopBar />
       <Routes>
         <Route path="/" element={<Home />} />
