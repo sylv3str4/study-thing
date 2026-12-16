@@ -31,7 +31,7 @@ function toArray(v: unknown, type: 'vector' | 'matrix'): { size: number[]; flat:
   return { size, flat }
 }
 
-function compileExpr(src: string): EvalFunction {
+export function compileExpr(src: string): EvalFunction {
   if (!src.trim()) throw new Error('Enter an answer')
   const node = math.parse(src)
   const unknown = node
@@ -42,7 +42,7 @@ function compileExpr(src: string): EvalFunction {
   return node.compile()
 }
 
-function evalAt(f: EvalFunction, x: number): number {
+export function evalAt(f: EvalFunction, x: number): number {
   const v = f.evaluate({ x })
   return typeof v === 'number' ? v : NaN
 }
