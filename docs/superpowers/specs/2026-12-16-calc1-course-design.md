@@ -12,6 +12,8 @@ Grading: attendance 5%, quizzes 15% (3 quizzes, one after every two chapters, be
     - Set 7–9 #12: min of x²+sin x is **−0.232466**, not −0.232490.
     - Set 12–14 #6a: [T₈, M₈] for ∫₀¹cos x² is **[0.902333, 0.905620]**, not [0.902369, 0.906204].
     - Set 15–17 #8: hawk path length is **209.105**, not 209.146.
+    - Set 7–9 #13b: rocket max height is **22545/16 = 1409.0625 ft** (t = 183/16 s), not 1409.56.
+    - Set 7–9 #13c: the rocket is at 424 ft at t = 22, so it lands at **410/9 ≈ 45.56 s**, not 45.44 (checked by hand, g = 32).
   - **Values lost in the PDF text (use the corrected value):**
     - Set 7–9 #4: the water-level rate is **8/(9π)**.
     - Set 10–11 #9a: the distance is **1250/3**.

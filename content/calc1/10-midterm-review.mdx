@@ -1,0 +1,154 @@
+---
+title: Midterm review (chapters 1–3)
+order: 10
+unit: Applications of differentiation
+---
+
+# Midterm review (chapters 1–3)
+
+Mixed practice over functions and limits, derivatives, and applications of differentiation (lessons 01–09), drawn from the three exercise sets. Try each problem before opening its solution, and revisit the lesson named in the hint if you get stuck.
+
+## What to know
+
+- **Functions and limits:** domain, range, inverses, exponential and log models; one-sided limits; limits at infinity; continuity and the Intermediate Value Theorem.
+- **Derivatives:** the limit definition, tangent lines, where a function is not differentiable, and the differentiation rules.
+- **Applications:** related rates, linearization, implicit differentiation, L'Hôpital's rule, extreme values, the Mean Value Theorem, curve sketching, optimization, Newton's method and antiderivatives.
+
+## Problems
+
+<Problem id="calc1-10-1" type="expr" answer="(10 - x)/3">
+(Set 1–4 #9a) Find the inverse of $f(x)=10-3x$. Give $f^{-1}(x)$.
+
+<Solution>
+Solve $y=10-3x$ for $x$: $x=\frac{10-y}{3}$. Swapping the names, $f^{-1}(x)=\dfrac{10-x}{3}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-2" type="number" answer="3*log(500)/log(2)">
+(Set 1–4 #10b) A bacteria population is $n=f(t)=100\cdot 2^{t/3}$ after $t$ hours. When does it reach 50,000? Give $t$ in hours, exactly or to 4 decimals.
+
+<Solution>
+$100\cdot 2^{t/3}=50000$ gives $2^{t/3}=500$, so $\frac t3=\log_2 500$ and
+
+$$
+t=3\log_2 500=\frac{3\ln 500}{\ln 2}\approx 26.8974\ \text{hours}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-3" type="number" answer="2">
+(Set 1–4 #13) Let $F(x)=\dfrac{x^2-1}{\lvert x-1\rvert}$. Find $\displaystyle\lim_{x\to 1^+}F(x)$. Does $\displaystyle\lim_{x\to 1}F(x)$ exist?
+
+<Solution>
+$x^2-1=(x-1)(x+1)$. For $x>1$, $\lvert x-1\rvert=x-1$ and $F(x)=x+1\to 2$. For $x\lt 1$, $\lvert x-1\rvert=-(x-1)$ and $F(x)=-(x+1)\to -2$. The right-hand limit is $2$; the one-sided limits differ, so $\lim_{x\to 1}F(x)$ does not exist.
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-4" type="number" answer="30">
+(Set 1–4 #15b) Brine with 30 g of salt per litre flows at 25 L/min into a tank holding 5000 L of pure water. The concentration after $t$ minutes is $C(t)=\dfrac{30t}{200+t}$ g/L. Find $\displaystyle\lim_{t\to\infty}C(t)$.
+
+<Solution>
+Divide top and bottom by $t$: $C(t)=\dfrac{30}{200/t+1}\to 30$ g/L. In the long run the tank's concentration approaches that of the incoming brine.
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-5" type="self">
+(Set 5–6 #2b) Show that $x^5-x^2+2x+3=0$ has at least one real root.
+
+<Solution>
+$f(x)=x^5-x^2+2x+3$ is a polynomial, hence continuous everywhere. $f(-1)=-1-1-2+3=-1\lt 0$ and $f(0)=3>0$. By the Intermediate Value Theorem, $f(c)=0$ for some $c\in(-1,0)$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-6" type="expr" answer="-x + 5">
+(Set 5–6 #4a) Find the tangent line to $y=\dfrac{x-1}{x-2}$ at $(3,2)$. Give it as $y=$ a function of $x$.
+
+<Solution>
+By the quotient rule $y'=\dfrac{(x-2)-(x-1)}{(x-2)^2}=\dfrac{-1}{(x-2)^2}$, so the slope at $x=3$ is $-1$. The tangent is $y-2=-(x-3)$, i.e. $y=-x+5$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-7" type="expr" answer="2x">
+(Set 5–6 #4b) Find the tangent line to $y=\dfrac{2x}{(x+1)^2}$ at $(0,0)$. Give it as $y=$ a function of $x$.
+
+<Solution>
+$$
+y'=\frac{2(x+1)^2-2x\cdot 2(x+1)}{(x+1)^4}=\frac{2(x+1)-4x}{(x+1)^3}=\frac{2-2x}{(x+1)^3}.
+$$
+
+At $x=0$ the slope is $2$, so the tangent is $y=2x$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-8" type="number" answer="0">
+(Set 5–6 #5b) Let $f(x)=x^2\sin\frac1x$ for $x\ne 0$ and $f(0)=0$. Does $f'(0)$ exist? If so, give its value.
+
+<Solution>
+By the definition,
+
+$$
+f'(0)=\lim_{h\to 0}\frac{h^2\sin(1/h)-0}{h}=\lim_{h\to 0}h\sin\frac1h.
+$$
+
+Since $\lvert h\sin(1/h)\rvert\le\lvert h\rvert\to 0$, the Squeeze Theorem gives $f'(0)=0$. (Compare $x\sin\frac1x$ in part (a), where the quotient is $\sin\frac1h$, which has no limit.)
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-9" type="number" answer="6">
+(Set 5–6 #8a) Where is $f(x)=\lvert x-6\rvert$ not differentiable? Give the $x$-value.
+
+<Solution>
+For $x>6$, $f'(x)=1$; for $x\lt 6$, $f'(x)=-1$. At $x=6$ the one-sided difference quotients tend to $1$ and $-1$, which differ: the graph has a corner. So $f$ is not differentiable at $x=6$ only.
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-10" type="number" answer="3/7">
+(Set 7–9 #6d) Find $\displaystyle\lim_{x\to(\pi/2)^-}\sec 7x\cos 3x$. Give a fraction or decimal.
+
+<Solution>
+Write it as $\dfrac{\cos 3x}{\cos 7x}$, form $\frac00$ at $\frac\pi2$. L'Hôpital:
+
+$$
+\lim\frac{-3\sin 3x}{-7\sin 7x}=\frac{3\sin(3\pi/2)}{7\sin(7\pi/2)}=\frac{3(-1)}{7(-1)}=\frac37.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-11" type="self">
+(Set 7–9 #10) At 2:00 P.M. a car's speedometer reads 30 mi/h; at 2:10 P.M. it reads 50 mi/h. Show that at some moment in between the acceleration is exactly 120 mi/h².
+
+<Solution>
+Let $v(t)$ be the speed, $t$ in hours after 2:00. Velocity is differentiable (its derivative is the acceleration), so the Mean Value Theorem on $[0,\frac16]$ gives some $c$ with
+
+$$
+a(c)=v'(c)=\frac{v(1/6)-v(0)}{1/6-0}=\frac{50-30}{1/6}=120\ \text{mi/h}^2.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-10-12" type="number" answer="410/9">
+(Set 7–9 #13c) A model rocket is fired straight up from rest with $a(t)=60t$ ft/s² for 3 s, then falls freely ($a=-32$ ft/s²). Fourteen seconds after the fuel runs out (at $t=17$) the parachute opens, and the downward velocity changes linearly to $-18$ ft/s over 5 s. The rocket then drifts down at $-18$ ft/s. When does it land? Give $t$ in seconds as a fraction or decimal.
+
+<Solution>
+Phase 1 ($0\le t\le 3$): $v=30t^2$, $s=10t^3$; at $t=3$, $v=s=270$.
+
+Phase 2 ($3\le t\le 17$): $v=-32t+366$, $s=-16t^2+366t-684$; at $t=17$, $v=-178$ and $s=914$ ft.
+
+Phase 3 ($17\le t\le 22$): $v$ goes linearly from $-178$ to $-18$, so the average velocity is $-98$ ft/s and the rocket drops $5\cdot 98=490$ ft. At $t=22$ it is at $914-490=424$ ft.
+
+Phase 4: at 18 ft/s it needs $\frac{424}{18}=\frac{212}{9}$ s more, so it lands at
+
+$$
+t=22+\frac{212}{9}=\frac{410}{9}\approx 45.56\ \text{s}.
+$$
+
+The official solution gets $422$ ft at $t=22$ (an arithmetic slip in the constant of $s_3$) and so a landing time of $45.44$ s. The correct values are $424$ ft and $\frac{410}{9}\approx 45.56$ s.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Check the form of a limit before choosing a method: factor, squeeze, divide by the highest power, or use L'Hôpital.
+- Differentiability fails at corners, cusps, vertical tangents and discontinuities; test with one-sided difference quotients.
+- The IVT proves a root exists; the MVT proves a rate is attained. Both need their hypotheses checked.
+- In applied problems, set up the function carefully and verify each stage: several official solutions contain arithmetic slips.

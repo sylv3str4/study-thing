@@ -58,7 +58,7 @@ $f(1)=2$ and $f'(x)=\frac{1}{2\sqrt{x+3}}$, so $f'(1)=\tfrac14$. Hence $L(x)=2+\
 ## MDX pitfalls
 
 - **Braces:** `{` and `}` are only safe inside `$...$` / `$$...$$`, inside JSX attribute strings, and inside code. In plain prose, write them as `\{`, or rephrase.
-- **Less-than:** write `<` in prose as `&lt;`, or put it inside math.
+- **Less-than:** write `<` in prose as `&lt;`. Inside `$...$` write `\lt` (`&lt;` breaks KaTeX there).
 - **Blank lines:** leave one blank line before and after any JSX block that contains markdown, such as `<Example>`, `<Solution>` or `<Problem>`.
 - **Attributes:** JSX attribute values are plain strings or `{numbers}`/`{[arrays]}`. Never put LaTeX in an attribute; put it in the children.
 - **No HTML comments.** MDX rejects `<!-- -->`.

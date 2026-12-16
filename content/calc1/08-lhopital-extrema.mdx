@@ -1,0 +1,193 @@
+---
+title: L'Hôpital's rule, extreme values and the shape of a graph
+order: 8
+unit: Applications of differentiation
+---
+
+# L'Hôpital's rule, extreme values and the shape of a graph
+
+Derivatives settle limits that algebra cannot, and they tell us where a function rises, falls, peaks and bends. This lesson covers L'Hôpital's rule, critical numbers, the Mean Value Theorem, and the first and second derivative tests that together let you sketch a graph from its formula.
+
+## Indeterminate forms and L'Hôpital's rule
+
+A limit like $\lim_{x\to 0}\frac{\sin x}{x}$ has the form $\frac00$: the answer is not determined by the form alone. The same holds for $\frac{\infty}{\infty}$.
+
+**L'Hôpital's rule.** Suppose $f$ and $g$ are differentiable near $a$ (except possibly at $a$), $g'(x)\ne 0$ there, and $\frac{f(x)}{g(x)}$ has the form $\frac00$ or $\frac{\infty}{\infty}$ at $a$. Then
+
+$$
+\lim_{x\to a}\frac{f(x)}{g(x)}=\lim_{x\to a}\frac{f'(x)}{g'(x)},
+$$
+
+provided the right-hand limit exists (or is $\pm\infty$). It also holds for one-sided limits and for $a=\pm\infty$.
+
+Differentiate the top and bottom **separately**; this is not the quotient rule. Always check the form first: applying the rule to a limit that is not indeterminate gives wrong answers.
+
+<Example title="A 0/0 form">
+$\displaystyle\lim_{x\to 0}\frac{e^x-1}{x}$ has the form $\frac00$, so it equals $\displaystyle\lim_{x\to 0}\frac{e^x}{1}=1$.
+</Example>
+
+The other indeterminate forms are rewritten as a quotient first:
+
+- **Product $0\cdot\infty$:** write $fg=\dfrac{f}{1/g}$.
+- **Difference $\infty-\infty$:** combine into one fraction.
+- **Powers $0^0$, $\infty^0$, $1^\infty$:** take logarithms. If $y=f^g$ then $\ln y=g\ln f$; find that limit $L$, and the answer is $e^L$.
+
+<Example title="A product of type 0 · (−∞)">
+$$
+\lim_{x\to 0^+}x\ln x=\lim_{x\to 0^+}\frac{\ln x}{1/x}=\lim_{x\to 0^+}\frac{1/x}{-1/x^2}=\lim_{x\to 0^+}(-x)=0.
+$$
+</Example>
+
+<Example title="A difference of type ∞ − ∞">
+$$
+\lim_{x\to(\pi/2)^-}(\sec x-\tan x)=\lim_{x\to(\pi/2)^-}\frac{1-\sin x}{\cos x}=\lim_{x\to(\pi/2)^-}\frac{-\cos x}{-\sin x}=0.
+$$
+</Example>
+
+<Example title="A power of type 1^∞">
+Let $y=(1+\sin 4x)^{\cot x}$ as $x\to 0^+$. Then
+
+$$
+\ln y=\frac{\ln(1+\sin 4x)}{\tan x}\ \xrightarrow{\text{L'H}}\ \frac{\frac{4\cos 4x}{1+\sin 4x}}{\sec^2 x}\to 4,
+$$
+
+so $y\to e^4$. The same method shows $\left(1+\frac1x\right)^x\to e$ as $x\to\infty$.
+</Example>
+
+## Maximum and minimum values
+
+$f$ has an **absolute maximum** at $c$ if $f(c)\ge f(x)$ for all $x$ in the domain, and a **local maximum** at $c$ if $f(c)\ge f(x)$ for $x$ near $c$. Minima are defined the same way.
+
+**Extreme Value Theorem.** A continuous function on a closed interval $[a,b]$ attains an absolute maximum and an absolute minimum.
+
+**Fermat's theorem.** If $f$ has a local extremum at an interior point $c$ and $f'(c)$ exists, then $f'(c)=0$.
+
+A **critical number** of $f$ is a $c$ in the domain where $f'(c)=0$ or $f'(c)$ does not exist. Local extrema can only occur at critical numbers, but not every critical number is an extremum ($x^3$ at $0$).
+
+<Example title="Critical numbers">
+For $f(x)=x^{3/5}(4-x)$,
+
+$$
+f'(x)=\tfrac35x^{-2/5}(4-x)-x^{3/5}=\frac{3(4-x)-5x}{5x^{2/5}}=\frac{12-8x}{5x^{2/5}}.
+$$
+
+$f'(x)=0$ at $x=\frac32$, and $f'(0)$ does not exist. The critical numbers are $0$ and $\frac32$.
+</Example>
+
+**Closed interval method.** To find the absolute extrema of a continuous $f$ on $[a,b]$: evaluate $f$ at the critical numbers in $(a,b)$ and at the endpoints $a$, $b$. The largest value is the absolute maximum, the smallest the absolute minimum.
+
+## The Mean Value Theorem
+
+**Rolle's theorem.** If $f$ is continuous on $[a,b]$, differentiable on $(a,b)$, and $f(a)=f(b)$, then $f'(c)=0$ for some $c\in(a,b)$.
+
+**Mean Value Theorem (MVT).** If $f$ is continuous on $[a,b]$ and differentiable on $(a,b)$, then for some $c\in(a,b)$,
+
+$$
+f'(c)=\frac{f(b)-f(a)}{b-a}.
+$$
+
+Geometrically, some tangent line is parallel to the secant through the endpoints. Physically, at some instant the instantaneous velocity equals the average velocity.
+
+Two consequences: if $f'=0$ on an interval then $f$ is constant there, and if $f'=g'$ then $f-g$ is constant.
+
+## What f′ says about f
+
+**Increasing/decreasing test.** If $f'>0$ on an interval, $f$ is increasing there; if $f'\lt 0$, decreasing. (Both follow from the MVT.)
+
+**First derivative test.** At a critical number $c$: if $f'$ changes from $+$ to $-$, $f$ has a local maximum; from $-$ to $+$, a local minimum; no sign change, no extremum.
+
+<TangentLine fn="x^3-3x" mode="trace" />
+
+Drag $x_0$ from left to right. The purple curve is $f'$: watch the tangent turn flat exactly where the purple curve crosses zero, at the peak $x=-1$ and the valley $x=1$.
+
+## What f″ says about f
+
+$f$ is **concave up** on an interval if $f''>0$ there (the graph lies above its tangents), and **concave down** if $f''\lt 0$. An **inflection point** is a point where the concavity changes.
+
+**Second derivative test.** If $f'(c)=0$ and $f''(c)>0$, then $f$ has a local minimum at $c$; if $f''(c)\lt 0$, a local maximum. If $f''(c)=0$ the test says nothing; use the first derivative test.
+
+<Example title="Local extremes of a quartic">
+Let $f(x)=3x^4-4x^3-12x^2+5$. Then $f'(x)=12x^3-12x^2-24x=12x(x-2)(x+1)$, with critical numbers $-1$, $0$, $2$. The sign of $f'$ is $-,+,-,+$ on the four intervals, so
+
+- local minima: $f(-1)=0$ and $f(2)=-27$,
+- local maximum: $f(0)=5$.
+
+$f''(x)=36x^2-24x-24=12(3x^2-2x-2)$ is zero at $x=\frac{1\pm\sqrt7}{3}$, the two inflection points.
+</Example>
+
+<CriticalPoints fn="3x^4-4x^3-12x^2+5" />
+
+Compare the sign bars of $f'$ and $f''$ with the graph. Then type your own function, such as `x/(x^2+9)`, and predict the extrema before reading them off.
+
+**Curve sketching** puts it all together: domain, intercepts, symmetry, asymptotes, intervals of increase and decrease, local extrema, concavity and inflection points.
+
+## Problems
+
+<Problem id="calc1-08-1" type="number" answer="2">
+(Set 7–9 #6a) Find $\displaystyle\lim_{x\to 0}\frac{x+\tan x}{\sin x}$.
+
+<Solution>
+The form is $\frac00$. By L'Hôpital: $\displaystyle\lim_{x\to 0}\frac{1+\sec^2 x}{\cos x}=\frac{1+1}{1}=2$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-08-2" type="number" answer="1/2">
+(Set 7–9 #6e) Find $\displaystyle\lim_{x\to 1}\left(\frac{1}{\ln x}-\frac{1}{x-1}\right)$. Give a fraction or decimal.
+
+<Solution>
+Type $\infty-\infty$. Combine: $\dfrac{x-1-\ln x}{(x-1)\ln x}$, form $\frac00$. L'Hôpital:
+
+$$
+\frac{1-\frac1x}{\ln x+\frac{x-1}{x}}=\frac{x-1}{x\ln x+x-1},
+$$
+
+still $\frac00$. Again: $\dfrac{1}{\ln x+1+1}\to\dfrac12$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-08-3" type="number" answer="-2/pi">
+(Set 7–9 #6f) Find $\displaystyle\lim_{x\to 1}(x-1)\tan\!\left(\frac{\pi x}{2}\right)$. Give an exact value or a decimal.
+
+<Solution>
+Type $0\cdot\infty$. Rewrite as $\dfrac{x-1}{\cot(\pi x/2)}$, form $\frac00$. L'Hôpital:
+
+$$
+\lim_{x\to 1}\frac{1}{-\frac{\pi}{2}\csc^2(\pi x/2)}=\frac{1}{-\frac{\pi}{2}\cdot 1}=-\frac{2}{\pi}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-08-4" type="vector" answer="[-1/6, 1/6]">
+(Set 7–9 #8, $f$) Let $f(x)=\dfrac{x}{x^2+9}$. Find its local minimum and local maximum values. Give [local min value, local max value].
+
+<Solution>
+$$
+f'(x)=\frac{(x^2+9)-x\cdot 2x}{(x^2+9)^2}=\frac{9-x^2}{(x^2+9)^2}.
+$$
+
+$f'>0$ on $(-3,3)$ and $f'\lt 0$ outside, so $f$ decreases, increases, then decreases. Local minimum $f(-3)=-\frac16$, local maximum $f(3)=\frac16$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-08-5" type="vector" answer="[5, -7]">
+(Set 7–9 #9a) Find the absolute maximum and minimum values of $f(x)=3x^2-12x+5$ on $[0,3]$. Give [max, min].
+
+<Solution>
+$f'(x)=6x-12=0$ at $x=2$. Compare: $f(0)=5$, $f(2)=-7$, $f(3)=-4$. Absolute maximum $5$, absolute minimum $-7$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-08-6" type="vector" answer="[1/e, 0]">
+(Set 7–9 #9b) Find the absolute maximum and minimum values of $f(x)=\dfrac{\ln x}{x}$ on $[1,3]$. Give [max, min].
+
+<Solution>
+$f'(x)=\dfrac{1-\ln x}{x^2}=0$ at $x=e$, which lies in $[1,3]$. Compare: $f(1)=0$, $f(e)=\frac1e\approx 0.368$, $f(3)=\frac{\ln 3}{3}\approx 0.366$. Absolute maximum $\frac1e$, absolute minimum $0$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- L'Hôpital's rule handles $\frac00$ and $\frac{\infty}{\infty}$; rewrite products, differences and powers into a quotient first.
+- Absolute extrema on $[a,b]$: compare $f$ at the critical numbers and at the endpoints.
+- The Mean Value Theorem links average and instantaneous rates, and it is why $f'>0$ means increasing.
+- Sign changes of $f'$ locate local extrema; the sign of $f''$ gives concavity and the second derivative test.

@@ -1,0 +1,168 @@
+---
+title: Related rates, linear approximation and implicit differentiation
+order: 7
+unit: Applications of differentiation
+---
+
+# Related rates, linear approximation and implicit differentiation
+
+The derivative is a rate of change, and it is also the slope of the best straight-line fit to a curve. This lesson uses both views: rates in science and economics, related rates (how one changing quantity drives another), linear approximation, and differentiating curves that are not written as $y=f(x)$.
+
+## Rates of change in the sciences
+
+If $s(t)$ is position, then $v(t)=s'(t)$ is velocity and $a(t)=v'(t)=s''(t)$ is acceleration. The same idea works in any field: $\frac{dy}{dx}$ measures how fast $y$ responds to $x$, in units of "units of $y$ per unit of $x$".
+
+<Example title="A particle moving back and forth">
+Let $s(t)=t^3-6t^2+9t$ metres, $t\ge 0$. Then
+
+$$
+v(t)=3t^2-12t+9=3(t-1)(t-3),\qquad a(t)=6t-12.
+$$
+
+The particle is at rest when $v=0$, at $t=1$ and $t=3$. It moves forward on $[0,1)$ and $(3,\infty)$ and backward on $(1,3)$. It speeds up when $v$ and $a$ have the same sign.
+</Example>
+
+In economics the derivative of a cost function is the **marginal cost**: $C'(x)$ approximates the cost of producing one more unit.
+
+<Example title="Marginal cost">
+If $C(x)=500+0.02x+0.0001x^2$ dollars per day for $x$ users, then $C'(x)=0.02+0.0002x$ and $C'(1000)=0.22$. Near 1000 users, one more user costs about 0.22 dollars per day. The exact increase is $C(1001)-C(1000)=0.2201$, very close.
+</Example>
+
+Exponential growth is another rate model: if a population grows at a rate proportional to its size, $P'(t)=kP(t)$, then $P(t)=P_0e^{kt}$. With 100 bacteria doubling every 3 hours, $P(t)=100\cdot 2^{t/3}$.
+
+## Related rates
+
+When two quantities are linked by an equation and both change in time, differentiate the equation with respect to $t$ (chain rule) to link their rates.
+
+Recipe:
+
+1. Draw a picture and name every changing quantity.
+2. Write the given rates and the wanted rate as derivatives.
+3. Find an equation linking the quantities (geometry, similar triangles, Pythagoras).
+4. Differentiate with respect to $t$.
+5. Only now substitute the numbers for the given instant.
+
+<Example title="Inflating a balloon">
+Air enters a spherical balloon at $100\ \text{cm}^3/\text{s}$. How fast does the radius grow when $r=25$ cm?
+
+$V=\frac43\pi r^3$, so $\frac{dV}{dt}=4\pi r^2\frac{dr}{dt}$. Then
+
+$$
+\frac{dr}{dt}=\frac{100}{4\pi\cdot 25^2}=\frac{1}{25\pi}\ \text{cm/s}.
+$$
+</Example>
+
+Substituting numbers before differentiating is the classic mistake: it freezes a quantity that is actually changing.
+
+## Implicit differentiation
+
+A curve like $x^2+y^2=25$ is not the graph of one function, but near most points it looks like one. Treat $y$ as a function of $x$, differentiate both sides, and use the chain rule on every $y$-term: $\frac{d}{dx}\big(y^2\big)=2y\,y'$. Then solve for $y'$.
+
+<Example title="Tangent to a circle">
+From $x^2+y^2=25$: $2x+2y\,y'=0$, so $y'=-\dfrac{x}{y}$. At $(3,4)$ the slope is $-\tfrac34$ and the tangent is
+
+$$
+y-4=-\tfrac34(x-3).
+$$
+</Example>
+
+<Example title="The folium of Descartes">
+For $x^3+y^3=6xy$: $3x^2+3y^2y'=6y+6xy'$, so
+
+$$
+y'=\frac{2y-x^2}{y^2-2x}.
+$$
+
+At $(3,3)$, $y'=\frac{6-9}{9-6}=-1$, and the tangent is $y=-x+6$.
+</Example>
+
+## Linear approximation
+
+Near $x=a$, a differentiable function is close to its tangent line. The **linearization** of $f$ at $a$ is
+
+$$
+L(x)=f(a)+f'(a)(x-a),
+$$
+
+and $f(x)\approx L(x)$ for $x$ near $a$. In differential notation, $dy=f'(x)\,dx$ is the change along the tangent, and it approximates the true change $\Delta y$.
+
+<TangentLine fn="sqrt(x+3)" x0={1} mode="error" />
+
+Drag the purple point away from $x_0=1$ and watch the red error bar: it is tiny near $x_0$ and grows roughly like the square of the distance.
+
+<Example title="Approximating square roots">
+For $f(x)=\sqrt{x+3}$ at $a=1$: $f(1)=2$, $f'(x)=\frac{1}{2\sqrt{x+3}}$, $f'(1)=\frac14$. So $L(x)=\frac74+\frac x4$, and
+
+$$
+\sqrt{3.98}=f(0.98)\approx L(0.98)=1.995,\qquad \sqrt{4.05}=f(1.05)\approx 2.0125.
+$$
+</Example>
+
+## Problems
+
+<Problem id="calc1-07-1" type="expr" answer="7/4 + x/4">
+Find the linearization $L(x)$ of $f(x)=\sqrt{x+3}$ at $a=1$. Give $L(x)$ as a function of $x$.
+
+<Solution>
+$f(1)=2$ and $f'(x)=\frac{1}{2\sqrt{x+3}}$, so $f'(1)=\tfrac14$. Hence $L(x)=2+\tfrac14(x-1)=\tfrac74+\tfrac x4$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-07-2" type="number" answer="1.06">
+(Set 7–9 #1a) Use the linearization of $f(x)=x^6$ at $a=1$ to approximate $(1.01)^6$. Give a decimal.
+
+<Solution>
+$f(1)=1$, $f'(x)=6x^5$, $f'(1)=6$, so $L(x)=1+6(x-1)$. Then $(1.01)^6\approx 1+6(0.01)=1.06$. The true value is $1.0615\ldots$, so the approximation is good.
+</Solution>
+</Problem>
+
+<Problem id="calc1-07-3" type="number" answer="0.05">
+(Set 7–9 #1b) Use the linearization of $f(x)=\ln x$ at $a=1$ to approximate $\ln 1.05$. Give a decimal.
+
+<Solution>
+$f(1)=0$, $f'(1)=1$, so $L(x)=x-1$ and $\ln 1.05\approx 0.05$. The true value is $0.04879\ldots$
+</Solution>
+</Problem>
+
+<Problem id="calc1-07-4" type="expr" answer="x">
+(Set 7–9 #3) Find the tangent line to the curve $y^2=x^3(2-x)$ at the point $(1,1)$. Give it as $y=$ a function of $x$.
+
+<Solution>
+Write the right side as $2x^3-x^4$ and differentiate implicitly: $2y\,y'=6x^2-4x^3$. At $(1,1)$: $2y'=2$, so $y'=1$. The tangent is $y-1=1\cdot(x-1)$, i.e. $y=x$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-07-5" type="number" answer="8/(9*pi)">
+(Set 7–9 #4) A water tank is an inverted circular cone with base radius 2 m and height 4 m. Water is pumped in at $2\ \text{m}^3/\text{min}$. How fast is the water level rising when the water is 3 m deep? Give your answer in m/min, exactly or as a decimal.
+
+<Solution>
+By similar triangles the water surface has radius $r=\frac h2$, so $V=\frac13\pi r^2h=\frac{\pi h^3}{12}$. Differentiating, $\frac{dV}{dt}=\frac{\pi h^2}{4}\frac{dh}{dt}$, so
+
+$$
+\frac{dh}{dt}=\frac{4}{\pi h^2}\cdot\frac{dV}{dt}=\frac{4\cdot 2}{9\pi}=\frac{8}{9\pi}\approx 0.283\ \text{m/min}.
+$$
+
+The official solution's text prints this as $8/9$: the $\pi$ was lost. The correct rate is $\frac{8}{9\pi}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-07-6" type="number" answer="2">
+(Set 7–9 #2) A lamp sits 3 units to the right of the $y$-axis, above the $x$-axis, and lights the ellipse $x^2+4y^2\le 5$. The edge of the shadow is at $(-5,0)$, so the light ray from the lamp to $(-5,0)$ just touches the ellipse. How high above the $x$-axis is the lamp?
+
+<Solution>
+Implicitly, $2x+8y\,y'=0$, so the slope at a point $(x_0,y_0)$ of the ellipse is $-\frac{x_0}{4y_0}$. The tangent there passes through $(-5,0)$:
+
+$$
+\frac{y_0-0}{x_0+5}=-\frac{x_0}{4y_0}\ \Longrightarrow\ 4y_0^2=-x_0^2-5x_0.
+$$
+
+With $x_0^2+4y_0^2=5$ this gives $-5x_0=5$, so $x_0=-1$ and $y_0=1$ (the upper half). The tangent has slope $\frac14$: $y=1+\frac14(x+1)$. At $x=3$, $y=2$. The lamp is 2 units above the $x$-axis.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A derivative is a rate: velocity, acceleration, marginal cost and growth rates are all derivatives.
+- Related rates: write the equation linking the quantities, differentiate in $t$, and only then plug in numbers.
+- Implicit differentiation treats $y$ as a function of $x$, so each $y$-term picks up a factor $y'$.
+- $L(x)=f(a)+f'(a)(x-a)$ is the tangent line, and it is a good approximation close to $a$.

@@ -1,0 +1,166 @@
+---
+title: Optimization, Newton's method and antiderivatives
+order: 9
+unit: Applications of differentiation
+---
+
+# Optimization, Newton's method and antiderivatives
+
+Three practical uses of the derivative: finding the best value of a quantity, solving equations numerically with tangent lines, and running differentiation backwards to recover a function from its rate of change.
+
+## Optimization problems
+
+Most optimization problems come in words. A reliable routine:
+
+1. Understand the problem: what is to be maximized or minimized, and what is given?
+2. Draw a diagram and name the quantities.
+3. Write the target quantity as a formula.
+4. Use the constraint to reduce it to **one** variable, and state that variable's domain.
+5. Find the absolute extremum: the closed interval method if the domain is closed, otherwise the first derivative test.
+
+**First derivative test for absolute extrema.** If $c$ is a critical number of a continuous $f$ on an interval, and $f'>0$ for all $x\lt c$ and $f'\lt 0$ for all $x>c$, then $f(c)$ is the absolute maximum. (Reverse the signs for a minimum.)
+
+<Example title="A garden beside a wall">
+A farmer has 40 m of fencing for three sides of a rectangular garden; a wall forms the fourth side. Let $x$ be the depth (two sides) and $y$ the width, so $2x+y=40$. The area is
+
+$$
+A(x)=x(40-2x)=40x-2x^2,\qquad 0\lt x\lt 20.
+$$
+
+$A'(x)=40-4x=0$ at $x=10$, and $A''=-4\lt 0$, so this is the maximum: a $10\times 20$ garden with area $200\ \text{m}^2$.
+</Example>
+
+## Newton's method
+
+To solve $f(x)=0$, start from a guess $x_1$, replace the curve by its tangent at $x_1$, and take the tangent's $x$-intercept as the next guess:
+
+$$
+x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}.
+$$
+
+When it works, the number of correct digits roughly doubles each step. It fails when $f'(x_n)=0$ (horizontal tangent) or when the guesses jump away from the root, so a sensible starting value matters.
+
+<NewtonMethod fn="x^2-2" x1={1} />
+
+Press "Next step" a few times and watch the tangents home in on $\sqrt2$. Then slide $x_1$ to $0$: the tangent is horizontal, and the method stops.
+
+<Example title="A cubic root">
+For $x^3-2x-5=0$ with $x_1=2$: $f'(x)=3x^2-2$.
+
+$$
+x_2=2-\frac{8-4-5}{12-2}=2.1,\qquad x_3=2.1-\frac{9.261-4.2-5}{13.23-2}\approx 2.094568.
+$$
+</Example>
+
+## Antiderivatives
+
+$F$ is an **antiderivative** of $f$ on an interval $I$ if $F'(x)=f(x)$ for all $x$ in $I$.
+
+**Theorem.** If $F$ is an antiderivative of $f$ on $I$, then every antiderivative of $f$ on $I$ has the form $F(x)+C$. (If $G'=F'$, the MVT makes $G-F$ constant.)
+
+Reading the derivative table backwards:
+
+| $f(x)$ | an antiderivative |
+| --- | --- |
+| $x^n$ ($n\ne -1$) | $\dfrac{x^{n+1}}{n+1}$ |
+| $\dfrac1x$ | $\ln\lvert x\rvert$ |
+| $e^x$ | $e^x$ |
+| $\cos x$ | $\sin x$ |
+| $\sin x$ | $-\cos x$ |
+| $\sec^2 x$ | $\tan x$ |
+| $\dfrac{1}{1+x^2}$ | $\arctan x$ |
+
+<Example title="Most general antiderivative">
+For $f(x)=4\sin x+\dfrac{2x^5-\sqrt x}{x}=4\sin x+2x^4-x^{-1/2}$,
+
+$$
+F(x)=-4\cos x+\tfrac25x^5-2\sqrt x+C.
+$$
+</Example>
+
+**Motion.** Since $v=s'$ and $a=v'$, knowing $a(t)$ plus an initial velocity and position determines $v(t)$ and $s(t)$. Near the Earth's surface $a=-9.8\ \text{m/s}^2$ (or $-32\ \text{ft/s}^2$).
+
+<Example title="A ball thrown upward">
+A ball is thrown up from the ground at $19.6$ m/s. Then $v(t)=-9.8t+19.6$ and $s(t)=-4.9t^2+19.6t$. It peaks when $v=0$, at $t=2$ s, at height $s(2)=19.6$ m, and lands at $t=4$ s.
+</Example>
+
+## Problems
+
+<Problem id="calc1-09-1" type="number" answer="100">
+(Lecture 9, Exercise 1) Use 40 m of fencing to enclose all four sides of a rectangle. What is the largest possible area, in $\text{m}^2$?
+
+<Solution>
+With sides $x$ and $y$, $2x+2y=40$, so $y=20-x$ and $A(x)=x(20-x)$ on $(0,20)$. $A'(x)=20-2x=0$ at $x=10$, a maximum since $A''=-2$. The best rectangle is a $10\times 10$ square with area $100\ \text{m}^2$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-09-2" type="number" answer="17/12">
+(Lecture 9, Example 3) Apply Newton's method to $x^2-2=0$ starting with $x_1=1$. Find $x_3$ as a fraction or decimal.
+
+<Solution>
+$x_{n+1}=x_n-\dfrac{x_n^2-2}{2x_n}$. Then $x_2=1-\frac{-1}{2}=\frac32$ and $x_3=\frac32-\frac{1/4}{3}=\frac{17}{12}\approx 1.41667$, already close to $\sqrt2=1.41421\ldots$
+</Solution>
+</Problem>
+
+<Problem id="calc1-09-3" type="number" answer="-0.232466">
+(Set 7–9 #12) Use Newton's method to find the absolute minimum value of $f(x)=x^2+\sin x$, correct to six decimal places.
+
+<Solution>
+$f'(x)=2x+\cos x$. Since $f''(x)=2-\sin x>0$, $f$ is concave up everywhere, so the single root of $f'$ gives the absolute minimum. Apply Newton to $g(x)=2x+\cos x$, $g'(x)=2-\sin x$, from $x_1=-0.5$:
+
+$$
+x_2\approx -0.450627,\quad x_3\approx -0.450184,\quad x_4\approx -0.450184.
+$$
+
+Then $f(-0.450184)\approx 0.202666-0.435131=-0.232466$.
+
+The official solution gives $-0.232490$, which comes from an arithmetic slip in $\sin(-0.450184)$. Computing it carefully gives $-0.232466$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-09-4" type="number" answer="22545/16">
+(Set 7–9 #13b) A model rocket is fired straight up from rest. For the first 3 s its acceleration is $a(t)=60t$ ft/s²; then the fuel runs out and it falls freely ($a=-32$ ft/s²). What is its maximum height, in feet? Give a fraction or decimal.
+
+<Solution>
+Phase 1: $v=30t^2$, $s=10t^3$, so at $t=3$: $v=270$, $s=270$.
+
+Phase 2: $v(t)=-32t+c$ with $v(3)=270$ gives $v=-32t+366$. Then $s(t)=-16t^2+366t+d$ with $s(3)=270$ gives $d=-684$.
+
+The top is where $v=0$: $t=\frac{366}{32}=11.4375$ s, and
+
+$$
+s(11.4375)=\frac{366^2}{64}-684=\frac{22545}{16}=1409.0625\ \text{ft}.
+$$
+
+The official solution prints $1409.56$ ft, an arithmetic slip; the correct height is $1409.0625$ ft.
+</Solution>
+</Problem>
+
+<Problem id="calc1-09-5" type="number" answer="16">
+Find the antiderivative $F$ of $f(x)=3x^2+2x$ with $F(0)=4$, and give $F(2)$.
+
+<Solution>
+$F(x)=x^3+x^2+C$, and $F(0)=4$ gives $C=4$. So $F(2)=8+4+4=16$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-09-6" type="self">
+(Set 7–9 #11) A painting of height $h$ hangs with its lower edge a distance $d$ above an observer's eye. How far from the wall should the observer stand to maximize the angle the painting subtends at the eye?
+
+<Solution>
+At distance $x$, the angle is $\theta(x)=\arctan\dfrac{h+d}{x}-\arctan\dfrac dx$ for $x>0$. Then
+
+$$
+\theta'(x)=-\frac{h+d}{x^2+(h+d)^2}+\frac{d}{x^2+d^2}.
+$$
+
+Setting $\theta'=0$: $d\big(x^2+(h+d)^2\big)=(h+d)(x^2+d^2)$, which simplifies to $hx^2=hd(h+d)$, so $x=\sqrt{d(h+d)}$. $\theta'>0$ before this point and $\theta'\lt 0$ after, so it is the absolute maximum. The best distance is the geometric mean of $d$ and $h+d$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Optimization: write the target as a function of one variable, state its domain, and justify that the critical number is the absolute extremum.
+- Newton's method $x_{n+1}=x_n-f(x_n)/f'(x_n)$ follows tangent lines to a root; it converges fast from a good start and fails at flat tangents.
+- Antiderivatives are unique up to a constant $C$; an initial condition fixes $C$.
+- From acceleration, two antiderivatives recover velocity and position.
