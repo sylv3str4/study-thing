@@ -9,8 +9,6 @@ a { color: #2457c5; }
 .topbar { padding: 0.75rem 1rem; border-bottom: 1px solid #e3e3dc; font-weight: 600; }
 .topbar a { text-decoration: none; color: inherit; }
 .muted { color: #6b6b6b; }
-.cards, .lessons { padding-left: 1.25rem; }
-.cards li, .lessons li { margin: 0.4rem 0; }
 .badge { display: inline-block; margin-left: 0.5rem; padding: 0 0.45rem; border-radius: 999px; background: #ecebe4; font-size: 0.8rem; color: #555; }
 .crumbs, .prevnext { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .prevnext { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #e3e3dc; }
@@ -101,7 +99,7 @@ h1 { font-size: 2rem; font-weight: 650; }
 .connections-strip h2 { margin: 0 0 0.4rem; font-size: 1.05rem; }
 .connections-strip h2 a { color: inherit; text-decoration: none; }
 .connections-strip p { margin: 0; }
-.connections-strip a { color: #4a2a75; }
+.connections-strip a { display: inline-block; padding: 0.15rem 0; color: #4a2a75; }
 .connections-strip .why { display: inline-block; margin-top: 0.3rem; font-family: var(--serif); font-size: 1.05rem; color: #3a2a4f; }
 @media (prefers-reduced-motion: reduce) { .cta:active { transform: none; } }
 
@@ -119,22 +117,28 @@ h1 { font-size: 2rem; font-weight: 650; }
 .course h2 { margin: 2rem 0 0.25rem; font-size: 1.15rem; }
 .course h2 .count { font-size: 0.8rem; font-weight: 400; color: #6b6b6b; margin-left: 0.4rem; }
 .lessons { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e3e3dc; }
-.lessons li { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid #e3e3dc; }
-.lessons .num { flex: none; width: 1.6rem; font-size: 0.85rem; color: #6b6b6b; font-variant-numeric: tabular-nums; }
-.lessons li > a { flex: 1; color: #1d1d1f; text-decoration: none; font-weight: 500; }
-.lessons li > a:hover { color: #2457c5; text-decoration: underline; text-underline-offset: 3px; }
+/* fixed columns so Week and link badges line up from row to row, present or not */
+.lessons li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto 4.25rem 2.75rem; align-items: baseline; column-gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid #e3e3dc; }
+.lessons .badge { grid-column: 4; justify-self: end; margin-left: 0; }
+.lessons .link-badge { grid-column: 5; }
+@media (max-width: 30rem) { .lessons li { column-gap: 0.5rem; grid-template-columns: 1.4rem minmax(0, 1fr) auto 4.25rem 2.75rem; } }
+.lessons .num { grid-column: 1; font-size: 0.85rem; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.lessons li > a { grid-column: 2; color: #1d1d1f; text-decoration: none; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .lessons li > a:hover, .conn-group h3 a:hover { color: #2457c5; text-decoration: underline; text-underline-offset: 3px; } }
 .lessons li.done > a { color: #555; font-weight: 400; }
-.lessons .tick { color: #1b7f3b; font-weight: 600; }
-.lessons .badge { flex: none; }
+.lessons .tick { grid-column: 3; color: #1b7f3b; font-weight: 600; }
 
 /* Connections page: each Calculus lesson with the Linear Algebra lessons it leads to, and why. */
 .conn-unit h2 { margin: 2rem 0 0.5rem; font-size: 1.15rem; }
 .conn-group { padding: 0.75rem 0; border-top: 1px solid #e3e3dc; }
 .conn-group h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
-.conn-group h3 a { color: #1d1d1f; text-decoration: none; }
-.conn-group h3 a:hover { color: #2457c5; text-decoration: underline; }
+.conn-group h3 a { display: inline-block; padding: 0.15rem 0; color: #1d1d1f; text-decoration: none; }
 .conn-group ul { list-style: none; margin: 0; padding: 0 0 0 1.25rem; }
 .conn-group li { position: relative; margin: 0.4rem 0; }
-.conn-group li::before { content: '⇄'; position: absolute; left: -1.25rem; color: #6b3fa0; }
-.conn-group li > a { color: #4a2a75; font-weight: 500; }
+.conn-group li > .link-icon { position: absolute; left: -1.25rem; top: 0.35rem; color: #6b3fa0; }
+/* padding gives the link a 24px+ tap target without changing the line */
+.conn-group li > a { display: inline-block; padding: 0.15rem 0; color: #4a2a75; font-weight: 500; }
 .conn-group li p { margin: 0.15rem 0 0; font-family: var(--serif); font-size: 1.05rem; color: #333; max-width: 68ch; }
+
+/* the cross-course link mark sits on the text baseline like a glyph would */
+.link-icon { display: inline-block; vertical-align: -0.125em; flex: none; }

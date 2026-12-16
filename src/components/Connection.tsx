@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { allLessons, COURSE_TITLES, linksFor } from '../lib/content'
+import LinkIcon from './LinkIcon'
 
 type L = { course: string; slug: string; title: string; connections: string[] }
 
@@ -18,7 +19,7 @@ export default function Connection({ to, children, lessons = allLessons }: { to:
   return (
     <aside className="connection">
       <div className="connection-head">
-        <span aria-hidden="true">⇄</span> Connection:{' '}
+        <LinkIcon /> Connection:{' '}
         {target ? <LessonLink l={target} /> : <span className="muted">{to} (coming soon)</span>}
       </div>
       {children && <div>{children}</div>}

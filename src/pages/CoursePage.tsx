@@ -3,6 +3,7 @@ import Tex from '../components/Tex'
 import { allLessons, connectionCount, COURSE_FORMULAS, courses, type Lesson } from '../lib/content'
 import { useProgressContext } from '../lib/progress'
 import { NotFound } from '../App'
+import LinkIcon from '../components/LinkIcon'
 
 export default function CoursePage() {
   const { course } = useParams()
@@ -59,7 +60,7 @@ function LinkBadge({ n }: { n: number }) {
   if (!n) return null
   return (
     <span className="badge link-badge" title={`Connected to ${n} lesson${n > 1 ? 's' : ''} in another course`}>
-      ⇄ {n}
+      <LinkIcon /> {n}
       <span className="sr-only"> connections</span>
     </span>
   )

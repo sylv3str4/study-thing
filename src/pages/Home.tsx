@@ -4,6 +4,7 @@ import Tex from '../components/Tex'
 import { allLessons, COURSE_FORMULAS, courses, type Course } from '../lib/content'
 import { summarize, useProgressContext, type Status } from '../lib/progress'
 import { connectionPairs } from './ConnectionsPage'
+import LinkIcon from '../components/LinkIcon'
 
 const BLURBS: Record<Course['id'], string> = {
   calc1: 'Limits, derivatives and integrals, through to sequences and Taylor series.',
@@ -78,13 +79,14 @@ export default function Home() {
       <section className="connections-strip" aria-labelledby="conn-title">
         <h2 id="conn-title">
           <Link to="/connections">
-            <span aria-hidden="true">⇄</span> {pairCount} linked lesson pairs →
+            <LinkIcon /> {pairCount} linked lesson pairs →
           </Link>
         </h2>
         {featured && (
           <p>
             <Link to={`/${featured.calc.course}/${featured.calc.slug}`}>{featured.calc.title}</Link>
-            <span aria-hidden="true"> ⇄ </span>
+            {' '}
+            <LinkIcon />{' '}
             <Link to={`/${featured.linalg.course}/${featured.linalg.slug}`}>{featured.linalg.title}</Link>
             {featured.why && (
               <>

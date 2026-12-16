@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import MathText from '../components/MathText'
 import { allLessons, linksFor } from '../lib/content'
+import LinkIcon from '../components/LinkIcon'
 
 type L = { course: string; slug: string; title: string; unit?: string; connections: string[]; connectionNotes?: Record<string, string> }
 
@@ -45,6 +46,7 @@ export function ConnectionsTable({ lessons = allLessons }: { lessons?: L[] }) {
                   const why = calc.connectionNotes?.[key(l)] ?? l.connectionNotes?.[key(calc)]
                   return (
                     <li key={l.slug}>
+                      <LinkIcon />
                       <Link to={href(l)}>{l.title}</Link>
                       {why && (
                         <p>
