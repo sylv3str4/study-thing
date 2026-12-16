@@ -65,3 +65,23 @@ test('a <Solution> child is hidden until revealed', async () => {
   await user.click(screen.getByRole('button', { name: 'Show solution' }))
   expect(screen.getByText('Hidden steps')).toBeInTheDocument()
 })
+
+test('editing the answer clears the old result', async () => {
+  const { user } = setup(<Problem id="p3" answer="4" type="number">Q</Problem>)
+  const input = screen.getByLabelText('Your answer')
+  await user.type(input, '4')
+  await user.click(screen.getByRole('button', { name: 'Check' }))
+  expect(screen.getByText(/Correct/)).toBeInTheDocument()
+  await user.type(input, '1')
+  expect(screen.queryByText(/Correct/)).toBeNull()
+})
+
+test('solution can be hidden again', async () => {
+  const { user } = setup(<Problem id="p4" answer="1" type="number" solution="Because.">Q</Problem>)
+  const toggle = screen.getByRole('button', { name: 'Show solution' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await user.click(toggle)
+  expect(screen.getByText('Because.')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Hide solution' }))
+  expect(screen.queryByText('Because.')).toBeNull()
+})

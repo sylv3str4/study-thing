@@ -21,7 +21,7 @@ export function SimFrame({ title, children, controls, readout }: { title: string
       <figcaption>{title}</figcaption>
       {children}
       {controls && <div className="controls">{controls}</div>}
-      {readout && <div className="readout" aria-live="polite">{readout}</div>}
+      {readout && <div className="readout">{readout}</div>}
     </figure>
   )
 }

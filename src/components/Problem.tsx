@@ -33,6 +33,7 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
   const inputId = useId()
   const [input, setInput] = useState('')
   const [result, setResult] = useState<{ ok: boolean; error?: string } | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [showSolution, setShowSolution] = useState(false)
   const tex = useMemo(() => preview(input), [input])
   const solved = statuses.get(id) === 'correct'
@@ -41,6 +42,7 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
     if (type === 'self') return
     const r = checkAnswer(input, answer, type)
     setResult(r)
+    setAttempt((n) => n + 1)
     if (!r.error) void save(id, r.ok ? 'correct' : 'attempted')
   }
 
@@ -62,7 +64,10 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
           <input
             id={inputId}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => {
+              setInput(e.target.value)
+              setResult(null)
+            }}
             autoComplete="off"
             spellCheck={false}
             placeholder={type === 'matrix' ? '[1,2;3,4]' : type === 'vector' ? '[1,2]' : type === 'number' ? '3/4' : '2x cos(x^2)'}
@@ -76,17 +81,19 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
         </form>
       )}
       <div role="status" aria-live="polite" className="result">
-        {result && (result.error ? <span className="err">{result.error}</span> : result.ok ? <span className="ok">Correct ✓</span> : <span className="bad">Not quite. Try again.</span>)}
+        {/* keyed by attempt so a repeated identical result still replays its fade: the check visibly ran */}
+        {result && (
+          <span key={attempt} className={result.error ? "err" : result.ok ? "ok" : "bad"}>
+            {result.error ?? (result.ok ? "Correct ✓" : "Not quite. Try again.")}
+          </span>
+        )}
       </div>
       {solution != null && (
         <div className="solution-row">
-          {!showSolution ? (
-            <button type="button" onClick={() => setShowSolution(true)}>
-              Show solution
-            </button>
-          ) : (
-            <div className="solution">{solution}</div>
-          )}
+          <button type="button" aria-expanded={showSolution} onClick={() => setShowSolution((v) => !v)}>
+            {showSolution ? 'Hide solution' : 'Show solution'}
+          </button>
+          {showSolution && <div className="solution">{solution}</div>}
           {type === 'self' && showSolution && !solved && (
             <button type="button" onClick={() => void save(id, 'correct')}>
               I got it
