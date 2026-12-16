@@ -1,0 +1,133 @@
+---
+title: Functions and their representations
+order: 1
+unit: Functions
+---
+
+# Functions and their representations
+
+Calculus studies how quantities change, and the quantities are always functions. This lesson fixes the vocabulary: domain and range, the four ways to describe a function, piecewise rules, symmetry, and linear models.
+
+## What a function is
+
+A **function** $f$ is a rule that assigns to each input $x$ in a set $D$ exactly one output $f(x)$. The set $D$ is the **domain**; the set of all outputs is the **range**:
+
+$$
+\operatorname{range}(f) = \{\, f(x) : x \in D \,\}.
+$$
+
+When only a formula is given, the domain is understood to be every real $x$ for which the formula makes sense: no division by zero, no even root of a negative number, no logarithm of a non-positive number.
+
+A function can be given in four ways: **verbally** (in words), **numerically** (a table), **visually** (a graph), or **algebraically** (a formula). A curve in the plane is the graph of a function of $x$ exactly when every vertical line meets it at most once: the **vertical line test**.
+
+<Example title="Domain of a rational function">
+Take $g(x)=\dfrac{5x+4}{x^2+3x+2}$. The denominator factors as $(x+1)(x+2)$, so it vanishes at $x=-1$ and $x=-2$. The domain is $\mathbb{R}\setminus\{-2,-1\}$.
+
+For the range, set $y=g(x)$ and rearrange: $yx^2+(3y-5)x+(2y-4)=0$. A value $y\neq 0$ is reached only if this quadratic in $x$ has a real root, that is, if its discriminant $y^2-14y+25\ge 0$. That gives $y\le 7-2\sqrt6$ or $y\ge 7+2\sqrt6$. The value $y=0$ is reached at $x=-4/5$. So the range is $(-\infty,\,7-2\sqrt6\,]\cup[\,7+2\sqrt6,\,\infty)$.
+</Example>
+
+## Piecewise-defined functions
+
+A **piecewise** function uses different formulas on different parts of its domain. The absolute value is the standard example:
+
+$$
+|x| = \begin{cases} x, & x \ge 0,\\ -x, & x < 0. \end{cases}
+$$
+
+**Step functions** are piecewise constant: postage rates, parking fees and taxi fares jump at fixed thresholds and stay flat in between.
+
+<Example title="A taxi fare">
+A taxi charges \$2 for the first mile (or part of it) and 20 cents for each further tenth of a mile (or part). For $0 < x \le 1$, $C(x)=2$. For $1 < x < 2$, every started tenth beyond the first mile adds $0.2$, so
+
+$$
+C(x) = 2 + 0.2\,\left\lceil \frac{x-1}{0.1} \right\rceil .
+$$
+
+The graph is a staircase with jumps at $x = 1.1, 1.2, \dots$
+</Example>
+
+## Symmetry: even and odd functions
+
+$$
+f \text{ is even if } f(-x)=f(x), \qquad f \text{ is odd if } f(-x)=-f(x), \quad \text{for all } x \in D.
+$$
+
+The graph of an even function is a mirror image across the $y$-axis; an odd function's graph is unchanged by a half-turn about the origin. Powers explain the names: $x^2, x^4$ are even and $x, x^3$ are odd.
+
+<FunctionPlayground fn="x^3 - x" />
+
+The sim draws $f$ together with $f(-x)$ and $-f(-x)$. Here the blue curve sits exactly on the purple one, so $f$ is odd. Try to picture what changes for $x^4 - 4x^2$: the blue curve would sit on the green one instead.
+
+<Example title="Even, odd, or neither?">
+For $f(x)=x^3-x$: $f(-x) = -x^3 + x = -(x^3-x) = -f(x)$, so $f$ is odd.
+
+For $f(x)=1-x^4$: $f(-x)=1-x^4=f(x)$, so $f$ is even.
+
+For $f(x)=3x^3+2x^2+1$: $f(-1)=0$ equals neither $f(1)=6$ nor $-f(1)=-6$, so $f$ is neither.
+</Example>
+
+A function is **increasing** on an interval if $x_1 < x_2$ implies $f(x_1) < f(x_2)$ there, and **decreasing** if it implies $f(x_1) > f(x_2)$.
+
+## Linear models
+
+A **linear function** has the form $y = mx + b$: its graph is a line with slope $m$ and $y$-intercept $b$. It grows at the constant rate $m$. When data look roughly like a line, a linear **model** is a line that approximates them. The quickest way is to pick two representative data points $(x_1,y_1)$ and $(x_2,y_2)$ and use
+
+$$
+m = \frac{y_2-y_1}{x_2-x_1}, \qquad y - y_1 = m(x - x_1).
+$$
+
+<Example title="Temperature and altitude">
+If the ground temperature is $20^\circ$C and the temperature at 1 km is $10^\circ$C, a linear model is $T = 20 - 10h$ with $h$ in km. The slope $-10$ says the air cools $10^\circ$C per kilometre of altitude.
+</Example>
+
+The two-point line depends on which points you pick. A better line uses all the data at once (least squares), which is a central topic of the linear algebra course.
+
+## Problems
+
+<Problem id="calc1-01-1" type="self">
+(Set 1–4 #5) Decide whether $f$ is even, odd, or neither: (a) $f(x)=x^{-2}$, (b) $f(x)=x^3-x$, (c) $f(x)=3x^3+2x^2+1$, (d) $f(x)=x^4-4x^2$.
+
+<Solution>
+(a) $(-x)^{-2}=x^{-2}$: **even**. (b) $(-x)^3-(-x) = -(x^3-x)$: **odd**. (c) $f(1)=6$ and $f(-1)=0$, so $f(-1)$ is neither $f(1)$ nor $-f(1)$: **neither**. (d) only even powers appear: **even**.
+</Solution>
+</Problem>
+
+<Problem id="calc1-01-2" type="vector" answer="[-2, -1]">
+(Set 1–4 #1b) The domain of $g(x)=\dfrac{5x+4}{x^2+3x+2}$ is all reals except two numbers. Give them as $[a, b]$ with $a < b$.
+
+<Solution>
+$x^2+3x+2=(x+1)(x+2)=0$ at $x=-2$ and $x=-1$, so the answer is $[-2,-1]$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-01-3" type="number" answer="3.2">
+(Based on Set 1–4 #4) With the taxi fare above (\$2 for the first mile or part of it, 20 cents per further tenth of a mile or part), what does a ride of $1.55$ miles cost, in dollars?
+
+<Solution>
+Beyond the first mile there are $0.55$ miles, which start $6$ tenths ($0.1$ to $0.6$). So $C = 2 + 6(0.2) = 3.2$ dollars.
+</Solution>
+</Problem>
+
+<Problem id="calc1-01-4" type="expr" answer="4.775x - 218.75">
+(Set 1–4 #7b) Crickets chirp 20 times per minute at $50^\circ$F and 211 times per minute at $90^\circ$F. Find the linear model through these two data points, giving the chirping rate $y$ as a function of the temperature $x$.
+
+<Solution>
+$m = \dfrac{211-20}{90-50} = \dfrac{191}{40} = 4.775$. Point-slope form through $(50,20)$: $y - 20 = 4.775(x-50)$, so $y = 4.775x - 218.75$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-01-5" type="number" answer="258.75">
+(Set 1–4 #7c) Use the model from the previous problem to estimate the chirping rate at $100^\circ$F, in chirps per minute.
+
+<Solution>
+$y = 4.775(100) - 218.75 = 477.5 - 218.75 = 258.75$ chirps/min. This is an extrapolation beyond the data, so treat it with care.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A function assigns exactly one output to each input; the implied domain excludes division by zero and even roots of negatives.
+- Functions can be given in words, tables, graphs or formulas; the vertical line test decides whether a curve is a function of $x$.
+- Piecewise and step functions use different rules on different intervals.
+- Even: $f(-x)=f(x)$ (mirror in the $y$-axis). Odd: $f(-x)=-f(x)$ (symmetric about the origin).
+- A linear model $y=mx+b$ has a constant rate of change $m$; two data points determine one.

@@ -1,0 +1,146 @@
+---
+title: New functions from old
+order: 2
+unit: Functions
+---
+
+# New functions from old
+
+Most functions in calculus are built from a small catalogue of basic ones by shifting, stretching, combining and composing. If you can see how a formula was assembled, you can sketch its graph and find its domain without plotting points.
+
+## A catalogue of basic functions
+
+- **Polynomials** $P(x)=a_nx^n+\dots+a_1x+a_0$, defined on all of $\mathbb{R}$. Degree 1 gives lines, degree 2 parabolas, degree 3 cubics.
+- **Power functions** $x^a$: positive integer powers, roots $x^{1/n}$ (for even $n$ only $x\ge 0$), and the reciprocal $x^{-1}=1/x$.
+- **Rational functions** $P(x)/Q(x)$, defined wherever $Q(x)\neq 0$.
+- **Trigonometric functions** $\sin x,\ \cos x$ (period $2\pi$, range $[-1,1]$) and $\tan x=\sin x/\cos x$ (period $\pi$, undefined where $\cos x=0$).
+- **Exponential** $b^x$ ($b>0$) and **logarithmic** $\log_b x$ functions, which are inverses of each other (next lesson).
+
+## Transformations of graphs
+
+Starting from $y=f(x)$ and a number $c>0$:
+
+$$
+\begin{aligned}
+y&=f(x)+c,\; f(x)-c && \text{shift up / down by } c,\\
+y&=f(x-c),\; f(x+c) && \text{shift right / left by } c,\\
+y&=c\,f(x) && \text{stretch vertically by } c \ (c>1) \text{ or compress } (0<c<1),\\
+y&=f(cx) && \text{compress horizontally by } c \ (c>1) \text{ or stretch } (0<c<1),\\
+y&=-f(x),\; f(-x) && \text{reflect in the } x\text{-axis / } y\text{-axis}.
+\end{aligned}
+$$
+
+The horizontal moves feel backwards: $f(x-c)$ moves the graph **right**, because the output that $f$ used to give at $0$ is now given at $x=c$. All of these combine into one family:
+
+$$
+g(x)=a\,f\big(b(x-c)\big)+d .
+$$
+
+<FunctionPlayground fn="sin(x)" mode="transform" />
+
+Set $b=2$ and watch the sine wave squeeze to half its period; then drag $c$ and see the whole wave slide right by exactly $c$.
+
+<Example title="Building y = 1 − sin x">
+Start with $y=\sin x$. Reflecting in the $x$-axis gives $y=-\sin x$, which swaps peaks and troughs. Shifting up by 1 gives $y=1-\sin x$, which oscillates between $0$ and $2$.
+</Example>
+
+<Example title="Building y = |x² − 1|">
+Draw the parabola $y=x^2-1$ (the parabola $x^2$ shifted down 1). The absolute value keeps the parts above the $x$-axis and reflects the part between $x=-1$ and $x=1$ upward.
+</Example>
+
+## Combining functions
+
+The sum, difference, product and quotient are defined pointwise: $(f+g)(x)=f(x)+g(x)$, $(fg)(x)=f(x)g(x)$, and $(f/g)(x)=f(x)/g(x)$. If $f$ has domain $A$ and $g$ has domain $B$, then $f\pm g$ and $fg$ live on $A\cap B$, and $f/g$ on $\{x\in A\cap B : g(x)\ne 0\}$.
+
+<Example title="Domain of a sum">
+$\sqrt{x}+\sqrt{2-x}$ needs $x\ge 0$ and $x\le 2$, so its domain is $[0,\infty)\cap(-\infty,2]=[0,2]$.
+</Example>
+
+## Composition
+
+Feeding the output of $g$ into $f$ gives the **composite** function
+
+$$
+(f\circ g)(x)=f\big(g(x)\big).
+$$
+
+Its domain is every $x$ in the domain of $g$ for which $g(x)$ lies in the domain of $f$. Composition is **not commutative**: in general $f\circ g\neq g\circ f$. It is associative: $f\circ g\circ h$ means $f(g(h(x)))$.
+
+<Example title="Order matters">
+With $f(x)=x^2$ and $g(x)=x-3$:
+
+$$
+(f\circ g)(x)=(x-3)^2,\qquad (g\circ f)(x)=x^2-3 .
+$$
+
+The first shifts then squares; the second squares then shifts. They differ at $x=0$: $9$ versus $-3$.
+</Example>
+
+<Example title="Domain of a composite">
+Let $f(x)=\sqrt x$ and $g(x)=\sqrt{2-x}$. Then $(f\circ g)(x)=\sqrt{\sqrt{2-x}}=\sqrt[4]{2-x}$. We need $2-x\ge 0$ for $g$ to be defined, and then $g(x)\ge 0$ is automatically in the domain of $f$. The domain is $(-\infty,2]$.
+</Example>
+
+Going the other way, recognising a function as a composite is the skill behind the chain rule later on.
+
+<Example title="Decomposing a function">
+$F(x)=\cos^2(x+9)$ is $f\circ g\circ h$ with $h(x)=x+9$, $g(x)=\cos x$ and $f(x)=x^2$. Check: $f(g(h(x)))=f(\cos(x+9))=\cos^2(x+9)$.
+</Example>
+
+## Problems
+
+<Problem id="calc1-02-1" type="expr" answer="(x-3)^2">
+Let $f(x)=x^2$ and $g(x)=x-3$. Find $(f\circ g)(x)$.
+
+<Solution>
+$(f\circ g)(x)=f(g(x))=f(x-3)=(x-3)^2$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-02-2" type="expr" answer="x^2-3">
+With the same $f(x)=x^2$ and $g(x)=x-3$, find $(g\circ f)(x)$.
+
+<Solution>
+$(g\circ f)(x)=g(f(x))=g(x^2)=x^2-3$. Compare with the previous problem: the order of composition changes the result.
+</Solution>
+</Problem>
+
+<Problem id="calc1-02-3" type="number" answer="3">
+Let $f(x)=\sqrt x$ and $g(x)=2-x$. Compute $(f\circ g)(-7)$.
+
+<Solution>
+$g(-7)=2-(-7)=9$, and $f(9)=\sqrt9=3$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-02-4" type="expr" answer="3(x-1)^2-2">
+Start with $y=x^2$. Shift the graph 1 unit to the right, stretch it vertically by a factor of 3, then shift it 2 units down. Give the formula of the new function.
+
+<Solution>
+Right 1: $(x-1)^2$. Vertical stretch by 3: $3(x-1)^2$. Down 2: $3(x-1)^2-2$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-02-5" type="self">
+Find the domain of $f\circ g$ and of $g\circ f$ for $f(x)=\sqrt x$ and $g(x)=2-x$.
+
+<Solution>
+$(f\circ g)(x)=\sqrt{2-x}$ needs $2-x\ge 0$: domain $(-\infty,2]$.
+$(g\circ f)(x)=2-\sqrt x$ needs only $x\ge 0$: domain $[0,\infty)$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-02-6" type="self">
+Write $F(x)=\sqrt{\tan(x^2)+1}$ as a composite $f\circ g\circ h$ of three simpler functions.
+
+<Solution>
+Take $h(x)=x^2$, $g(x)=\tan x+1$, $f(x)=\sqrt x$. Then $f(g(h(x)))=f(\tan(x^2)+1)=\sqrt{\tan(x^2)+1}$. Other splits work too, e.g. $g(x)=\tan x$ and $f(x)=\sqrt{x+1}$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Shifts, stretches and reflections combine into $a\,f(b(x-c))+d$; $f(x-c)$ moves the graph right.
+- $f\pm g$, $fg$ live on the intersection of the domains; $f/g$ also excludes zeros of $g$.
+- $(f\circ g)(x)=f(g(x))$; its domain needs $x$ in the domain of $g$ and $g(x)$ in the domain of $f$.
+- Composition is associative but not commutative: $(x-3)^2\neq x^2-3$.
+- Spotting the inner and outer functions of a formula prepares you for the chain rule.

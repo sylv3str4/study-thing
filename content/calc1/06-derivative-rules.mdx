@@ -1,0 +1,173 @@
+---
+title: The derivative as a function and the differentiation rules
+order: 6
+unit: Limits and derivatives
+---
+
+# The derivative as a function and the differentiation rules
+
+Computing $f'(a)$ one point at a time is slow. Letting $a$ vary turns the derivative into a new function $f'$, which tells us where $f$ rises, falls and bends. A handful of rules (product, quotient, chain, inverse) then let us differentiate almost anything without returning to limits.
+
+## The derivative function
+
+Replace the fixed number $a$ by a variable $x$:
+
+$$
+f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}.
+$$
+
+The domain of $f'$ is the set of $x$ where this limit exists; it may be smaller than the domain of $f$. Other notations: $y'$, $\dfrac{dy}{dx}$, $\dfrac{df}{dx}$, $\dfrac{d}{dx}f(x)$, $Df(x)$.
+
+<Example title="f(x) = x³ − x">
+$$
+f'(x)=\lim_{h\to0}\frac{(x+h)^3-(x+h)-(x^3-x)}{h}=\lim_{h\to0}\frac{3x^2h+3xh^2+h^3-h}{h}=\lim_{h\to0}\big(3x^2+3xh+h^2-1\big)=3x^2-1 .
+$$
+</Example>
+
+<TangentLine fn="x^3 - x" x0={0} mode="trace" />
+
+Drag the point along the curve: the slope it reports is $f'(x)$. Notice it is negative exactly between the two turning points, where $3x^2-1<0$.
+
+## Differentiability
+
+$f$ is **differentiable at $a$** if $f'(a)$ exists, and differentiable on an open interval if it is differentiable at every point of it.
+
+<Example title="|x| at 0">
+For $x>0$, $|x|=x$ has slope $1$; for $x<0$, $|x|=-x$ has slope $-1$. At $0$, $\frac{|h|}{h}$ has right-hand limit $1$ and left-hand limit $-1$, so $f'(0)$ does not exist. $|x|$ is differentiable everywhere except $0$.
+</Example>
+
+**Theorem.** If $f$ is differentiable at $a$, then $f$ is continuous at $a$.
+
+The converse is false: $|x|$ is continuous at $0$ but not differentiable there. A function fails to be differentiable at a **corner**, at a **discontinuity**, or at a **vertical tangent**.
+
+## Higher derivatives
+
+The derivative of $f'$ is the **second derivative** $f''=\dfrac{d^2y}{dx^2}$, and so on: $f'''$, $f^{(4)},\dots$
+
+If $s(t)$ is position, then $v(t)=s'(t)$ is velocity and $a(t)=v'(t)=s''(t)$ is acceleration.
+
+<Example title="Velocity and acceleration">
+For $s(t)=t^3-t$ metres: $v(t)=3t^2-1$ m/s and $a(t)=6t$ m/s². At $t=1$: $s=0$ m, $v=2$ m/s, $a=6$ m/s².
+</Example>
+
+## What f′ and f″ say about f
+
+- If $f'>0$ on an interval, $f$ is **increasing** there; if $f'<0$, it is **decreasing**.
+- If $f''>0$ on an interval, the graph is **concave upward** (it bends up, like a cup); if $f''<0$, it is **concave downward**.
+
+<Example title="Shape of x³ − x">
+$f'(x)=3x^2-1$ is negative for $|x|<\frac1{\sqrt3}$ and positive outside, so $f$ rises, falls, then rises. $f''(x)=6x$, so the graph is concave downward for $x<0$ and concave upward for $x>0$.
+</Example>
+
+## The differentiation rules
+
+For differentiable $f,g$ and a constant $c$:
+
+$$
+(cf)'=cf',\qquad (f\pm g)'=f'\pm g',
+$$
+
+$$
+(fg)'=f'g+fg' \quad\text{(product rule)},\qquad
+\left(\frac fg\right)'=\frac{f'g-fg'}{g^2}\quad\text{(quotient rule, } g\ne0).
+$$
+
+**Chain rule.** If $g$ is differentiable at $x$ and $f$ at $g(x)$, then $F=f\circ g$ is differentiable at $x$ and
+
+$$
+F'(x)=f'\big(g(x)\big)\,g'(x).
+$$
+
+In Leibniz notation, with $u=g(x)$ and $y=f(u)$: $\dfrac{dy}{dx}=\dfrac{dy}{du}\,\dfrac{du}{dx}$. Differentiate the outside function, evaluated at the inside, then multiply by the derivative of the inside.
+
+**Inverse function rule.** If $f$ is one-to-one and differentiable with inverse $g=f^{-1}$, and $f'(g(x))\neq0$, then
+
+$$
+g'(x)=\frac{1}{f'\big(g(x)\big)}.
+$$
+
+This follows from the chain rule: differentiating $f(g(x))=x$ gives $f'(g(x))\,g'(x)=1$. Careful: the input of $f'$ is $g(x)$, not $x$.
+
+## Table of derivatives
+
+| $f(x)$ | $f'(x)$ | | $f(x)$ | $f'(x)$ |
+|---|---|---|---|---|
+| $c$ | $0$ | | $\sin x$ | $\cos x$ |
+| $x^n$ | $nx^{n-1}$ | | $\cos x$ | $-\sin x$ |
+| $e^x$ | $e^x$ | | $\tan x$ | $\sec^2 x$ |
+| $a^x$ | $a^x\ln a$ | | $\arcsin x$ | $\dfrac1{\sqrt{1-x^2}}$ |
+| $\ln\lvert x\rvert$ | $\dfrac1x$ | | $\arctan x$ | $\dfrac1{1+x^2}$ |
+
+Angles are in radians. Combined with the chain rule, $\dfrac{d}{dx}[u(x)]^n=n[u(x)]^{n-1}u'(x)$.
+
+<Example title="Product, quotient and chain">
+(a) $y=(x^2+1)e^{2x}$: by the product and chain rules, $y'=2xe^{2x}+(x^2+1)\cdot2e^{2x}=2e^{2x}(x^2+x+1)$.
+
+(b) $z=\dfrac{\sin x}{1+x^2}$: by the quotient rule, $z'=\dfrac{(1+x^2)\cos x-2x\sin x}{(1+x^2)^2}$.
+</Example>
+
+<Example title="An inverse derivative">
+Let $f(x)=x^3+x$ and $g=f^{-1}$. Since $f(1)=2$, $g(2)=1$. With $f'(x)=3x^2+1$,
+
+$$
+g'(2)=\frac{1}{f'(g(2))}=\frac{1}{f'(1)}=\frac14 .
+$$
+</Example>
+
+## Problems
+
+<Problem id="calc1-06-1" type="expr" answer="3x^2 - 1">
+Use the definition of the derivative to find $f'(x)$ for $f(x)=x^3-x$. Give $f'(x)$ as a function of $x$.
+
+<Solution>
+As in the lesson, $\frac{f(x+h)-f(x)}{h}=3x^2+3xh+h^2-1\to3x^2-1$ as $h\to0$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-06-2" type="expr" answer="6x">
+Find the second derivative $f''(x)$ of $f(x)=x^3-x$. Give it as a function of $x$.
+
+<Solution>
+$f'(x)=3x^2-1$, so $f''(x)=6x$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-06-3" type="expr" answer="((1+x^2)*cos(x) - 2x*sin(x))/(1+x^2)^2">
+Differentiate $z=\dfrac{\sin x}{1+x^2}$. Give $z'$ as a function of $x$.
+
+<Solution>
+Quotient rule with $f=\sin x$, $g=1+x^2$: $z'=\dfrac{\cos x\,(1+x^2)-\sin x\cdot2x}{(1+x^2)^2}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-06-4" type="expr" answer="2x/(1+x^2) + 2/(1+4x^2)">
+Differentiate $y=\ln(1+x^2)+\arctan(2x)$. Give $y'$ as a function of $x$.
+
+<Solution>
+Chain rule on each term: $\dfrac{d}{dx}\ln(1+x^2)=\dfrac{2x}{1+x^2}$ and $\dfrac{d}{dx}\arctan(2x)=\dfrac{1}{1+(2x)^2}\cdot2$. So $y'=\dfrac{2x}{1+x^2}+\dfrac{2}{1+4x^2}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-06-5" type="number" answer="0">
+(Set 5–6 #5b) Let $f(x)=x^2\sin\frac1x$ for $x\neq0$ and $f(0)=0$. Does $f'(0)$ exist? If so, give its value.
+
+<Solution>
+$\dfrac{f(h)-f(0)}{h}=h\sin\frac1h$. Since $-|h|\le h\sin\frac1h\le|h|$ and $\pm|h|\to0$, the Squeeze Theorem gives $f'(0)=0$. (Compare #5a, $f(x)=x\sin\frac1x$: there the quotient is $\sin\frac1h$, which oscillates, so $f'(0)$ does not exist.)
+</Solution>
+</Problem>
+
+<Problem id="calc1-06-6" type="number" answer="6">
+(Set 5–6 #8a) Where is $f(x)=|x-6|$ not differentiable? Give the $x$-value.
+
+<Solution>
+$f(x)=x-6$ (slope $1$) for $x>6$ and $f(x)=6-x$ (slope $-1$) for $x<6$. At $x=6$ the one-sided limits of the difference quotient are $1$ and $-1$, so the graph has a corner and $f'(6)$ does not exist.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}$ is a function; its domain can be smaller than that of $f$.
+- Differentiable implies continuous, not conversely: corners, jumps and vertical tangents break differentiability.
+- $f'>0$ means increasing, $f'<0$ decreasing; $f''>0$ means concave up, $f''<0$ concave down.
+- Product, quotient and chain rules: $(fg)'=f'g+fg'$, $(f/g)'=\frac{f'g-fg'}{g^2}$, $(f\circ g)'=f'(g)\,g'$.
+- For an inverse $g=f^{-1}$: $g'(x)=1/f'(g(x))$.

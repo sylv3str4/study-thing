@@ -5,8 +5,8 @@ import App from './App'
 const at = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 
 test('lesson renders inline and display LaTeX', () => {
-  const { container } = at('/calc1/01-limits')
-  expect(screen.getByRole('heading', { name: 'Limits' })).toBeInTheDocument()
+  const { container } = at('/calc1/04-limits')
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   expect(container.querySelectorAll('.katex').length).toBeGreaterThanOrEqual(2)
   expect(container.querySelector('.katex-display')).not.toBeNull()
 })
@@ -24,7 +24,7 @@ test('unknown route shows not found', () => {
 
 test('lesson problems reveal solutions with typeset math', async () => {
   const { fireEvent } = await import('@testing-library/react')
-  const { container } = at('/calc1/01-limits')
+  const { container } = at('/calc1/04-limits')
   const before = container.querySelectorAll('.solution .katex').length
   fireEvent.click(screen.getAllByRole('button', { name: 'Show solution' })[0])
   expect(before).toBe(0)

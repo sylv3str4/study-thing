@@ -1,0 +1,163 @@
+---
+title: Continuity and the derivative at a point
+order: 5
+unit: Limits and derivatives
+---
+
+# Continuity and the derivative at a point
+
+A continuous function has no breaks: its limit at each point is simply its value there. This lesson makes that precise, uses it to prove that equations have solutions (the Intermediate Value Theorem), and then defines the central object of the course: the derivative $f'(a)$, the slope of the tangent line and the instantaneous rate of change.
+
+## Continuity
+
+$f$ is **continuous at $a$** if
+
+$$
+\lim_{x\to a}f(x)=f(a).
+$$
+
+This packs three requirements: $f(a)$ is defined, $\lim_{x\to a}f(x)$ exists, and the two are equal. If one fails, $f$ is **discontinuous** at $a$. The typical failures are:
+
+- a **removable** discontinuity (a hole): the limit exists but $f(a)$ is missing or different, e.g. $\frac{x^2-x-2}{x-2}$ at $x=2$;
+- a **jump**: the one-sided limits exist but differ, e.g. $\lfloor x\rfloor$ at each integer;
+- an **infinite** discontinuity: $f\to\pm\infty$, e.g. $\frac1{x^2}$ at $0$.
+
+<LimitZoom fn="(x^2-x-2)/(x-2)" a={2} L={3} />
+
+Zoom in at $x=2$: the graph has a hole there, yet every ε still has a δ, so the limit is 3. Defining $f(2)=3$ would remove the discontinuity.
+
+$f$ is **continuous from the right** at $a$ if $\lim_{x\to a^+}f(x)=f(a)$ (and from the left similarly). It is **continuous on an interval** if it is continuous at every point, using one-sided continuity at endpoints that belong to the interval.
+
+<Example title="A semicircle">
+$f(x)=1-\sqrt{1-x^2}$ is continuous on $[-1,1]$: for $-1<a<1$ the limit laws give $\lim_{x\to a}f(x)=f(a)$, and at the endpoints the one-sided limits match $f(\pm1)=1$.
+</Example>
+
+**Building continuous functions.** Sums, differences, products, constant multiples and quotients (where the denominator is nonzero) of continuous functions are continuous. Polynomials, rational functions, roots, trigonometric, exponential and logarithmic functions, and their inverses, are continuous on their domains. Finally, a composite of continuous functions is continuous: if $g$ is continuous at $a$ and $f$ at $g(a)$, then
+
+$$
+\lim_{x\to a}f\big(g(x)\big)=f\Big(\lim_{x\to a}g(x)\Big).
+$$
+
+<Example title="Passing a limit inside">
+$\displaystyle\lim_{x\to\pi}\sin(x^2)=\sin(\pi^2)$, since $x^2$ and $\sin$ are continuous everywhere.
+</Example>
+
+## The Intermediate Value Theorem
+
+**IVT.** Let $f$ be continuous on $[a,b]$ with $f(a)\neq f(b)$, and let $N$ be any number between $f(a)$ and $f(b)$. Then there is a $c\in(a,b)$ with $f(c)=N$.
+
+A continuous graph cannot get from one height to another without passing every height in between. The most common use: if $f(a)$ and $f(b)$ have opposite signs, then $f$ has a root in $(a,b)$.
+
+<Example title="A root of a polynomial">
+$f(x)=4x^3-6x^2+3x-2$ is continuous, $f(1)=-1<0$ and $f(2)=12>0$. By the IVT, $f(c)=0$ for some $c\in(1,2)$.
+</Example>
+
+## Tangent lines and velocity
+
+The **tangent line** to $y=f(x)$ at $P(a,f(a))$ is the line through $P$ with slope
+
+$$
+m=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}=\lim_{h\to0}\frac{f(a+h)-f(a)}{h},
+$$
+
+provided this limit exists. The second form sets $x=a+h$.
+
+<TangentLine fn="x^2" x0={1} />
+
+Shrink the gap between the two points and watch the secant slope approach the tangent slope $2$.
+
+In the same way, if $s(t)$ is position, the average velocity over $[a,a+h]$ is $\frac{s(a+h)-s(a)}{h}$, and its limit as $h\to0$ is the **instantaneous velocity** $v(a)$.
+
+<Example title="A falling ball">
+A ball dropped from a tall building falls $s(t)=4.9t^2$ metres in $t$ seconds. Its velocity after 5 s is
+
+$$
+v(5)=\lim_{h\to0}\frac{4.9(5+h)^2-4.9(25)}{h}=\lim_{h\to0}\frac{4.9(10h+h^2)}{h}=\lim_{h\to0}4.9(10+h)=49 \text{ m/s}.
+$$
+</Example>
+
+## The derivative at a number
+
+Both problems lead to the same limit, which gets its own name. The **derivative of $f$ at $a$** is
+
+$$
+f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h},
+$$
+
+if the limit exists. It is the slope of the tangent line at $(a,f(a))$, whose equation is
+
+$$
+y-f(a)=f'(a)(x-a).
+$$
+
+More generally, $f'(a)$ is the **instantaneous rate of change** of $y=f(x)$ with respect to $x$ at $x=a$, measured in (units of $y$) per (unit of $x$).
+
+<Example title="The derivative of x² at a">
+$$
+f'(a)=\lim_{h\to0}\frac{(a+h)^2-a^2}{h}=\lim_{h\to0}\frac{2ah+h^2}{h}=\lim_{h\to0}(2a+h)=2a .
+$$
+</Example>
+
+<Example title="Marginal cost">
+If $C(q)$ is the cost in dollars of producing $q$ units, then $C'(100)$ is measured in dollars per unit. $C'(100)=5$ means that once 100 units are made, each extra unit costs about \$5.
+</Example>
+
+## Problems
+
+<Problem id="calc1-05-1" type="number" answer="1">
+(Set 5–6 #1a) Let $f(x)=1+x^2$ for $x<1$ and $f(x)=4-x$ for $x\ge1$. At which number is $f$ discontinuous?
+
+<Solution>
+Each piece is a polynomial, so $f$ is continuous away from $x=1$. At $1$: $\lim_{x\to1^-}f(x)=1+1=2$ but $\lim_{x\to1^+}f(x)=4-1=3$. The one-sided limits differ, so $f$ has a jump at $x=1$. It is continuous on $(-\infty,1)\cup(1,\infty)$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-05-2" type="self">
+(Set 5–6 #2a) Show that $e^x=2-x$ has at least one real root.
+
+<Solution>
+Let $f(x)=e^x+x-2$, continuous on $\mathbb{R}$. Then $f(0)=1+0-2=-1<0$ and $f(1)=e-1>0$. By the IVT with $N=0$, there is $c\in(0,1)$ with $f(c)=0$, i.e. $e^c=2-c$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-05-3" type="self">
+(Set 5–6 #3) A monk walks up a mountain path from 7:00 A.M. to 7:00 P.M. The next day he walks back down the same path, again from 7:00 A.M. to 7:00 P.M. Use the IVT to show that some point of the path is passed at exactly the same time of day on both days.
+
+<Solution>
+Let $u(t)$ and $d(t)$ be his distance from the monastery at time $t\in[7,19]$ on the way up and on the way down. Both are continuous, $u(7)=0$, $u(19)=D$, $d(7)=D$, $d(19)=0$, where $D$ is the path length. The function $h(t)=u(t)-d(t)$ is continuous with $h(7)=-D<0$ and $h(19)=D>0$. By the IVT, $h(c)=0$ for some $c$: at time $c$ he is at the same place on both days.
+</Solution>
+</Problem>
+
+<Problem id="calc1-05-4" type="expr" answer="-x + 5">
+(Set 5–6 #4a) Find an equation of the tangent line to $y=\dfrac{x-1}{x-2}$ at $(3,2)$. Give $y$ as a function of $x$.
+
+<Solution>
+$f'(3)=\lim_{h\to0}\dfrac{\frac{2+h}{1+h}-2}{h}=\lim_{h\to0}\dfrac{2+h-2-2h}{h(1+h)}=\lim_{h\to0}\dfrac{-1}{1+h}=-1$.
+Tangent: $y-2=-1(x-3)$, so $y=-x+5$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-05-5" type="expr" answer="2x">
+(Set 5–6 #4b) Find an equation of the tangent line to $y=\dfrac{2x}{(x+1)^2}$ at $(0,0)$. Give $y$ as a function of $x$.
+
+<Solution>
+$f'(0)=\lim_{h\to0}\dfrac{\frac{2h}{(1+h)^2}-0}{h}=\lim_{h\to0}\dfrac{2}{(1+h)^2}=2$. Tangent: $y=2x$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-05-6" type="expr" answer="x/2 + 1/2">
+(Set 5–6 #4c) Find an equation of the tangent line to $y=\sqrt x$ at $(1,1)$. Give $y$ as a function of $x$.
+
+<Solution>
+$f'(1)=\lim_{h\to0}\dfrac{\sqrt{1+h}-1}{h}=\lim_{h\to0}\dfrac{(1+h)-1}{h(\sqrt{1+h}+1)}=\lim_{h\to0}\dfrac{1}{\sqrt{1+h}+1}=\dfrac12$.
+Tangent: $y-1=\tfrac12(x-1)$, so $y=\tfrac x2+\tfrac12$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $f$ is continuous at $a$ when $\lim_{x\to a}f(x)=f(a)$: defined, limit exists, and they agree.
+- Discontinuities are removable (holes), jumps, or infinite.
+- Combinations and composites of continuous functions are continuous, so limits can pass inside them.
+- IVT: a continuous function on $[a,b]$ takes every value between $f(a)$ and $f(b)$; a sign change means a root.
+- $f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}$ is the tangent slope and the instantaneous rate of change; the tangent line is $y=f(a)+f'(a)(x-a)$.

@@ -1,0 +1,155 @@
+---
+title: Limits
+order: 4
+unit: Limits and derivatives
+---
+
+# Limits
+
+A limit describes what $f(x)$ approaches as $x$ gets close to a number, without caring what happens exactly there. Tangent slopes, instantaneous velocity, continuity, derivatives and integrals are all defined through limits.
+
+## Two motivating problems
+
+**Tangents.** The slope of the secant line through $P=(a,f(a))$ and a nearby point $Q=(x,f(x))$ is $\dfrac{f(x)-f(a)}{x-a}$. As $Q$ slides towards $P$, these slopes settle on the slope of the tangent line.
+
+**Velocity.** The average velocity over $[a,t]$ is $\dfrac{s(t)-s(a)}{t-a}$. Shrinking the interval gives the instantaneous velocity at $a$.
+
+Both are the same question: what does a quotient approach when the denominator goes to $0$?
+
+## The limit of a function
+
+We write
+
+$$
+\lim_{x\to a} f(x)=L
+$$
+
+if $f(x)$ can be made as close to $L$ as we like by taking $x$ close enough to $a$, **but not equal to $a$**. The value $f(a)$, or whether it exists at all, does not matter.
+
+<Example title="A hole in the graph">
+$g(x)=\dfrac{x-1}{x^2-1}$ is undefined at $x=1$. For $x\neq 1$, $g(x)=\dfrac{1}{x+1}$, and this approaches $\tfrac12$ as $x\to 1$. So $\lim_{x\to1}g(x)=\tfrac12$ although $g(1)$ does not exist.
+</Example>
+
+The precise version (the **ε–δ definition**) turns "as close as we like" into a challenge and a response:
+
+$$
+\lim_{x\to a}f(x)=L \iff \forall\varepsilon>0\ \exists\delta>0:\ 0<|x-a|<\delta \implies |f(x)-L|<\varepsilon .
+$$
+
+For every tolerance $\varepsilon$ around $L$, there must be a window of width $\delta$ around $a$ that keeps $f(x)$ inside the tolerance.
+
+<LimitZoom fn="sin(x)/x" a={0} L={1} />
+
+Shrink ε towards 0 and watch δ shrink with it: a working δ always exists, so the limit really is 1. The blue window never needs to contain $x=0$ itself, where $\sin x/x$ is undefined.
+
+## Computing limits
+
+The **limit laws**: if $\lim_{x\to a}f(x)$ and $\lim_{x\to a}g(x)$ exist, then the limit of a sum, difference, constant multiple, product, power or root is the sum, difference, ... of the limits, and
+
+$$
+\lim_{x\to a}\frac{f(x)}{g(x)}=\frac{\lim_{x\to a}f(x)}{\lim_{x\to a}g(x)} \quad\text{provided the bottom limit is not } 0 .
+$$
+
+As a consequence, for polynomials and rational functions with $a$ in the domain, **direct substitution** works: $\lim_{x\to a}f(x)=f(a)$. When substitution gives $\tfrac00$, simplify first: factor and cancel, or multiply by a conjugate.
+
+<Example title="Rationalising">
+$$
+\lim_{t\to0}\frac{\sqrt{t^2+9}-3}{t^2}
+=\lim_{t\to0}\frac{(t^2+9)-9}{t^2\left(\sqrt{t^2+9}+3\right)}
+=\lim_{t\to0}\frac{1}{\sqrt{t^2+9}+3}=\frac16 .
+$$
+</Example>
+
+**Squeeze theorem.** If $g(x)\le f(x)\le h(x)$ near $a$ (except possibly at $a$) and $\lim g=\lim h=L$, then $\lim_{x\to a}f(x)=L$.
+
+<Example title="Squeezing">
+If $2-x^2\le g(x)\le 2+x^2$ near $0$, both bounds tend to $2$, so $\lim_{x\to0}g(x)=2$.
+
+The same idea, with a geometric bound $\cos\theta\le\frac{\sin\theta}{\theta}\le 1$, proves the key trigonometric limit $\displaystyle\lim_{\theta\to0}\frac{\sin\theta}{\theta}=1$ (angles in radians). This is the limit in the sim above.
+</Example>
+
+## One-sided limits
+
+$\lim_{x\to a^-}f(x)=L$ uses only $x<a$; $\lim_{x\to a^+}f(x)=L$ uses only $x>a$. The two-sided limit exists exactly when both one-sided limits exist and are equal:
+
+$$
+\lim_{x\to a}f(x)=L \iff \lim_{x\to a^-}f(x)=L=\lim_{x\to a^+}f(x).
+$$
+
+<Example title="Greatest integer function">
+$\lfloor x\rfloor$ (the largest integer $\le x$) jumps at every integer. At $3$: $\lim_{x\to3^+}\lfloor x\rfloor=3$ but $\lim_{x\to3^-}\lfloor x\rfloor=2$, so $\lim_{x\to3}\lfloor x\rfloor$ does not exist.
+</Example>
+
+<LimitZoom fn="(x^2-1)/abs(x-1)" a={1} L={2} />
+
+This function tends to $2$ from the right and $-2$ from the left. Shrink ε below 2 and no δ works: a two-sided limit of 2 fails.
+
+## Infinite limits and asymptotes
+
+$\lim_{x\to a}f(x)=\infty$ means $f(x)$ grows without bound as $x\to a$. The limit does not exist as a number; the notation records **how** it fails. If $f(x)\to\pm\infty$ as $x\to a^-$ or $x\to a^+$, the line $x=a$ is a **vertical asymptote**. For example, $\frac1{x^2}\to\infty$ as $x\to0$.
+
+$\lim_{x\to\infty}f(x)=L$ means $f(x)$ approaches $L$ as $x$ grows without bound; then $y=L$ is a **horizontal asymptote**. For example $\lim_{x\to\infty}\frac1x=0$. To find limits at infinity of a rational function, divide top and bottom by the highest power of $x$ in the denominator.
+
+<Example title="Cooling coffee">
+A hot drink in a $20^\circ$C room has temperature $T(t)=20+60e^{-t/10}$ after $t$ minutes. As $t\to\infty$, $e^{-t/10}\to0$, so $T(t)\to 20$: the line $T=20$ is a horizontal asymptote. The drink approaches room temperature but never quite reaches it.
+</Example>
+
+## Problems
+
+<Problem id="calc1-04-1" type="vector" answer="[5/19, 5/21]">
+(Set 1–4 #11a) The point $P(1,\tfrac12)$ lies on $y=\dfrac{x}{1+x}$. Let $Q=\big(x,\tfrac{x}{1+x}\big)$. Find the slope of the secant line $PQ$ for $x=0.9$ and for $x=1.1$. Give $[m_{0.9}, m_{1.1}]$ as fractions or decimals.
+
+<Solution>
+$m(x)=\dfrac{\frac{x}{1+x}-\frac12}{x-1}=\dfrac{2x-(1+x)}{2(1+x)(x-1)}=\dfrac{1}{2(1+x)}$.
+So $m(0.9)=\dfrac{1}{3.8}=\dfrac{5}{19}\approx0.263158$ and $m(1.1)=\dfrac1{4.2}=\dfrac5{21}\approx0.238095$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-04-2" type="number" answer="0.25">
+(Set 1–4 #11b) Using the secant slopes, guess the slope of the tangent line to $y=\dfrac{x}{1+x}$ at $P(1,\tfrac12)$.
+
+<Solution>
+From the previous solution, $m(x)=\dfrac{1}{2(1+x)}\to\dfrac14$ as $x\to1$. The secant slopes $0.263\ldots$ and $0.238\ldots$ close in on $0.25$ from both sides.
+</Solution>
+</Problem>
+
+<Problem id="calc1-04-3" type="expr" answer="x/4 + 1/4">
+(Set 1–4 #11c) Find an equation of the tangent line to $y=\dfrac{x}{1+x}$ at $P(1,\tfrac12)$. Give $y$ as a function of $x$.
+
+<Solution>
+Slope $\tfrac14$ through $(1,\tfrac12)$: $y-\tfrac12=\tfrac14(x-1)$, so $y=\tfrac x4+\tfrac14$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-04-4" type="vector" answer="[2, -2]">
+(Set 1–4 #13a) Let $F(x)=\dfrac{x^2-1}{|x-1|}$. Find $\lim_{x\to1^+}F(x)$ and $\lim_{x\to1^-}F(x)$. Give $[\text{right limit}, \text{left limit}]$.
+
+<Solution>
+For $x>1$, $|x-1|=x-1$, so $F(x)=\dfrac{(x-1)(x+1)}{x-1}=x+1\to2$.
+For $x<1$, $|x-1|=-(x-1)$, so $F(x)=-(x+1)\to-2$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-04-5" type="self">
+(Set 1–4 #13b) Does $\lim_{x\to1}F(x)$ exist for $F(x)=\dfrac{x^2-1}{|x-1|}$? Explain.
+
+<Solution>
+No. The one-sided limits are $2$ and $-2$. A two-sided limit exists only when both one-sided limits exist and agree, and $2\neq-2$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-04-6" type="number" answer="30">
+(Set 1–4 #15b) A tank holds 5000 L of pure water. Brine with 30 g of salt per litre is pumped in at 25 L/min. The concentration after $t$ minutes is $C(t)=\dfrac{30t}{200+t}$ g/L. What does $C(t)$ approach as $t\to\infty$? Give the value in g/L.
+
+<Solution>
+Divide top and bottom by $t$: $C(t)=\dfrac{30}{200/t+1}\to\dfrac{30}{0+1}=30$ g/L. In the long run the tank's concentration approaches that of the incoming brine.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $\lim_{x\to a}f(x)=L$ is about $x$ near $a$, never at $a$; $f(a)$ is irrelevant.
+- ε–δ: for every tolerance $\varepsilon$ on the output there is a window $\delta$ on the input that keeps $f(x)$ within $\varepsilon$ of $L$.
+- Use the limit laws and direct substitution; if you get $\tfrac00$, factor, cancel, or rationalise first. Use the squeeze theorem for oscillating functions.
+- A two-sided limit exists iff both one-sided limits exist and are equal.
+- Infinite limits give vertical asymptotes; limits at $\pm\infty$ give horizontal asymptotes.
