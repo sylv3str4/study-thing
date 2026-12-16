@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { MDXProvider } from '@mdx-js/react'
 import { Link, useParams } from 'react-router-dom'
 import { courses, getLesson } from '../lib/content'
@@ -22,6 +23,15 @@ export default function LessonPage() {
         <Link to={`/${course}`}>← {courses.find((c) => c.id === course)!.title}</Link>
         {lesson.week != null && <span className="badge">Week {lesson.week}</span>}
       </nav>
+      {/* Everything below the crumbs waits for the lesson body, so nothing is pushed down when it arrives. The
+          fallback is the lesson's own first line (its h1 is the frontmatter title), at the same place. */}
+      <Suspense
+        fallback={
+          <article>
+            <h1>{lesson.title}</h1>
+          </article>
+        }
+      >
       <article>
         <MDXProvider components={mdxComponents}>
           <Component />
@@ -41,6 +51,7 @@ export default function LessonPage() {
         {prev ? <Link to={`/${course}/${prev.slug}`}>← {prev.title}</Link> : <span />}
         {next && <Link to={`/${course}/${next.slug}`}>{next.title} →</Link>}
       </nav>
+      </Suspense>
     </main>
   )
 }

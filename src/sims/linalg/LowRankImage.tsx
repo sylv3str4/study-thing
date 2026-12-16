@@ -72,7 +72,7 @@ export default function LowRankImage({ size = 64 }: Props) {
       readout={
         <>
           <div>{Number.isFinite(eta) ? `η${k} = ${fmt(eta, 4)}` : 'The image is all black: every σ is 0.'}</div>
-          <div>storage k(2n+1) = {k * (2 * n + 1)} vs n² = {n * n} ({fmt((100 * k * (2 * n + 1)) / (n * n), 1)}%)</div>
+          <div>storage k(2n+1) = {k * (2 * n + 1)} vs n² = {n * n} ({((100 * k * (2 * n + 1)) / (n * n)).toFixed(1)}%)</div>
         </>
       }
     >

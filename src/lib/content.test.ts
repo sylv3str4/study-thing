@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { connectionCount, extractConnections, extractProblemIds, linksFor, parseLessonPath } from './content'
+import { connectionCount, extractConnections, extractProblemIds, linksFor, parseFrontmatter, parseLessonPath } from './content'
 
 describe('content', () => {
   it('parses lesson paths', () => {
@@ -33,5 +33,15 @@ describe('connectionCount', () => {
     const c = { course: 'linalg', slug: 'c', connections: ['calc1/a'] }
     expect(connectionCount(a as never, [a, b, c] as never[])).toBe(2)
     expect(connectionCount(c as never, [a, b, c] as never[])).toBe(1)
+  })
+})
+
+describe('parseFrontmatter', () => {
+  it('reads plain and quoted scalars, and only the leading block', () => {
+    const raw = '---\ntitle: "Review: least-squares"\norder: 19\nunit: Linear equations and least-squares\nweek: 10\n---\n\n# Body\n\nkey: not frontmatter\n'
+    expect(parseFrontmatter(raw)).toEqual({ title: 'Review: least-squares', order: '19', unit: 'Linear equations and least-squares', week: '10' })
+  })
+  it('returns {} when there is no frontmatter', () => {
+    expect(parseFrontmatter('# Just a heading\n')).toEqual({})
   })
 })

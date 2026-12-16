@@ -7,11 +7,12 @@ import { mdxComponents } from '../components/mdxComponents'
 // Every lesson renders without throwing (catches unknown components, bad JSX, and braces-in-attributes bugs).
 const lessons = courses.flatMap((c) => c.lessons)
 for (const l of lessons)
-  test(`${l.course}/${l.slug} renders`, () => {
+  test(`${l.course}/${l.slug} renders`, async () => {
+    const { default: Body } = await l.load()
     const { container, unmount } = render(
       <MemoryRouter>
       <MDXProvider components={mdxComponents}>
-        <l.Component />
+        <Body />
       </MDXProvider>
       </MemoryRouter>,
     )

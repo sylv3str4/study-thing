@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
 export type Lesson = {
   course: string
@@ -10,7 +10,9 @@ export type Lesson = {
   problemIds: string[]
   /** "course/slug" targets of <Connection to=...> in this lesson. */
   connections: string[]
-  Component: ComponentType
+  /** Lesson body, fetched on first render: every lesson pre-renders its math, so bundling all of them made the app ~24 MB. */
+  Component: LazyExoticComponent<ComponentType>
+  load: () => Promise<LessonModule>
 }
 export type Course = { id: 'calc1' | 'linalg'; title: string; lessons: Lesson[] }
 
@@ -18,6 +20,19 @@ export function parseLessonPath(path: string): { course: string; slug: string } 
   const m = path.match(/content\/([^/]+)\/([^/]+)\.mdx$/)
   if (!m) throw new Error(`Bad lesson path: ${path}`)
   return { course: m[1], slug: m[2] }
+}
+
+/** The leading --- block of simple `key: value` lines (all our lessons use). Read from the raw text: importing the
+ * compiled module for it would pull every lesson back into the main bundle. */
+export function parseFrontmatter(raw: string): Record<string, string> {
+  const block = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1]
+  if (!block) return {}
+  return Object.fromEntries(
+    block.split(/\r?\n/).flatMap((line) => {
+      const m = line.match(/^(\w+):\s*(.*)$/)
+      return m ? [[m[1], m[2].replace(/^(["'])(.*)\1$/, '$2')]] : []
+    }),
+  )
 }
 
 export function extractProblemIds(raw: string): string[] {
@@ -41,7 +56,7 @@ export function linksFor<T extends Linkable>(lesson: T, all: T[]): { outgoing: T
 }
 
 type LessonModule = { default: ComponentType; frontmatter?: Record<string, unknown> }
-const modules = import.meta.glob<LessonModule>('/content/**/*.mdx', { eager: true })
+const loaders = import.meta.glob<LessonModule>('/content/**/*.mdx')
 const raws = import.meta.glob<string>('/content/**/*.mdx', { eager: true, query: '?raw', import: 'default' })
 
 export const COURSE_TITLES: Record<string, string> = { calc1: 'Calculus 1', linalg: 'Linear Algebra' }
@@ -49,20 +64,21 @@ export const COURSE_TITLES: Record<string, string> = { calc1: 'Calculus 1', lina
 export const courses: Course[] = (Object.keys(COURSE_TITLES) as Course["id"][]).map((id) => ({
   id,
   title: COURSE_TITLES[id],
-  lessons: Object.entries(modules)
-    .map(([path, mod]): Lesson => {
+  lessons: Object.entries(raws)
+    .map(([path, raw]): Lesson => {
       const { course, slug } = parseLessonPath(path)
-      const fm = mod.frontmatter ?? {}
+      const fm = parseFrontmatter(raw)
       return {
         course,
         slug,
         title: String(fm.title ?? slug),
         order: Number(fm.order ?? 0),
-        unit: fm.unit as string | undefined,
-        week: fm.week as number | undefined,
-        problemIds: extractProblemIds(raws[path] ?? ''),
-        connections: extractConnections(raws[path] ?? ''),
-        Component: mod.default,
+        unit: fm.unit,
+        week: fm.week == null ? undefined : Number(fm.week),
+        problemIds: extractProblemIds(raw),
+        connections: extractConnections(raw),
+        Component: lazy(loaders[path]),
+        load: loaders[path],
       }
     })
     .filter((l) => l.course === id)

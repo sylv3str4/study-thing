@@ -1,4 +1,8 @@
-:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --sans: 'Inter Variable', system-ui, sans-serif; --serif: 'Source Serif 4 Variable', Georgia, serif; font-family: var(--sans); font-feature-settings: 'cv11'; line-height: 1.6; color: #1d1d1f; background: #fafaf7; }
+/* Local fonts resized to the web fonts' metrics (computed from the font files with @capsizecss/metrics), so the swap
+   changes letterforms but not line breaks or heights. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
+@font-face { font-family: 'Source Serif Fallback'; src: local('Georgia'); size-adjust: 107.45%; ascent-override: 96.42%; descent-override: 31.18%; line-gap-override: 0%; }
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --sans: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif; --serif: 'Source Serif 4 Variable', 'Source Serif Fallback', Georgia, serif; font-family: var(--sans); font-feature-settings: 'cv11'; line-height: 1.6; color: #1d1d1f; background: #fafaf7; }
 body { margin: 0; }
 main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 a { color: #2457c5; }

@@ -1,13 +1,14 @@
 import { vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
 
 const at = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 
-test('lesson renders inline and display LaTeX', () => {
+test('lesson renders inline and display LaTeX', async () => {
   const { container } = at('/calc1/04-limits')
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+  await screen.findAllByRole('button', { name: 'Show solution' })
   expect(container.querySelectorAll('.katex').length).toBeGreaterThanOrEqual(2)
   expect(container.querySelector('.katex-display')).not.toBeNull()
 })
@@ -26,6 +27,7 @@ test('unknown route shows not found', () => {
 test('lesson problems reveal solutions with typeset math', async () => {
   const { fireEvent } = await import('@testing-library/react')
   const { container } = at('/calc1/04-limits')
+  await screen.findAllByRole('button', { name: 'Show solution' })
   const before = container.querySelectorAll('.solution .katex').length
   fireEvent.click(screen.getAllByRole('button', { name: 'Show solution' })[0])
   expect(before).toBe(0)
@@ -46,4 +48,13 @@ test('navigating to another page scrolls to the top', async () => {
   fireEvent.click(screen.getAllByRole('link', { name: /Limits/ })[0])
   expect(scrollTo).toHaveBeenCalledWith(0, 0)
   scrollTo.mockRestore()
+})
+
+test('lesson page shows its title immediately while the body loads, in the same heading', async () => {
+  // a lesson no other test here opens, so its module is not cached yet
+  const { container } = at('/linalg/02-vectors')
+  const h1 = screen.getByRole('heading', { level: 1 })
+  expect(container.querySelectorAll('article p')).toHaveLength(0)
+  await waitFor(() => expect(container.querySelectorAll('article p').length).toBeGreaterThan(0))
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(h1.textContent)
 })
