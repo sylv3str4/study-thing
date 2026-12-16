@@ -1,0 +1,192 @@
+---
+title: Norms and distances
+order: 4
+unit: Vectors
+week: 2
+---
+
+# Norms and distances
+
+The Euclidean length is one way to measure the size of a vector, but not the only one. This lesson introduces the family of $\ell_p$ norms, the inequalities that link them to the scalar product, and the statistics (mean, variance, correlation) that are really norms and angles in disguise.
+
+## Scalar products in practice
+
+Many everyday quantities are scalar products.
+
+<Example title="Average and expected value">
+
+The average of $x_1,\dots,x_n$ is
+
+$$
+\operatorname{avg}(x)=\frac1n(x_1+\dots+x_n)=p^Tx,\qquad p=\tfrac1n\mathbf 1 .
+$$
+
+More generally, if $p\ge0$ with $\sum_ip_i=1$ is a probability distribution, $p^Tx$ is the expected value of a random variable that takes value $x_i$ with probability $p_i$.
+
+</Example>
+
+<Example title="Portfolio return">
+
+Invest a fraction $x_i$ of your money in asset $i$ (so $x\ge0$, $\sum_ix_i=1$), and let $r_i$ be that asset's rate of return. The final wealth is $\sum_i(1+r_i)x_iS$, so the portfolio's rate of return is
+
+$$
+\frac{S_{\text{end}}-S}{S}=\sum_i(1+r_i)x_i-1=r^Tx .
+$$
+
+</Example>
+
+Another example from the lecture: by the Beer–Lambert law, the log-ratio of light intensities through a gas mixture is $y=a^Tx$, where $x$ holds the concentrations and $a_j$ is the absorption coefficient of gas $j$.
+
+## Norms
+
+A **norm** is a function $\|\cdot\|:\mathbb{R}^n\to\mathbb{R}$ such that
+
+1. $\|x\|\ge0$, and $\|x\|=0$ only for $x=0$;
+2. $\|x+y\|\le\|x\|+\|y\|$ (triangle inequality);
+3. $\|\alpha x\|=|\alpha|\,\|x\|$ for every scalar $\alpha$.
+
+The **$\ell_p$ norms**, for $1\le p\lt\infty$, are
+
+$$
+\|x\|_p=\Big(\sum_{k=1}^n|x_k|^p\Big)^{1/p}.
+$$
+
+The three that matter most:
+
+- $p=2$: the Euclidean length $\|x\|_2=\sqrt{\sum_kx_k^2}$ (ordinary distance);
+- $p=1$: $\|x\|_1=\sum_k|x_k|$ (distance along a grid of streets);
+- $p=\infty$: $\|x\|_\infty=\max_k|x_k|$ (the peak value).
+
+The number of nonzero entries, $\|x\|_0$, is often called the $\ell_0$ "norm", but it is not a norm: it fails property 3.
+
+<Example title="Three norms of one vector">
+
+For $x=(1,-4,2)$: $\|x\|_1=1+4+2=7$, $\|x\|_\infty=4$, and $\|x\|_2=\sqrt{1+16+4}=\sqrt{21}\approx4.58$. Note $\|x\|_\infty\le\|x\|_2\le\|x\|_1$, which holds for every vector.
+
+</Example>
+
+## Unit balls and sparsity
+
+The **unit ball** of a norm is $B=\lbrace x : \|x\|\le1\rbrace$. In $\mathbb{R}^2$ the $\ell_2$ ball is a disk, the $\ell_1$ ball a diamond, and the $\ell_\infty$ ball a square.
+
+Slide $p$ from 1 to 10 and then toggle $\infty$: the diamond inflates into a disk and then a square. Drag the point and compare its three norms.
+
+<NormBall mode="vector" />
+
+The diamond's corners sit on the axes, which explains a useful fact: problems of the form $\min_x f(x)+\lambda\|x\|_1$ tend to give **sparse** solutions (many zero entries), much more than with $\|x\|_2$. For intuition, compare in $\mathbb{R}^n$ the sparse $u=e_1$ with the spread-out $v=\frac1n\mathbf 1$. Both have $\|\cdot\|_1=1$, yet $\|u\|_2=1$ while $\|v\|_2=1/\sqrt n$. The $\ell_1$ norm does not reward spreading out; the $\ell_2$ norm does.
+
+## Cauchy–Schwarz and Hölder
+
+The Cauchy–Schwarz inequality $|x^Ty|\le\|x\|_2\|y\|_2$ is one of a family. We also have $|x^Ty|\le\|x\|_1\|y\|_\infty$, and in general, for $p\in[1,\infty)$, **Hölder's inequality**
+
+$$
+|x^Ty|\le\|x\|_p\|y\|_q,\qquad\frac1p+\frac1q=1 .
+$$
+
+**Proof of Cauchy–Schwarz.** By scaling we may assume $\|x\|_2=1$. For every $t\in\mathbb{R}$,
+
+$$
+0\le\|tx-y\|_2^2=t^2-2t\,x^Ty+\|y\|_2^2=(t-x^Ty)^2+\|y\|_2^2-(x^Ty)^2 .
+$$
+
+Taking $t=x^Ty$ leaves $(x^Ty)^2\le\|y\|_2^2$. This is what makes the angle $\cos\theta=x^Ty/(\|x\|_2\|y\|_2)$ well defined.
+
+## RMS, variance and standard deviation
+
+The **root-mean-square** value measures the typical size of an entry:
+
+$$
+\operatorname{rms}(x)=\sqrt{\tfrac1n\textstyle\sum_kx_k^2}=\frac{\|x\|_2}{\sqrt n}.
+$$
+
+The **de-meaned** vector is $\tilde x=x-\operatorname{avg}(x)\mathbf 1$. The **variance** (called the *risk* in finance) and **standard deviation** are
+
+$$
+\operatorname{var}(x)=\frac1n\|\tilde x\|_2^2,\qquad\operatorname{std}(x)=\sqrt{\operatorname{var}(x)}=\operatorname{rms}(\tilde x).
+$$
+
+<Example title="Variance of 1, 2, 3, 4">
+
+$\operatorname{avg}=2.5$, so $\tilde x=(-1.5,-0.5,0.5,1.5)$ and $\|\tilde x\|_2^2=2.25+0.25+0.25+2.25=5$. Hence $\operatorname{var}=5/4=1.25$ and $\operatorname{std}=\sqrt{1.25}\approx1.118$.
+
+</Example>
+
+## Correlation
+
+The **correlation coefficient** of $a$ and $b$ is the cosine of the angle between their de-meaned versions:
+
+$$
+\rho(a,b)=\frac{\tilde a^T\tilde b}{\|\tilde a\|_2\|\tilde b\|_2}\in[-1,1].
+$$
+
+$\rho$ near $1$ means $a_i$ and $b_i$ tend to be above (or below) their means together; $\rho$ near $-1$ means they move in opposite directions. By Cauchy–Schwarz, $|\rho|=1$ exactly when $\tilde a$ and $\tilde b$ are parallel.
+
+## Uncertainty sets
+
+Instead of a probability distribution, we can describe an uncertain vector $x$ by a set it is known to lie in:
+
+$$
+U=\lbrace x : \|x-\hat x\|\le\rho\rbrace,
+$$
+
+a ball of radius $\rho$ around the nominal value $\hat x$. The choice of norm shapes the model: $\ell_\infty$ gives an interval (box) for each entry independently, $\ell_2$ a sphere, and $\ell_1$ a budget on total deviation.
+
+## Problems
+
+<Problem id="linalg-04-1" type="vector" answer="[7, 4]">
+For $x=(1,-4,2)$, give $[\|x\|_1, \|x\|_\infty]$.
+
+<Solution>
+$\|x\|_1=1+4+2=7$ and $\|x\|_\infty=\max(1,4,2)=4$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-04-2" type="number" answer="1.25">
+Compute $\operatorname{var}(x)=\frac1n\|\tilde x\|_2^2$ for $x=(1,2,3,4)$. Give a decimal.
+
+<Solution>
+$\tilde x=(-1.5,-0.5,0.5,1.5)$, $\|\tilde x\|_2^2=5$, so $\operatorname{var}(x)=5/4=1.25$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-04-3" type="number" answer="-1">
+Find the correlation coefficient $\rho(a,b)$ for $a=(1,2,3)$ and $b=(3,2,1)$.
+
+<Solution>
+$\tilde a=(-1,0,1)$ and $\tilde b=(1,0,-1)=-\tilde a$. They are antiparallel, so $\rho=\dfrac{-2}{\sqrt2\sqrt2}=-1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-04-4" type="vector" answer="[1, 0.5]">
+Let $v=\frac14\mathbf 1\in\mathbb{R}^4$. Give $[\|v\|_1, \|v\|_2]$ and compare with $e_1$, which has both norms equal to $1$.
+
+<Solution>
+$\|v\|_1=4\cdot\tfrac14=1$ and $\|v\|_2=\sqrt{4\cdot\tfrac1{16}}=\tfrac12$. The $\ell_1$ norm cannot tell the spread-out $v$ from the sparse $e_1$; the $\ell_2$ norm prefers $v$. That is why $\ell_1$ penalties favour sparse solutions.
+</Solution>
+</Problem>
+
+<Problem id="linalg-04-5" type="number" answer="0.039">
+Three assets have returns $r=(0.05,-0.02,0.10)$, and you allocate $x=(0.5,0.3,0.2)$. Find the portfolio's rate of return as a decimal.
+
+<Solution>
+$r^Tx=0.025-0.006+0.020=0.039$, that is $3.9\%$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-04-6" type="self">
+Prove that $|x^Ty|\le\|x\|_1\|y\|_\infty$ for all $x,y\in\mathbb{R}^n$.
+
+<Solution>
+$|x^Ty|=\big|\sum_kx_ky_k\big|\le\sum_k|x_k||y_k|\le\sum_k|x_k|\max_j|y_j|=\|x\|_1\|y\|_\infty$, using the triangle inequality for absolute values and $|y_k|\le\|y\|_\infty$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A norm is positive, satisfies the triangle inequality, and scales with $|\alpha|$.
+- $\|x\|_1=\sum|x_k|$, $\|x\|_2=\sqrt{\sum x_k^2}$, $\|x\|_\infty=\max|x_k|$; their unit balls are a diamond, a disk and a square.
+- $\ell_1$ penalties promote sparse solutions.
+- Hölder: $|x^Ty|\le\|x\|_p\|y\|_q$ with $1/p+1/q=1$; Cauchy–Schwarz is $p=q=2$.
+- Variance is a scaled squared norm of the de-meaned vector, and correlation is a cosine between de-meaned vectors.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 2–7.

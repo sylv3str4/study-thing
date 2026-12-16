@@ -1,0 +1,204 @@
+---
+title: Differential equations
+order: 18
+unit: Applications of integration
+---
+
+# Differential equations
+
+A differential equation links an unknown function to its own derivatives. Many laws of nature are stated this way: "the rate of change is proportional to the amount". This lesson shows how to read an equation from its slope field and how to solve the separable ones by integrating.
+
+## Modelling with differential equations
+
+A **differential equation** (DE) is an equation involving an unknown function and some of its derivatives. Its **order** is the highest derivative that appears. A **solution** is a function that makes the equation true on an interval, and an **initial-value problem** (IVP) adds a condition such as $y(x_0) = y_0$ to pick out one solution.
+
+<Example title="A mass on a spring">
+A mass $m$ hangs from a spring with constant $k$. Measure $x$ from the equilibrium position, where the spring's pull balances gravity. Newton's Second Law gives
+
+$$
+m\,x''(t) = -k\,x(t) .
+$$
+
+This is a second-order DE. With $m = k$ it reads $x'' + x = 0$. Check that $x(t) = \cos t$ solves it with $x(0) = 1$, $x'(0) = 0$: $x' = -\sin t$, $x'' = -\cos t$, so $x'' + x = 0$, $x(0) = 1$ and $x'(0) = 0$. The mass oscillates for ever, because we ignored friction.
+</Example>
+
+**The simplest case.** $y' = f(x)$ is solved by integrating: $y = \int f(x)\,dx + C$. For example, $y' = x^3$ gives $y = \tfrac{x^4}{4} + C$, a whole family of solutions, one per value of $C$. Every antiderivative problem from earlier lessons was a differential equation in disguise.
+
+## Slope fields
+
+Even without a formula for the solution, $y' = F(x, y)$ tells you the slope of the solution through every point. Draw a short segment with that slope at each point of a grid: this is the **slope field** (direction field). A solution curve is tangent to the segments everywhere it goes.
+
+<SlopeField F="y/2" x0={0} y0={1} exact="exp(x/2)" />
+
+Drag the red starting point to $y = 0$ and then below it. Above the axis solutions grow, on the axis the solution stays at $0$, and below it they fall away. Shrink the step $h$ and watch Euler's polygon move onto the exact curve.
+
+**Euler's method** follows the field in small steps: from $(x_n, y_n)$ move to
+
+$$
+x_{n+1} = x_n + h, \qquad y_{n+1} = y_n + h\,F(x_n, y_n) .
+$$
+
+It is the linear approximation from lesson 7, used over and over. Smaller $h$ gives a better approximation.
+
+## Separable equations
+
+A first-order equation is **separable** if it can be written $\dfrac{dy}{dx} = g(x)\,h(y)$. Move every $y$ to one side and every $x$ to the other, then integrate both sides:
+
+$$
+\int \frac{dy}{h(y)} = \int g(x)\,dx .
+$$
+
+This works because of the chain rule: if $H' = 1/h$ and $G' = g$, then $\frac{d}{dx}H(y(x)) = \frac{y'}{h(y)} = g(x)$, so $H(y) = G(x) + C$. Watch for constant solutions $y = c$ with $h(c) = 0$; dividing by $h(y)$ loses them.
+
+<Example title="A separable equation with an implicit answer">
+Solve $\dfrac{dy}{dx} = \dfrac{6x^2}{2y + \cos y}$.
+
+Separate: $(2y + \cos y)\,dy = 6x^2\,dx$. Integrate: $y^2 + \sin y = 2x^3 + C$. We cannot solve for $y$, so the solution stays in this **implicit** form.
+</Example>
+
+<SlopeField F="x^2*y" x0={0} y0={1} exact="exp(x^3/3)" />
+
+The field of $y' = x^2 y$ is flat along the $y$-axis (where $x = 0$) and along the $x$-axis (where $y = 0$). Its solutions are the curves $y = Ce^{x^3/3}$.
+
+## Exponential growth and decay
+
+$y' = ky$ says the rate of change is proportional to the amount. Separating, $\int \tfrac{dy}{y} = \int k\,dt$, so $\ln|y| = kt + C$ and
+
+$$
+y(t) = y(0)\,e^{kt} .
+$$
+
+$k \gt 0$ is growth (populations, compound interest), $k \lt 0$ is decay (radioactivity, cooling towards zero). The solution $y = 0$ is the equilibrium.
+
+<Dynamics A={[[-0.5, 0], [0, -1]]} mode="continuous" />
+
+Two decay equations $x' = -0.5x$, $y' = -y$ run side by side: every trajectory slides into the origin, the faster along $y$. Each coordinate on its own is $y = y(0)e^{kt}$.
+
+## Mixing problems
+
+A tank holds a well-stirred solution. If $y(t)$ is the amount of salt, then
+
+$$
+\frac{dy}{dt} = (\text{rate in}) - (\text{rate out}),
+$$
+
+with each rate $= (\text{concentration}) \times (\text{flow rate})$. The outflow concentration is $y(t)$ divided by the current volume.
+
+<Example title="Salt in a tank">
+A tank holds $20$ kg of salt in $5000$ L of water. Brine with $0.03$ kg/L flows in at $25$ L/min, and the mixture flows out at $25$ L/min. The volume stays $5000$ L, so
+
+$$
+\frac{dy}{dt} = 0.03\cdot 25 - \frac{y}{5000}\cdot 25 = 0.75 - \frac{y}{200} = \frac{150 - y}{200} .
+$$
+
+Separate: $\int\frac{dy}{150 - y} = \int\frac{dt}{200}$, so $-\ln|150 - y| = \tfrac{t}{200} + C$, and $150 - y = Ae^{-t/200}$. From $y(0) = 20$, $A = 130$:
+
+$$
+y(t) = 150 - 130\,e^{-t/200} .
+$$
+
+As $t \to \infty$, $y \to 150$ kg, the salt that $5000$ L at $0.03$ kg/L would hold. The answer to "how much after 30 minutes" is a practice problem below.
+</Example>
+
+## The logistic model
+
+Exponential growth assumes each individual's growth rate is constant, which can't last. The logistic model lets the per-capita rate drop as the population $y$ approaches a **carrying capacity** $M$:
+
+$$
+\frac{dy}{dt} = k\,y\,(M - y), \qquad k \gt 0 .
+$$
+
+For small $y$ this is nearly $kMy$ (exponential growth); near $M$ growth stops. The constant solutions are $y = 0$ and $y = M$. For $0 \lt y_0 \lt M$, separating with partial fractions, $\frac{1}{y(M - y)} = \frac1M\big(\frac1y + \frac{1}{M - y}\big)$, gives
+
+$$
+y(t) = \frac{M\,y_0}{y_0 + (M - y_0)\,e^{-kMt}}, \qquad \lim_{t\to\infty} y(t) = M .
+$$
+
+<SlopeField F="y*(2 - y)" x0={0} y0={0.2} exact="2*0.2/(0.2 + 1.8*exp(-2*x))" />
+
+This is $y' = y(2 - y)$, so $M = 2$. Drag the start between $0$ and $2$: every solution rises in an S-shape and levels off at $2$. Start above $2$ and it falls back down to $2$.
+
+## Practice
+
+<Problem id="calc1-18-1" type="expr" answer="-sqrt(x^2 + 9)">
+(Lecture 17, Exercise 2) Solve $y' = \dfrac{x}{y}$ with $y(0) = -3$. Give $y$ as a function of $x$.
+
+<Solution>
+Separate: $y\,dy = x\,dx$, so $\tfrac{y^2}{2} = \tfrac{x^2}{2} + C$, i.e. $y^2 = x^2 + C'$. From $y(0) = -3$: $C' = 9$. So $y = \pm\sqrt{x^2 + 9}$, and the initial value is negative, so we take the minus sign:
+
+$$
+y = -\sqrt{x^2 + 9} .
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-18-2" type="expr" answer="2*exp(x^3/3)">
+(Lecture 17, Example 6) Solve $y' = x^2 y$ with $y(0) = 2$. Give $y$ as a function of $x$.
+
+<Solution>
+$y = 0$ is a constant solution, but it doesn't satisfy $y(0) = 2$. For $y \ne 0$, separate: $\frac{dy}{y} = x^2\,dx$, so $\ln|y| = \tfrac{x^3}{3} + C$ and $y = Ae^{x^3/3}$. From $y(0) = 2$, $A = 2$:
+
+$$
+y = 2e^{x^3/3} .
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-18-3" type="expr" answer="log(x^2/2 + 1)">
+(Lecture 17, Example 4) Solve $y' = x e^{-y}$ with $y(0) = 0$. Give $y$ as a function of $x$ (write $\ln$ as `log`).
+
+<Solution>
+Separate: $e^y\,dy = x\,dx$. Integrate: $e^y = \tfrac{x^2}{2} + C$. From $y(0) = 0$, $1 = C$. So $e^y = \tfrac{x^2}{2} + 1$ and
+
+$$
+y = \ln\Big(\frac{x^2}{2} + 1\Big) .
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-18-4" type="number" answer="150 - 130*exp(-0.15)">
+(Lecture 17, Example 3) In the salt-tank example above ($20$ kg of salt in $5000$ L, brine at $0.03$ kg/L in at $25$ L/min, mixture out at $25$ L/min), how much salt (in kg) is in the tank after $30$ minutes? Give an exact expression or a decimal.
+
+<Solution>
+From the example, $y(t) = 150 - 130e^{-t/200}$. At $t = 30$:
+
+$$
+y(30) = 150 - 130e^{-0.15} \approx 38.1\ \text{kg}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-18-5" type="number" answer="100000/(100 + 900*exp(-6))">
+A population follows the logistic equation $\dfrac{dy}{dt} = 0.002\,y\,(1000 - y)$ with $y(0) = 100$. Find $y(3)$. Give an exact expression or a decimal.
+
+<Solution>
+Here $M = 1000$ and $k = 0.002$, so $kM = 2$. By the logistic formula,
+
+$$
+y(t) = \frac{1000\cdot 100}{100 + 900\,e^{-2t}}, \qquad y(3) = \frac{100000}{100 + 900e^{-6}} \approx 978.2 .
+$$
+
+A numerical solution (Runge–Kutta, tiny steps) gives the same value.
+</Solution>
+</Problem>
+
+<Problem id="calc1-18-6" type="self">
+(Lecture 17, Exercise 3) For $y' = \tfrac12 y$, predict from the slope field how the solutions through $y(0) = 1$, $y(0) = 0$ and $y(0) = -1$ behave. Then confirm with the formula.
+
+<Solution>
+The slope $\tfrac12 y$ depends only on $y$: segments are flat on the $x$-axis, tilt up above it and down below it, more steeply the farther from the axis.
+
+- Through $y(0) = 1$: the curve climbs ever faster, $y = e^{x/2} \to \infty$.
+- Through $y(0) = 0$: it stays on the axis, $y = 0$ (the equilibrium).
+- Through $y(0) = -1$: the mirror image, $y = -e^{x/2} \to -\infty$.
+
+All three are $y = y(0)\,e^{x/2}$, from the exponential growth formula with $k = \tfrac12$. Going left ($x \to -\infty$), every solution flattens towards $0$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A DE relates a function to its derivatives; an initial condition picks one solution from the family.
+- A slope field shows $y' = F(x, y)$ as segments; solutions follow them, and Euler's method steps along them.
+- Separable equations: put the $y$'s with $dy$ and the $x$'s with $dx$, integrate both sides, then use the initial condition. Check for constant solutions.
+- $y' = ky$ gives $y = y(0)e^{kt}$. Mixing tanks: rate in minus rate out. Logistic growth levels off at the carrying capacity $M$.

@@ -1,0 +1,256 @@
+---
+title: Arc length, work, fluid force and averages
+order: 17
+unit: Applications of integration
+---
+
+# Arc length, work, fluid force and averages
+
+The slicing idea from the last lesson works far beyond area and volume. Here we cut a curve into tiny straight pieces to get its length, and cut a physical job into thin layers to get work, the force of water on a wall, a balance point and an average value.
+
+## Arc length
+
+Approximate the curve $y = f(x)$, $a \le x \le b$, by a polygon. A piece over a small step $\Delta x$ has length $\sqrt{\Delta x^2 + \Delta y^2} = \sqrt{1 + (\Delta y/\Delta x)^2}\,\Delta x$. By the Mean Value Theorem, $\Delta y/\Delta x = f'(x_i^*)$ for some point in the step. Letting the steps shrink gives
+
+$$
+L = \int_a^b \sqrt{1 + f'(x)^2}\,dx ,
+$$
+
+valid when $f'$ is continuous. If the curve is $x = g(y)$, $c \le y \le d$, swap the roles: $L = \int_c^d \sqrt{1 + g'(y)^2}\,dy$.
+
+<AreaBetween f="x^(3/2)" a={1} b={4} mode="arc" />
+
+Raise the number of segments: the polygon's length grows towards the arc length and stops changing once the segments hug the curve.
+
+<Example title="Arc of a semicubical parabola">
+Find the length of $y^2 = x^3$ from $(1, 1)$ to $(4, 8)$.
+
+On this arc $y = x^{3/2}$, so $y' = \tfrac32 x^{1/2}$ and $1 + (y')^2 = 1 + \tfrac94 x$. With $u = 1 + \tfrac94 x$:
+
+$$
+L = \int_1^4 \sqrt{1 + \tfrac94 x}\,dx = \frac{8}{27}\Big[u^{3/2}\Big]_{13/4}^{10} = \frac{80\sqrt{10} - 13\sqrt{13}}{27} \approx 7.634 .
+$$
+</Example>
+
+Most arc length integrals have no elementary antiderivative, because of the square root. Then use a numerical rule from lesson 14. For example, the hyperbola $y = 1/x$ from $(1, 1)$ to $(2, \tfrac12)$ has $L = \int_1^2 \sqrt{1 + x^{-4}}\,dx$, and Simpson's Rule with $n = 10$ gives about $1.1321$.
+
+## Work
+
+If a constant force $F$ moves an object a distance $d$ along a line, the work is $W = Fd$ (joules = N·m, or ft·lb). If the force varies, $F = F(x)$, then on a tiny step the force is almost constant, and
+
+$$
+W = \int_a^b F(x)\,dx .
+$$
+
+<Example title="A variable force">
+A force of $x^2 + 2x$ pounds acts at position $x$ feet. The work from $x = 1$ to $x = 3$ is
+
+$$
+W = \int_1^3 (x^2 + 2x)\,dx = \Big[\tfrac{x^3}{3} + x^2\Big]_1^3 = 18 - \tfrac43 = \tfrac{50}{3}\ \text{ft·lb}.
+$$
+</Example>
+
+**Springs.** Hooke's Law says a spring stretched $x$ beyond its natural length pulls back with force $f(x) = kx$. Always measure $x$ from the **natural** length, not from the current one.
+
+<Example title="Stretching a spring further">
+A force of $40$ N holds a spring stretched from its natural length of $10$ cm to $15$ cm. How much work stretches it from $15$ cm to $18$ cm?
+
+First find $k$: $40 = k(0.05)$, so $k = 800$ N/m. The stretch goes from $x = 0.05$ m to $x = 0.08$ m:
+
+$$
+W = \int_{0.05}^{0.08} 800x\,dx = 400\big(0.08^2 - 0.05^2\big) = 1.56\ \text{J}.
+$$
+</Example>
+
+**Pumping and lifting.** When different parts of an object move different distances, slice it so each slice moves (almost) one distance. Work for a slice = (weight of the slice) × (distance it moves). In SI units, the weight of a water slice is $\rho g \cdot (\text{volume})$ with $\rho = 1000$ kg/m³ and $g = 9.8$ m/s².
+
+<Example title="Pumping water out of a cone">
+An inverted cone has height $10$ m and top radius $4$ m. It holds water up to height $8$ m. Find the work to pump all the water over the rim.
+
+Measure $x$ downward from the rim. A horizontal slice at depth $x$ is a disk. Its height above the vertex is $10 - x$, so by similar triangles its radius is $\tfrac{4}{10}(10 - x)$. Its volume is $\pi\cdot\tfrac{4}{25}(10 - x)^2\,dx$, and it must rise $x$ metres. Water fills depths $2 \le x \le 10$:
+
+$$
+W = \int_2^{10} 9800\,\pi\cdot\tfrac{4}{25}(10 - x)^2\, x\,dx = 1568\pi \int_2^{10} x(10 - x)^2\,dx = 1568\pi\cdot\tfrac{2048}{3} \approx 3.36\times 10^6\ \text{J}.
+$$
+</Example>
+
+## Hydrostatic force
+
+At depth $h$ in a fluid of density $\rho$, the pressure is $P = \rho g h$ (or $P = \gamma h$, with weight density $\gamma = \rho g$). Pressure acts equally in all directions, but it grows with depth. So on a vertical plate, cut horizontal strips: at depth $h$, a strip of width $w(h)$ and thickness $dh$ feels force $\rho g h\,w(h)\,dh$, and
+
+$$
+F = \int_{h_1}^{h_2} \rho g\, h\, w(h)\,dh .
+$$
+
+<Example title="Force on a trapezoidal dam">
+A dam face is a trapezoid, $20$ m high, $50$ m wide at the top and $30$ m wide at the bottom. The water surface is $4$ m below the top. Find the force on the dam.
+
+Measure $h$ downward from the water surface, so water covers $0 \le h \le 16$. The width shrinks linearly by $20$ m over $20$ m of height, so at depth $h$ (that is, $h + 4$ below the top) the width is $w(h) = 50 - (h + 4) = 46 - h$. Then
+
+$$
+F = \int_0^{16} 1000\cdot 9.8\cdot h\,(46 - h)\,dh = 9800\Big[23h^2 - \tfrac{h^3}{3}\Big]_0^{16} \approx 4.43\times 10^7\ \text{N}.
+$$
+</Example>
+
+## Moments and centroids (optional)
+
+Masses $m_i$ at positions $x_i$ balance at $\bar x = \dfrac{\sum m_i x_i}{\sum m_i}$: total moment divided by total mass. For a thin plate of constant density covering the region under $y = f(x) \ge 0$ on $[a, b]$ with area $A$, a vertical strip has its centre at $\big(x, \tfrac12 f(x)\big)$. That gives the **centroid**
+
+$$
+\bar x = \frac1A\int_a^b x\, f(x)\,dx, \qquad \bar y = \frac1A\int_a^b \tfrac12 f(x)^2\,dx .
+$$
+
+The density cancels, so the centroid depends only on the shape.
+
+<Example title="Centroid of a half-disk">
+Take $f(x) = \sqrt{r^2 - x^2}$ on $[-r, r]$, with $A = \tfrac12\pi r^2$. By symmetry $\bar x = 0$. And
+
+$$
+\bar y = \frac{2}{\pi r^2}\int_{-r}^{r}\tfrac12 (r^2 - x^2)\,dx = \frac{2}{\pi r^2}\cdot\frac{2r^3}{3} = \frac{4r}{3\pi} .
+$$
+</Example>
+
+## Average value of a function
+
+The average of $f$ on $[a, b]$ is
+
+$$
+f_{\text{ave}} = \frac{1}{b - a}\int_a^b f(x)\,dx .
+$$
+
+It is the height of the rectangle on $[a, b]$ with the same area as the region under $f$. **Mean Value Theorem for integrals:** if $f$ is continuous, there is a $c$ in $[a, b]$ with $f(c) = f_{\text{ave}}$.
+
+## Practice
+
+<Problem id="calc1-17-1" type="number" answer="(80*sqrt(10) - 13*sqrt(13))/27">
+Find the length of the arc of $y^2 = x^3$ from $(1, 1)$ to $(4, 8)$ again, but this time **use $x$ as a function of $y$**: $x = y^{2/3}$, $1 \le y \le 8$. Give an exact answer or a decimal.
+
+<Solution>
+Here $x' = \tfrac23 y^{-1/3}$, so
+
+$$
+L = \int_1^8 \sqrt{1 + \tfrac49 y^{-2/3}}\,dy = \int_1^8 \frac{\sqrt{9y^{2/3} + 4}}{3y^{1/3}}\,dy .
+$$
+
+Let $u = 9y^{2/3} + 4$, $du = 6y^{-1/3}\,dy$. Then $L = \tfrac{1}{18}\int_{13}^{40} u^{1/2}\,du = \tfrac{1}{27}\big(40^{3/2} - 13^{3/2}\big) = \tfrac{80\sqrt{10} - 13\sqrt{13}}{27} \approx 7.634$, the same as with $x$. The length of a curve does not depend on how you describe it.
+</Solution>
+</Problem>
+
+<Problem id="calc1-17-2" type="number" answer="45*sqrt(17) + (45/4)*log(4 + sqrt(17))">
+(Set 15–17 #8) A hawk flying at $15$ m/s at an altitude of $180$ m drops its prey. The prey falls along the parabola $y = 180 - \dfrac{x^2}{45}$ until it hits the ground, where $y$ is the height and $x$ the horizontal distance, both in metres. How far does the prey travel along its path? Give an exact answer or a decimal to the nearest tenth of a metre.
+
+<Solution>
+The prey hits the ground when $y = 0$: $x^2 = 8100$, so $x = 90$. Since $y' = -\tfrac{2x}{45}$,
+
+$$
+L = \int_0^{90}\sqrt{1 + \Big(\frac{2x}{45}\Big)^2}\,dx .
+$$
+
+Substitute $u = \tfrac{2x}{45}$, $dx = \tfrac{45}{2}du$, $u$ from $0$ to $4$, and use $\int\sqrt{1 + u^2}\,du = \tfrac12\big(u\sqrt{1 + u^2} + \ln(u + \sqrt{1 + u^2})\big)$:
+
+$$
+L = \frac{45}{4}\Big[u\sqrt{1 + u^2} + \ln\big(u + \sqrt{1 + u^2}\big)\Big]_0^4 = 45\sqrt{17} + \frac{45}{4}\ln\big(4 + \sqrt{17}\big) \approx 209.1\ \text{m}.
+$$
+
+The official solution gives $209.146$, but evaluating this integral (exactly, and with a numerical check) gives $209.105$, which rounds to $209.1$ m.
+</Solution>
+</Problem>
+
+<Problem id="calc1-17-3" type="number" answer="0.3125">
+(Set 15–17 #11) A spring has natural length $20$ cm. A force of $25$ N keeps it stretched to $30$ cm. How much work (in joules) does it take to stretch it from $20$ cm to $25$ cm? Give a decimal.
+
+<Solution>
+The stretch is $0.10$ m, so $25 = k(0.10)$ and $k = 250$ N/m. Stretching from natural length to $5$ cm beyond it:
+
+$$
+W = \int_0^{0.05} 250x\,dx = 125\,(0.05)^2 = 0.3125\ \text{J}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-17-4" type="number" answer="10000">
+(Lecture 16, Exercise 1) A $200$-lb cable is $100$ ft long and hangs vertically from the top of a building. How much work (in ft·lb) does it take to lift the whole cable to the top? Give a number.
+
+<Solution>
+The cable weighs $200/100 = 2$ lb per foot. Let $x$ be the distance below the top. A small piece of length $dx$ at depth $x$ weighs $2\,dx$ lb and is lifted $x$ ft:
+
+$$
+W = \int_0^{100} 2x\,dx = \Big[x^2\Big]_0^{100} = 10000\ \text{ft·lb}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-17-5" type="number" answer="(3*log(3) - 2)/2">
+(Set 15–17 #9a) Find the average value of $f(x) = \ln x$ on $[1, 3]$. Give an exact answer (use $\ln$ as `log`) or a decimal.
+
+<Solution>
+Integrate by parts: $\int \ln x\,dx = x\ln x - x$. So
+
+$$
+f_{\text{ave}} = \frac{1}{3 - 1}\int_1^3 \ln x\,dx = \frac12\Big[x\ln x - x\Big]_1^3 = \frac12\big((3\ln 3 - 3) - (0 - 1)\big) = \frac{3\ln 3 - 2}{2} \approx 0.648 .
+$$
+
+For part (b), $\ln c = f_{\text{ave}}$ gives $c = e^{(3\ln 3 - 2)/2} = \tfrac{3\sqrt3}{e} \approx 1.912$, which lies in $[1, 3]$ as the Mean Value Theorem promises.
+</Solution>
+</Problem>
+
+<Problem id="calc1-17-6" type="self">
+(Homework 3, Problem 2) A large tank with a vertical wall holds two layers of liquid that do not mix: oil on top, $4$ m thick, with weight density $\gamma_1 = 8000$ N/m³, and water below, $5$ m thick, with weight density $\gamma_2 = 9800$ N/m³. A circular gate of radius $R = 2$ m is mounted vertically in the wall. Its centre is $1$ m below the oil–water interface, i.e. $5$ m below the top of the oil.
+
+(a) Write the pressure $P$ as a function of depth (or of a vertical coordinate $y$ measured from the centre of the gate), and set up the integral for the total force $F$ on the gate.
+
+(b) Evaluate it exactly, in terms of $\pi$ and radicals.
+
+<Solution>
+**(a) Pressure.** Let $h$ be the depth below the top of the oil. In the oil, $P = 8000h$. At the interface ($h = 4$) the pressure is $32000$ Pa, and below it the water adds $9800$ per metre:
+
+$$
+P(h) = \begin{cases} 8000\,h, & 0 \le h \le 4, \\ 32000 + 9800\,(h - 4), & 4 \le h \le 9. \end{cases}
+$$
+
+Let $y = h - 5$, measured downward from the centre of the gate. The gate covers $-2 \le y \le 2$, and the interface is at $y = -1$. A horizontal strip at $y$ has width $2\sqrt{4 - y^2}$. In terms of $y$: oil gives $P = 8000(5 + y)$ and water gives $P = 32000 + 9800(1 + y) = 41800 + 9800y$. So
+
+$$
+F = \int_{-2}^{-1} 8000(5 + y)\cdot 2\sqrt{4 - y^2}\,dy + \int_{-1}^{2}(41800 + 9800y)\cdot 2\sqrt{4 - y^2}\,dy .
+$$
+
+**(b) Two building blocks.** With $\int\sqrt{4 - y^2}\,dy = \tfrac{y}{2}\sqrt{4 - y^2} + 2\arcsin\tfrac y2$ and $\int y\sqrt{4 - y^2}\,dy = -\tfrac13(4 - y^2)^{3/2}$:
+
+$$
+\int_{-2}^{-1}\sqrt{4 - y^2}\,dy = \frac{2\pi}{3} - \frac{\sqrt3}{2}, \qquad \int_{-1}^{2}\sqrt{4 - y^2}\,dy = \frac{4\pi}{3} + \frac{\sqrt3}{2},
+$$
+
+$$
+\int_{-2}^{-1} y\sqrt{4 - y^2}\,dy = -\sqrt3, \qquad \int_{-1}^{2} y\sqrt{4 - y^2}\,dy = \sqrt3 .
+$$
+
+(The two pieces of the first integral add up to $2\pi$, the area of the half-disk of radius $2$; good check.)
+
+**Oil part:**
+
+$$
+16000\Big[5\Big(\frac{2\pi}{3} - \frac{\sqrt3}{2}\Big) - \sqrt3\Big] = \frac{160000\pi}{3} - 56000\sqrt3 .
+$$
+
+**Water part:**
+
+$$
+2\Big[41800\Big(\frac{4\pi}{3} + \frac{\sqrt3}{2}\Big) + 9800\sqrt3\Big] = \frac{334400\pi}{3} + 61400\sqrt3 .
+$$
+
+**Total:**
+
+$$
+F = \frac{494400\pi}{3} + 5400\sqrt3 = 164800\pi + 5400\sqrt3 \approx 5.27\times 10^5\ \text{N}.
+$$
+
+A numerical integral of $P(h)\cdot 2\sqrt{4 - (h - 5)^2}$ over $3 \le h \le 7$ gives the same $527{,}088$ N.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Arc length: $L = \int_a^b\sqrt{1 + f'(x)^2}\,dx$. It is rarely elementary, so numerical rules are often needed.
+- Work $= \int F(x)\,dx$. For springs, $F = kx$ with $x$ measured from the natural length. For pumping, slice so each piece moves one distance.
+- Fluid force on a vertical plate: $\int \rho g\,h\,w(h)\,dh$, with horizontal strips because pressure depends on depth.
+- Centroid $=$ moment / mass, and average value $= \frac{1}{b-a}\int_a^b f$: both are "total divided by size".

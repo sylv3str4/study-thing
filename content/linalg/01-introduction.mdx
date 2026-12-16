@@ -1,0 +1,52 @@
+---
+title: Introduction to linear algebra
+order: 1
+unit: Vectors
+week: 1
+---
+
+# Introduction to linear algebra
+
+This lesson sets the scene: what linear algebra is, why it sits under almost every modern data method, and how the course is organized.
+
+## What is linear algebra?
+
+Linear algebra studies **vectors** (lists of numbers) and **matrices** (rectangular arrays of numbers), together with the operations that keep straight lines straight: adding and scaling. It is old. Chinese mathematicians solved systems of equations with rectangular arrays (the *fangcheng* method) around 150 BCE, essentially the elimination method we still teach. In 1801 Gauss used least squares, one of this course's central tools, to predict where the dwarf planet Ceres would reappear after it was lost behind the Sun.
+
+What changed is computing power. On a computer, linear algebra scales to millions of unknowns, so it has become the working language of applied mathematics.
+
+<Example title="Where linear algebra shows up">
+
+- **Machine learning and statistics:** a data set is a matrix (one row per sample), a linear model is a vector of weights, and fitting the model is a least-squares problem.
+- **Text and images:** a document becomes a vector of word counts, and a gray-scale image becomes a vector of pixel intensities.
+- **Finance:** the return of a portfolio is the scalar product of the vector of asset returns with the vector of allocation weights.
+- **Control and dynamics:** the state of a system (positions, velocities) is a vector, and one time step is a matrix multiplication.
+
+</Example>
+
+## What this course covers
+
+The course is a guided tour with an emphasis on modeling and applications: theory appears when it is useful in practice. The units are:
+
+1. **Vectors:** vectors, linear functions, norms, independence and orthogonalization (weeks 1–3).
+2. **Matrices:** matrices as maps, QR, range and nullspace, rank, determinants and inverses (weeks 3–5).
+3. **Linear equations and least squares:** solving $Ax=b$, fitting models, classification, regularization and constraints.
+4. **Eigenvalues and the SVD:** symmetric matrices, covariance, principal component analysis, low-rank approximation and their applications.
+
+The main references are Boyd and Vandenberghe, *Introduction to Applied Linear Algebra* (free online), and the e-book *Linear Algebra and Applications* by L. El Ghaoui. You will also do numerical work in Python or Matlab.
+
+## Desired outcomes
+
+By the end you should be able to:
+
+- work fluently with vectors, matrices, subspaces, linear functions and rank;
+- explain and use eigenvalues of symmetric matrices, principal component analysis and the singular value decomposition;
+- set up and solve least-squares problems, and understand when their solutions are reliable;
+- compute these things numerically and apply them to problems in engineering and data science.
+
+## Key takeaways
+
+- Linear algebra is about vectors, matrices and the operations of adding and scaling.
+- It is thousands of years old but became powerful with computers and data.
+- Data of many kinds (text, images, portfolios, physical states) can be written as vectors.
+- The course runs vectors → matrices → least squares → eigenvalues and SVD.

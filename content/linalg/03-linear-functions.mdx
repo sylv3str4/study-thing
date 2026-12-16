@@ -1,0 +1,178 @@
+---
+title: Linear functions
+order: 3
+unit: Vectors
+week: 2
+---
+
+# Linear functions
+
+"In high dimensions, everything becomes linear." This lesson shows how a vector defines a linear function through the scalar product, how gradients give the best linear approximation of any smooth function, and how hyperplanes split space in two.
+
+## Functions and maps
+
+A **function** $f:\mathbb{R}^n\to\mathbb{R}$ takes a vector and returns a number; a **map** $f:\mathbb{R}^n\to\mathbb{R}^m$ returns a vector, whose entries $f_1,\dots,f_m$ are its component functions. For instance $f(x)=\sqrt{(x_1-p_1)^2+(x_2-p_2)^2}$ is the distance from $x$ to a fixed point $p\in\mathbb{R}^2$.
+
+Three sets describe a function:
+
+- the **graph** $\lbrace (x,f(x)) : x\in\mathbb{R}^n\rbrace\subset\mathbb{R}^{n+1}$;
+- the **level set** (contour) $C_f(t)=\lbrace x : f(x)=t\rbrace$;
+- the **sublevel set** $L_f(t)=\lbrace x : f(x)\le t\rbrace$.
+
+## Linear and affine functions
+
+$f$ is **linear** if it preserves scaling and addition: $f(\alpha x)=\alpha f(x)$ and $f(x+y)=f(x)+f(y)$ for all $x,y$ and scalars $\alpha$. It is **affine** if $f(x)-f(0)$ is linear (affine = linear + constant).
+
+Every affine function has the form
+
+$$
+f(x)=a^Tx+b
+$$
+
+for a unique $a\in\mathbb{R}^n$, $b\in\mathbb{R}$; it is linear exactly when $b=0$. To recover them, evaluate at $0$ and at the unit vectors:
+
+$$
+b=f(0),\qquad a_i=f(e_i)-b .
+$$
+
+<Example title="Recovering a and b">
+
+Suppose $f$ is affine on $\mathbb{R}^2$ with $f(0)=1$, $f(e_1)=4$, $f(e_2)=-2$. Then $b=1$, $a_1=4-1=3$, $a_2=-2-1=-3$, so $f(x)=3x_1-3x_2+1$.
+
+</Example>
+
+<Example title="Scoring data points">
+
+An affine function gives each data point a score. In the lecture, each US senator is a vector of votes on 645 bills, and $f(x)=a^Tx+b$ (with $\|a\|_2=1$) projects the senators onto a line. Choosing $b=-a^T\hat x$, where $\hat x$ is the average of the data points, centers the scores at zero: $f(x)=a^T(x-\hat x)$. A random $a$ mixes the parties; $a=\mathbf 1/\sqrt n$ (averaging the votes) separates them much better. A **regression model** $f(x)=u^Tx+v$ works the same way, with $u,v$ fitted to data by least squares later in the course.
+
+</Example>
+
+## Gradients
+
+The **gradient** of a differentiable $f:\mathbb{R}^n\to\mathbb{R}$ at $x$ is the column of partial derivatives
+
+$$
+\nabla f(x)=\begin{pmatrix}\partial f/\partial x_1\\ \vdots\\ \partial f/\partial x_n\end{pmatrix}.
+$$
+
+For $n=1$ it is the ordinary derivative. Three gradients to know:
+
+- $f(x)=a^Tx+b$ has $\nabla f(x)=a$.
+- $f(x)=x^Tx$ has $\nabla f(x)=2x$. To see this, expand $f(x_0+\delta)-f(x_0)=2\delta^Tx_0+\delta^T\delta$ and read off the term linear in $\delta$.
+- $\phi(x)=\|x-p\|_2$ has $\nabla\phi(x)=\dfrac{x-p}{\|x-p\|_2}$, undefined at $x=p$.
+
+The gradient gives the **first-order Taylor approximation**
+
+$$
+f(x)\approx f(x_0)+\nabla f(x_0)^T(x-x_0),
+$$
+
+which is an affine function of $x$.
+
+## Geometry of the gradient
+
+For a unit vector $v$, the **directional derivative** of $f$ at $x_0$ along $v$ is
+
+$$
+\lim_{t\to0^+}\frac{f(x_0+tv)-f(x_0)}{t}=\nabla f(x_0)^Tv .
+$$
+
+By Cauchy–Schwarz this is largest when $v$ points along $\nabla f(x_0)$ (steepest ascent) and zero when $v\perp\nabla f(x_0)$. So the gradient is perpendicular to the contour line through $x_0$ and points out of the sublevel set, towards higher values.
+
+Drag $x_0$ across the ellipses of $f(x)=\tfrac12x^THx$: the arrow always crosses the contour at a right angle.
+
+<HyperplaneGradient mode="gradient" H={[[2, 0], [0, 6]]} c={[0, 0]} />
+
+## Gradient descent
+
+To minimize a differentiable $f$, start at $x_0$ and repeat
+
+$$
+x_{k+1}=x_k-\alpha\nabla f(x_k),
+$$
+
+with step size $\alpha>0$. Too large a step makes the iterates overshoot and diverge; on badly shaped functions descent can also be very slow.
+
+Raise $\alpha$ past $1/3$ and watch the iterates start to diverge.
+
+<HyperplaneGradient mode="descent" H={[[2, 0], [0, 6]]} c={[0, 0]} />
+
+<Example title="One gradient step">
+
+For $f(x)=x^Tx$, $x_0=(1,2)$ and $\alpha=0.25$: $\nabla f(x_0)=(2,4)$, so $x_1=(1,2)-0.25(2,4)=(0.5,1)$.
+
+</Example>
+
+## Hyperplanes and halfspaces
+
+A **hyperplane** is a level set of a linear function:
+
+$$
+H=\lbrace x\in\mathbb{R}^n : a^Tx=b\rbrace,\qquad a\neq0 .
+$$
+
+The vector $a$ is normal to $H$. If $b=0$, $H$ is the $(n-1)$-dimensional subspace of vectors orthogonal to $a$. A hyperplane splits space into the closed **halfspace** $H_-=\lbrace x : a^Tx\le b\rbrace$, on the side opposite to $a$, and the open halfspace $H_{++}=\lbrace x : a^Tx>b\rbrace$, on the side $a$ points to. The closest point of $H$ to the origin is $\frac{b}{\|a\|_2^2}a$, at distance $|b|/\|a\|_2$.
+
+Drag $a$ and move the $b$ slider: the line stays perpendicular to $a$ and the shaded side is always away from it.
+
+<HyperplaneGradient mode="halfspace" a={[1, 2]} b={2} />
+
+## Problems
+
+<Problem id="linalg-03-1" type="vector" answer="[3, -3]">
+An affine $f:\mathbb{R}^2\to\mathbb{R}$ has $f(0)=1$, $f(e_1)=4$, $f(e_2)=-2$. Write $f(x)=a^Tx+b$ and give $a$ as $[a_1, a_2]$.
+
+<Solution>
+$b=f(0)=1$, $a_1=f(e_1)-b=3$, $a_2=f(e_2)-b=-3$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-03-2" type="vector" answer="[2, -4]">
+Compute $\nabla f(x)$ for $f(x)=x^Tx$ at $x=(1,-2)$. Give $[g_1, g_2]$.
+
+<Solution>
+$\nabla f(x)=2x=(2,-4)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-03-3" type="vector" answer="[0.5, 1]">
+Take one gradient-descent step on $f(x)=x^Tx$ from $x_0=(1,2)$ with $\alpha=0.25$. Give $x_1$ as $[x_1, x_2]$.
+
+<Solution>
+$\nabla f(x_0)=(2,4)$, so $x_1=(1,2)-0.25(2,4)=(0.5,1)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-03-4" type="vector" answer="[0.6, 0.8]">
+Find the gradient of $\phi(x)=\|x-p\|_2$ at $x=(4,6)$ for $p=(1,2)$. Give $[g_1, g_2]$.
+
+<Solution>
+$x-p=(3,4)$ has length $5$, so $\nabla\phi(x)=(3,4)/5=(0.6,0.8)$: a unit vector pointing away from $p$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-03-5" type="number" answer="6">
+Let $f(x)=x_1^2+3x_2^2$. Find the directional derivative of $f$ at $x_0=(1,1)$ along the unit vector $v=(0.6,0.8)$.
+
+<Solution>
+$\nabla f(x)=(2x_1,6x_2)$, so $\nabla f(x_0)=(2,6)$ and $\nabla f(x_0)^Tv=1.2+4.8=6$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-03-6" type="number" answer="2/sqrt(5)">
+Find the distance from the origin to the hyperplane $x_1+2x_2=2$.
+
+<Solution>
+With $a=(1,2)$ and $b=2$, the distance is $|b|/\|a\|_2=2/\sqrt5\approx0.894$, attained at $\frac{b}{\|a\|_2^2}a=(0.4,0.8)$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Affine functions are exactly $f(x)=a^Tx+b$, with $b=f(0)$ and $a_i=f(e_i)-b$.
+- The gradient collects partial derivatives; $\nabla(a^Tx)=a$, $\nabla(x^Tx)=2x$.
+- $\nabla f(x_0)$ is perpendicular to the contour through $x_0$ and points in the steepest-ascent direction.
+- Gradient descent $x_{k+1}=x_k-\alpha\nabla f(x_k)$ needs a small enough step size.
+- A hyperplane $a^Tx=b$ has normal $a$ and splits space into two halfspaces.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 8–13.

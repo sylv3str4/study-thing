@@ -14,7 +14,7 @@ test('lesson renders inline and display LaTeX', () => {
 test('course page groups lessons by unit with week badge', () => {
   at('/linalg')
   expect(screen.getByRole('heading', { name: 'Vectors', level: 2 })).toBeInTheDocument()
-  expect(screen.getByText('Week 1')).toBeInTheDocument()
+  expect(screen.getAllByText('Week 1').length).toBeGreaterThan(0)
 })
 
 test('unknown route shows not found', () => {

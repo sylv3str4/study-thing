@@ -1,0 +1,171 @@
+---
+title: Independence and orthogonalization
+order: 5
+unit: Vectors
+week: 3
+---
+
+# Independence and orthogonalization
+
+Coordinates are easiest to compute in an orthonormal basis: each one is a single scalar product. This lesson shows why, meets an important orthonormal basis (Fourier), and gives the Gram–Schmidt procedure that turns any independent set into an orthonormal one.
+
+## Independence and basis (recap)
+
+Vectors $x^{(1)},\dots,x^{(m)}$ are **linearly independent** when $\sum_i\lambda_ix^{(i)}=0$ forces every $\lambda_i=0$. A **basis** of a subspace $S$ is an independent set that spans $S$; its size is $\dim S$, and every $x\in S$ has unique coordinates in it.
+
+<Example title="A dependent set">
+
+$(1,2)$, $(2,4)$ and $(-3,-6)$ are all multiples of $(1,2)$, so they are dependent, their span is the line $\operatorname{span}(1,2)$, and its dimension is $1$.
+
+</Example>
+
+## Orthonormal bases
+
+A basis $u_1,\dots,u_n$ is **orthogonal** if $u_i^Tu_j=0$ for $i\neq j$, and **orthonormal** if in addition every $\|u_i\|_2=1$. Compactly, $u_i^Tu_j=1$ if $i=j$ and $0$ otherwise.
+
+<Example title="An orthonormal basis of R³">
+
+$$
+u_1=\tfrac1{\sqrt2}(1,1,0),\qquad u_2=\tfrac1{\sqrt2}(1,-1,0),\qquad u_3=(0,0,-1).
+$$
+
+Each has length $1$, and $u_1^Tu_2=\tfrac12(1-1)=0$ while $u_3$ is orthogonal to both, since they have no third component.
+
+</Example>
+
+**Coordinates are scalar products.** If $p=\sum_ix_iu_i$ in an orthonormal basis, take the scalar product with $u_j$: every term vanishes except $x_j$. So
+
+$$
+x_j=p^Tu_j .
+$$
+
+In a general basis you would have to solve a linear system; here you only take dot products.
+
+## Projection onto an orthonormal set
+
+Let $u_1,\dots,u_d$ be orthonormal (with $d$ possibly less than $n$). The closest point to $p$ in their span minimizes $\|p-\sum_ix_iu_i\|_2^2$. Expanding with orthonormality gives $\|p\|_2^2-2\sum_ix_i\,p^Tu_i+\sum_ix_i^2$, which is minimized at $x_i=p^Tu_i$. So
+
+$$
+\operatorname{proj}(p)=\sum_{i=1}^d(p^Tu_i)\,u_i .
+$$
+
+Projecting onto the span of orthonormal vectors means projecting onto each one separately and adding up.
+
+<Example title="Projecting onto a plane">
+
+Project $p=(2,0,1)$ onto $\operatorname{span}(u_1,u_2)$ from the example above. $p^Tu_1=p^Tu_2=\sqrt2$, so the projection is $\sqrt2u_1+\sqrt2u_2=(1,1,0)+(1,-1,0)=(2,0,0)$. The residual $(0,0,1)$ is orthogonal to the plane.
+
+</Example>
+
+## The Fourier basis
+
+To approximate a signal by a sum of periodic ones, it is simplest to use complex exponentials, $e^{-2\pi ikt/n}=\cos(2\pi kt/n)-i\sin(2\pi kt/n)$; their real and imaginary parts give the cosine and sine families. This needs complex vectors $\mathbb{C}^n$ and the **Hermitian scalar product**
+
+$$
+x^Hy=\sum_{i=1}^n\overline{x_i}\,y_i ,
+$$
+
+which reduces to $x^Ty$ for real vectors and still gives a norm $\|x\|_2=\sqrt{x^Hx}$.
+
+Let $\omega=e^{-2\pi i/n}$ be an $n$-th root of unity. The **Fourier vectors** are
+
+$$
+u^{(k)}=\frac1{\sqrt n}\big(1,\ \omega^k,\ \omega^{2k},\ \dots,\ \omega^{(n-1)k}\big),\qquad k=0,\dots,n-1 .
+$$
+
+They are orthonormal: each has unit norm, and $\big(u^{(j)}\big)^Hu^{(k)}=0$ for $j\neq k$ because the sum of the powers of a root of unity other than $1$ is zero. So the coefficients of a signal $p$ are just $\big(u^{(k)}\big)^Hp$.
+
+<Example title="n = 4">
+
+Here $\omega=e^{-i\pi/2}=-i$, so
+
+$$
+u^{(0)}=\tfrac12(1,1,1,1),\quad u^{(1)}=\tfrac12(1,-i,-1,i),\quad u^{(2)}=\tfrac12(1,-1,1,-1),\quad u^{(3)}=\tfrac12(1,i,-1,-i).
+$$
+
+$u^{(0)}$ measures the constant part of a signal and $u^{(2)}$ the fastest oscillation.
+
+</Example>
+
+## Gram–Schmidt
+
+Given independent $a_1,\dots,a_k$, **Gram–Schmidt** builds orthonormal $q_1,\dots,q_k$ with the same span. At each step, remove the components along the $q$'s found so far, then normalize:
+
+1. $\tilde q_1=a_1$, and $q_1=\tilde q_1/\|\tilde q_1\|_2$.
+2. $\tilde q_2=a_2-(a_2^Tq_1)q_1$, and $q_2=\tilde q_2/\|\tilde q_2\|_2$.
+3. $\tilde q_3=a_3-(a_3^Tq_1)q_1-(a_3^Tq_2)q_2$, and $q_3=\tilde q_3/\|\tilde q_3\|_2$.
+4. Continue in the same way up to $q_k$.
+
+Each $\tilde q_j$ is $a_j$ minus its projection onto $\operatorname{span}(q_1,\dots,q_{j-1})$, so it is orthogonal to all earlier $q$'s. In particular every $a_j$ is a sum of its projection and a vector orthogonal to it. If some $\tilde q_j=0$, then $a_j$ depended on the earlier vectors: Gram–Schmidt doubles as an independence test.
+
+**Modified Gram–Schmidt** computes the same thing in a different order: as soon as $q_j$ is known, subtract its component from *all* remaining vectors. With exact arithmetic the results agree; in floating point the modified version loses much less orthogonality, so it is the one used in practice.
+
+Drag $a_1$ and $a_2$: $q_2$ always comes out perpendicular to $q_1$, and the steps break down when the two inputs become parallel.
+
+<GramSchmidt a1={[3, 4]} a2={[1, 0]} />
+
+<Example title="Gram–Schmidt on (3,4) and (1,0)">
+
+$q_1=(3,4)/5=(0.6,0.8)$. Then $a_2^Tq_1=0.6$, so $\tilde q_2=(1,0)-0.6(0.6,0.8)=(0.64,-0.48)$, with length $0.8$. Hence $q_2=(0.8,-0.6)$. Check: $q_1^Tq_2=0.48-0.48=0$.
+
+</Example>
+
+## Problems
+
+<Problem id="linalg-05-1" type="vector" answer="[0.6, 0.8]">
+Run Gram–Schmidt on $a_1=(3,4)$, $a_2=(1,0)$. Give $q_1$ as $[q_{11}, q_{12}]$.
+
+<Solution>
+$q_1=a_1/\|a_1\|_2=(3,4)/5=(0.6,0.8)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-05-2" type="vector" answer="[0.8, -0.6]">
+Continuing, give $q_2$ as $[q_{21}, q_{22}]$.
+
+<Solution>
+$\tilde q_2=a_2-(a_2^Tq_1)q_1=(1,0)-0.6(0.6,0.8)=(0.64,-0.48)$, and $\|\tilde q_2\|_2=0.8$, so $q_2=(0.8,-0.6)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-05-3" type="number" answer="1">
+What is $\dim\operatorname{span}\big((1,2),(2,4),(-3,-6)\big)$?
+
+<Solution>
+All three are multiples of $(1,2)$, so the span is a line: dimension $1$. Gram–Schmidt shows it too: $\tilde q_2$ and $\tilde q_3$ come out zero.
+</Solution>
+</Problem>
+
+<Problem id="linalg-05-4" type="vector" answer="[sqrt(2), sqrt(2), -1]">
+Find the coordinates of $p=(2,0,1)$ in the orthonormal basis $u_1=\tfrac1{\sqrt2}(1,1,0)$, $u_2=\tfrac1{\sqrt2}(1,-1,0)$, $u_3=(0,0,-1)$. Give $[x_1, x_2, x_3]$.
+
+<Solution>
+$x_i=p^Tu_i$: $x_1=2/\sqrt2=\sqrt2$, $x_2=2/\sqrt2=\sqrt2$, $x_3=-1$. Check: $\sqrt2u_1+\sqrt2u_2-u_3=(1,1,0)+(1,-1,0)+(0,0,1)=(2,0,1)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-05-5" type="vector" answer="[5, -1]">
+For $n=4$, compute the Fourier coefficients $\big(u^{(0)}\big)^Hp$ and $\big(u^{(2)}\big)^Hp$ of the signal $p=(1,2,3,4)$. Give $[c_0, c_2]$.
+
+<Solution>
+$u^{(0)}=\tfrac12(1,1,1,1)$ gives $\tfrac12(1+2+3+4)=5$. $u^{(2)}=\tfrac12(1,-1,1,-1)$ is real, so it gives $\tfrac12(1-2+3-4)=-1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-05-6" type="self">
+Prove that mutually orthogonal nonzero vectors $x^{(1)},\dots,x^{(d)}$ are linearly independent.
+
+<Solution>
+Suppose $\sum_i\lambda_ix^{(i)}=0$. Take the scalar product with $x^{(j)}$: all cross terms vanish, leaving $\lambda_j\|x^{(j)}\|_2^2=0$. Since $x^{(j)}\neq0$, $\lambda_j=0$, and this holds for every $j$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- In an orthonormal basis the coordinates of $p$ are $x_i=p^Tu_i$, with no system to solve.
+- Projection onto the span of orthonormal vectors is $\sum_i(p^Tu_i)u_i$.
+- The Fourier vectors $u^{(k)}=\frac1{\sqrt n}(\omega^{jk})_j$ form an orthonormal basis of $\mathbb{C}^n$ under the Hermitian product.
+- Gram–Schmidt subtracts projections and normalizes, turning independent vectors into orthonormal ones with the same span; a zero $\tilde q_j$ signals dependence.
+- Modified Gram–Schmidt is the numerically stable version.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 14–16.

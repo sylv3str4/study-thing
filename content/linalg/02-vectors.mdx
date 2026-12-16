@@ -1,0 +1,202 @@
+---
+title: Vectors
+order: 2
+unit: Vectors
+week: 1
+---
+
+# Vectors
+
+Vectors are the basic objects of the course. This lesson covers what they are, the subspaces they generate, and the geometry (length, angle, projection) that comes from the scalar product.
+
+## Vectors and notation
+
+An $n$-vector is an ordered list of $n$ real numbers $x=(x_1,\dots,x_n)$. The numbers $x_i$ are its **components**, and $\mathbb{R}^n$ is the set of all $n$-vectors. We write vectors as columns; $x^T$ is the corresponding row.
+
+The $i$-th **unit vector** $e_i$ has a $1$ in position $i$ and zeros elsewhere. For example, in $\mathbb{R}^4$,
+
+$$
+e_2 = (0,1,0,0).
+$$
+
+Two other common vectors are $\mathbf 0$ (all zeros) and $\mathbf 1$ (all ones).
+
+<Example title="Bag-of-words">
+
+Fix a dictionary of words. A text document becomes the vector whose $i$-th entry counts how often word $i$ appears. Two documents can then be compared with vector operations, for instance by the angle between their count vectors (later in this lesson). The same trick turns a gray-scale image into a vector: list the pixel intensities row by row.
+
+</Example>
+
+## Vector spaces, subspaces and span
+
+We can add vectors component by component and multiply them by scalars. A set closed under these operations is a **vector space**; $\mathbb{R}^n$ is the main example.
+
+A nonempty subset $V$ of a vector space is a **subspace** if it is closed under addition and scalar multiplication: $x,y\in V$ and $\alpha\in\mathbb{R}$ imply $x+y\in V$ and $\alpha x\in V$. Every subspace contains $\mathbf 0$.
+
+A **linear combination** of $x^{(1)},\dots,x^{(m)}$ is a vector $\lambda_1x^{(1)}+\dots+\lambda_mx^{(m)}$. The set of all linear combinations of a set $S$ is its **span**, $\operatorname{span}(S)$. A span is always a subspace.
+
+<Example title="Lines through the origin">
+
+The span of one nonzero vector $v\in\mathbb{R}^n$ is the line through $0$ in direction $v$:
+
+$$
+\operatorname{span}(v)=\lbrace t v : t\in\mathbb{R}\rbrace.
+$$
+
+The span of two non-parallel vectors in $\mathbb{R}^2$ is the whole plane.
+
+</Example>
+
+Drag $v_1$ and $v_2$ until they line up and watch the shaded plane collapse to a line and the badge switch to "dependent".
+
+<SpanBasis v1={[2, 1]} v2={[1, 2]} mode="span" />
+
+## Independence, basis and dimension
+
+Vectors $x^{(1)},\dots,x^{(m)}$ are **linearly independent** if none of them is a linear combination of the others. Equivalently,
+
+$$
+\lambda_1x^{(1)}+\dots+\lambda_mx^{(m)}=0 \implies \lambda_1=\dots=\lambda_m=0.
+$$
+
+A **basis** of a subspace $S$ is a smallest set $B$ with $\operatorname{span}(B)=S$; its vectors are independent. The number of vectors in a basis is the **dimension** of $S$. Given a basis $x^{(1)},\dots,x^{(d)}$, every $x\in S$ has a *unique* expansion $x=\sum_i\lambda_ix^{(i)}$; the $\lambda_i$ are the coordinates of $x$ in that basis.
+
+Drag the point $p$ to read off its coordinates $[c_1,c_2]$ in the skewed basis.
+
+<SpanBasis v1={[2, 1]} v2={[1, 2]} mode="coords" />
+
+## Affine sets and lines
+
+An **affine set** is a translated subspace: $A=x_0+V=\lbrace x_0+v : v\in V\rbrace$. Its dimension is that of $V$. A **line** through $x_0$ with direction $u\neq0$ is the one-dimensional affine set
+
+$$
+L=\lbrace x_0+tu : t\in\mathbb{R}\rbrace.
+$$
+
+## Scalar product, length and distance
+
+The **scalar product** (inner product, dot product) of $x,y\in\mathbb{R}^n$ is
+
+$$
+x^Ty=\sum_{i=1}^n x_iy_i .
+$$
+
+It is symmetric and linear in each argument. The **Euclidean length** ($\ell_2$-norm) is
+
+$$
+\|x\|_2=\sqrt{x^Tx}=\sqrt{x_1^2+\dots+x_n^2},
+$$
+
+and the **Euclidean distance** between $x$ and $y$ is $\|x-y\|_2$.
+
+<Example title="Length of a vector">
+
+$\|(3,4)\|_2=\sqrt{9+16}=5$.
+
+</Example>
+
+## Angles, orthogonality and Cauchy–Schwarz
+
+The **Cauchy–Schwarz inequality** says that for all $x,y\in\mathbb{R}^n$,
+
+$$
+|x^Ty|\le\|x\|_2\,\|y\|_2,
+$$
+
+with equality exactly when $x$ and $y$ are parallel. So for nonzero vectors the ratio below lies in $[-1,1]$, and we define the **angle** $\theta\in[0,\pi]$ by
+
+$$
+\cos\theta=\frac{x^Ty}{\|x\|_2\|y\|_2}.
+$$
+
+$x$ and $y$ are **orthogonal**, $x\perp y$, when $x^Ty=0$. A set of vectors is **orthonormal** if each has unit length and every pair is orthogonal. Mutually orthogonal nonzero vectors are always independent, so an orthonormal set is an orthonormal basis of its span.
+
+Drag $x$ around $y$: the angle readout and the Cauchy–Schwarz gauge hit equality only when the two arrows are parallel.
+
+<VectorPlayground x={[2, 1]} y={[1, 2]} show={["dot", "angle", "cs"]} />
+
+<Example title="Angle between two vectors">
+
+For $x=(1,0)$ and $y=(1,1)$: $x^Ty=1$, $\|x\|_2=1$, $\|y\|_2=\sqrt2$, so $\cos\theta=1/\sqrt2$ and $\theta=45^\circ$.
+
+</Example>
+
+## Projection onto a line
+
+The **Euclidean projection** of a point $x$ on a set is the closest point of that set to $x$. For the line $\operatorname{span}(u)$ through the origin, minimizing $\|x-tu\|_2^2$ over $t$ gives $t^*=x^Tu/u^Tu$, so
+
+$$
+\operatorname{proj}(x)=\frac{x^Tu}{u^Tu}\,u .
+$$
+
+The residual $x-\operatorname{proj}(x)$ is orthogonal to $u$. For a line $x_0+\operatorname{span}(u)$, project $x-x_0$ and add $x_0$ back.
+
+Drag $x$ and watch the residual segment stay perpendicular to $y$.
+
+<VectorPlayground x={[3, 1]} y={[1, 1]} show={["projection"]} />
+
+<Example title="Projecting onto the diagonal">
+
+Project $x=(3,1)$ onto $\operatorname{span}(u)$ with $u=(1,1)$: $x^Tu=4$ and $u^Tu=2$, so the projection is $2u=(2,2)$. Check: the residual $(1,-1)$ is orthogonal to $u$.
+
+</Example>
+
+## Problems
+
+<Problem id="linalg-02-1" type="number" answer="5">
+Compute the Euclidean length $\|x\|_2$ of $x=(3,4)$.
+
+<Solution>
+$\|x\|_2=\sqrt{3^2+4^2}=\sqrt{25}=5$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-02-2" type="vector" answer="[2, 2]">
+Find the projection of $x=(3,1)$ onto the line $\operatorname{span}(u)$, $u=(1,1)$. Give $[p_1, p_2]$.
+
+<Solution>
+$t^*=\dfrac{x^Tu}{u^Tu}=\dfrac{4}{2}=2$, so the projection is $2u=(2,2)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-02-3" type="number" answer="45">
+Find the angle between $x=(1,0)$ and $y=(1,1)$, in degrees.
+
+<Solution>
+$\cos\theta=\dfrac{1}{1\cdot\sqrt2}$, so $\theta=45^\circ$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-02-4" type="number" answer="3">
+(HW1 #3a) Let $v_1=(1,0,1,0)$, $v_2=(0,1,1,0)$, $v_3=(1,1,2,0)$, $v_4=(0,0,1,1)$ in $\mathbb{R}^4$. What is $\dim\operatorname{span}(v_1,v_2,v_3,v_4)$?
+
+<Solution>
+$v_3=v_1+v_2$, so it adds nothing. $v_1,v_2,v_4$ are independent: if $a v_1+b v_2+d v_4=0$ then the first, second and fourth components give $a=b=d=0$. So $\lbrace v_1,v_2,v_4\rbrace$ is a basis and the dimension is $3$. In particular the span is not all of $\mathbb{R}^4$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-02-5" type="self">
+(HW1 #3c) With the vectors of the previous problem, is $b=(2,3,5,1)$ in their span? Justify.
+
+<Solution>
+No. Write $b=a v_1+c v_2+d v_4=(a,\;c,\;a+c+d,\;d)$. Components 1, 2 and 4 force $a=2$, $c=3$, $d=1$, but then component 3 is $6\neq5$. So no combination works and $b\notin\operatorname{span}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-02-6" type="self">
+(HW1 #2b) Is $\lbrace x\in\mathbb{R}^2 : x_1x_2=0\rbrace$ (the union of the two axes) a subspace of $\mathbb{R}^2$?
+
+<Solution>
+No. It is closed under scaling, but not under addition: $(1,0)$ and $(0,1)$ are in the set, while their sum $(1,1)$ has $x_1x_2=1\neq0$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A subspace is closed under addition and scaling; the span of any set is a subspace.
+- Independent vectors have no redundancy; a basis is an independent spanning set, and its size is the dimension.
+- The scalar product gives length $\|x\|_2=\sqrt{x^Tx}$, angle via $\cos\theta=x^Ty/(\|x\|_2\|y\|_2)$, and orthogonality $x^Ty=0$.
+- Cauchy–Schwarz: $|x^Ty|\le\|x\|_2\|y\|_2$.
+- Projection onto $\operatorname{span}(u)$ is $\frac{x^Tu}{u^Tu}u$, and the residual is orthogonal to $u$.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 1–7.
