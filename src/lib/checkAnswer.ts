@@ -1,0 +1,94 @@
+// shortcut: answers are client-side and visible in devtools; move server-side if this becomes multi-user
+import { all, create, type EvalFunction } from 'mathjs'
+
+export type AnswerType = 'number' | 'expr' | 'vector' | 'matrix'
+export type CheckResult = { ok: boolean; error?: string }
+
+export const math = create(all)
+math.import({ ln: math.log }, { override: true })
+
+const SAMPLES = Array.from({ length: 10 }, (_, i) => 0.1 + i * 0.29 + 0.0137) // within [0.1, 3]
+const MIN_VALID = 5
+
+const close = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b))
+const errorOf = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+function toNumber(v: unknown): number {
+  if (typeof v === 'number' && Number.isFinite(v)) return v
+  throw new Error('Expected a single real number')
+}
+
+/** Evaluates a constant vector/matrix; returns its entries and shape. Vectors are flattened to 1-D. */
+function toArray(v: unknown, type: 'vector' | 'matrix'): { size: number[]; flat: number[] } {
+  const m = math.matrix(v as never)
+  let size = m.size()
+  if (size.length === 1 && type === 'matrix') throw new Error('Expected a matrix like [1,2;3,4]')
+  if (type === 'vector') {
+    if (size.length === 2 && Math.min(...size) === 1) size = [size[0] * size[1]]
+    if (size.length !== 1) throw new Error('Expected a vector like [1,2]')
+  }
+  const flat = (m.toArray() as unknown[]).flat(2).map(toNumber)
+  return { size, flat }
+}
+
+function compileExpr(src: string): EvalFunction {
+  if (!src.trim()) throw new Error('Enter an answer')
+  const node = math.parse(src)
+  const unknown = node
+    .filter((n) => n.type === 'SymbolNode' && !(n as unknown as { name: string }).name.match(/^x$/))
+    .map((n) => (n as unknown as { name: string }).name)
+    .filter((name) => !(name in math) || typeof (math as Record<string, unknown>)[name] === 'undefined')
+  if (unknown.length) throw new Error(`Unknown symbol: ${unknown[0]} (use x as the variable)`)
+  return node.compile()
+}
+
+function evalAt(f: EvalFunction, x: number): number {
+  const v = f.evaluate({ x })
+  return typeof v === 'number' ? v : NaN
+}
+
+function evalConstant(src: string): unknown {
+  if (!src.trim()) throw new Error('Enter an answer')
+  return math.evaluate(src)
+}
+
+/** Checks that an answer string parses as the given type (used to validate lesson content). */
+export function parseAnswer(src: string, type: AnswerType): CheckResult {
+  try {
+    if (type === 'expr') {
+      const f = compileExpr(src)
+      const valid = SAMPLES.filter((x) => Number.isFinite(evalAt(f, x))).length
+      if (valid < MIN_VALID) throw new Error('Expression is undefined on most of [0.1, 3]')
+    } else if (type === 'number') toNumber(evalConstant(src))
+    else toArray(evalConstant(src), type)
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: errorOf(e) }
+  }
+}
+
+export function checkAnswer(input: string, answer: string, type: AnswerType): CheckResult {
+  try {
+    if (type === 'expr') {
+      const f = compileExpr(input)
+      const g = compileExpr(answer)
+      let valid = 0
+      for (const x of SAMPLES) {
+        const a = evalAt(f, x)
+        const b = evalAt(g, x)
+        if (!Number.isFinite(a) || !Number.isFinite(b)) continue
+        valid++
+        if (!close(a, b)) return { ok: false }
+      }
+      if (valid < MIN_VALID) return { ok: false, error: 'Could not compare these expressions' }
+      return { ok: true }
+    }
+    if (type === 'number') return { ok: close(toNumber(evalConstant(input)), toNumber(evalConstant(answer))) }
+    const a = toArray(evalConstant(input), type)
+    const b = toArray(evalConstant(answer), type)
+    if (a.size.join('x') !== b.size.join('x')) return { ok: false, error: `Expected size ${b.size.join('×')}, got ${a.size.join('×')}` }
+    return { ok: a.flat.every((v, i) => close(v, b.flat[i])) }
+  } catch (e) {
+    return { ok: false, error: errorOf(e) }
+  }
+}

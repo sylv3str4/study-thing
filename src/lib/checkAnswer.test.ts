@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest'
+import { checkAnswer, parseAnswer } from './checkAnswer'
+
+describe('number', () => {
+  it('accepts equal values and expressions', () => {
+    expect(checkAnswer('4', '4', 'number').ok).toBe(true)
+    expect(checkAnswer('1/2', '0.5', 'number').ok).toBe(true)
+    expect(checkAnswer('pi/4', '0.7853981634', 'number').ok).toBe(true)
+    expect(checkAnswer('sqrt(30)', 'sqrt(30)', 'number').ok).toBe(true)
+  })
+  it('rejects different values', () => {
+    expect(checkAnswer('4.1', '4', 'number').ok).toBe(false)
+  })
+  it('compares near zero absolutely', () => {
+    expect(checkAnswer('0', '0', 'number').ok).toBe(true)
+    expect(checkAnswer('1e-12', '0', 'number').ok).toBe(true)
+    expect(checkAnswer('0.01', '0', 'number').ok).toBe(false)
+  })
+})
+
+describe('expr', () => {
+  it('accepts implicit multiplication and reordering', () => {
+    expect(checkAnswer('2x cos(x^2)', '2*x*cos(x^2)', 'expr').ok).toBe(true)
+    expect(checkAnswer('2*cos(x^2)*x', '2*x*cos(x^2)', 'expr').ok).toBe(true)
+  })
+  it('rejects different expressions', () => {
+    expect(checkAnswer('cos(x^2)', '2*x*cos(x^2)', 'expr').ok).toBe(false)
+  })
+  it('handles restricted domains and ln', () => {
+    expect(checkAnswer('1/(2 sqrt(x))', '0.5*x^(-1/2)', 'expr').ok).toBe(true)
+    expect(checkAnswer('ln(x)', 'log(x)', 'expr').ok).toBe(true)
+  })
+  it('errors when too few points are comparable', () => {
+    expect(checkAnswer('sqrt(-x)', 'sqrt(-x)', 'expr')).toMatchObject({ ok: false, error: expect.any(String) })
+  })
+  it('rejects unknown variables with an error', () => {
+    expect(checkAnswer('y+1', 'x+1', 'expr')).toMatchObject({ ok: false, error: expect.any(String) })
+  })
+})
+
+describe('vector and matrix', () => {
+  it('compares entries', () => {
+    expect(checkAnswer('[1, 2]', '[1,2]', 'vector').ok).toBe(true)
+    expect(checkAnswer('[1,2;3,4]', '[1,2;3,4]', 'matrix').ok).toBe(true)
+    expect(checkAnswer('[1,2;3,5]', '[1,2;3,4]', 'matrix').ok).toBe(false)
+  })
+  it('checks shape', () => {
+    expect(checkAnswer('[1,2,3]', '[1,2]', 'vector').ok).toBe(false)
+    expect(checkAnswer('[1,2]', '[1;2]', 'vector').ok).toBe(true)
+    expect(checkAnswer('[1,2,3,4]', '[1,2;3,4]', 'matrix').ok).toBe(false)
+  })
+  it('allows fractions and sqrt in entries', () => {
+    expect(checkAnswer('[1/3, -1/3]', '[0.333333333333, -0.333333333333]', 'vector').ok).toBe(true)
+    expect(checkAnswer('[5/sqrt(2), -1/sqrt(2)]', '[3.5355339059, -0.7071067812]', 'vector').ok).toBe(true)
+    expect(checkAnswer('[0.6,-0.8;0.8,0.6]', '[3/5,-4/5;4/5,3/5]', 'matrix').ok).toBe(true)
+  })
+})
+
+describe('malformed input never throws', () => {
+  it.each(['', '2*(x', '[1,2;3]', 'abc'])('%s', (bad) => {
+    expect(checkAnswer(bad, '[1,2;3,4]', 'matrix')).toMatchObject({ ok: false, error: expect.any(String) })
+  })
+  it('bad expr input', () => {
+    expect(checkAnswer('2*(x', 'x', 'expr').error).toBeTruthy()
+  })
+})
+
+describe('parseAnswer (for authoring checks)', () => {
+  it('reports whether an author answer parses as its type', () => {
+    expect(parseAnswer('[1,2;3,4]', 'matrix').ok).toBe(true)
+    expect(parseAnswer('[1,2;3]', 'matrix').ok).toBe(false)
+    expect(parseAnswer('2*x', 'number').ok).toBe(false)
+    expect(parseAnswer('2*x', 'expr').ok).toBe(true)
+    expect(parseAnswer('[1,2]', 'number').ok).toBe(false)
+  })
+})
