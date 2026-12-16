@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { connectionCount, extractConnections, extractProblemIds, linksFor, parseFrontmatter, parseLessonPath } from './content'
+import { connectionCount, extractConnectionNotes, extractConnections, extractProblemIds, linksFor, parseFrontmatter, parseLessonPath } from './content'
 
 describe('content', () => {
   it('parses lesson paths', () => {
@@ -43,5 +43,15 @@ describe('parseFrontmatter', () => {
   })
   it('returns {} when there is no frontmatter', () => {
     expect(parseFrontmatter('# Just a heading\n')).toEqual({})
+  })
+})
+
+describe('extractConnectionNotes', () => {
+  it('maps each target to the opening sentences of its callout (at least 100 chars), keeping math intact', () => {
+    const raw = 'x\n<Connection to="linalg/09-det">\nFTC 1 says $\\frac{d}{dx}$ undoes $\\int_a^x$, like $AA^{-1}=I$. The other order works only up to a constant.\n</Connection>\n<Connection to="linalg/13-ls">\nUse **least-squares** fits, e.g. $x. y$ here. More.\n</Connection>'
+    expect(extractConnectionNotes(raw)).toEqual({
+      'linalg/09-det': 'FTC 1 says $\\frac{d}{dx}$ undoes $\\int_a^x$, like $AA^{-1}=I$. The other order works only up to a constant.',
+      'linalg/13-ls': 'Use least-squares fits, e.g. $x. y$ here. More.',
+    })
   })
 })

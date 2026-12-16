@@ -10,6 +10,8 @@ export type Lesson = {
   problemIds: string[]
   /** "course/slug" targets of <Connection to=...> in this lesson. */
   connections: string[]
+  /** target ("course/slug") -> why, the first sentence of this lesson's callout for it */
+  connectionNotes: Record<string, string>
   /** Lesson body, fetched on first render: every lesson pre-renders its math, so bundling all of them made the app ~24 MB. */
   Component: LazyExoticComponent<ComponentType>
   load: () => Promise<LessonModule>
@@ -43,6 +45,27 @@ export function extractConnections(raw: string): string[] {
   return [...new Set([...raw.matchAll(/<Connection\b[^>]*?\bto="([^"]+)"/g)].map((m) => m[1]))]
 }
 
+/** Leading sentences of a callout, at least `min` characters (a short first sentence is usually just the setup).
+ * A sentence ends at a period outside $…$ followed by a capital letter, an opening bracket, or the end. */
+function leadSentences(text: string, min = 100): string {
+  let inMath = false
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '$') inMath = !inMath
+    else if (text[i] === '.' && !inMath && i + 1 >= min && /^\s*($|[A-Z(])/.test(text.slice(i + 1))) return text.slice(0, i + 1)
+  }
+  return text
+}
+
+/** Connection target -> the opening of this lesson's callout for it (see leadSentences), markdown emphasis removed. */
+export function extractConnectionNotes(raw: string): Record<string, string> {
+  return Object.fromEntries(
+    [...raw.matchAll(/<Connection\b[^>]*?\bto="([^"]+)"[^>]*>([\s\S]*?)<\/Connection>/g)].map((m) => [
+      m[1],
+      leadSentences(m[2].replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/\s+/g, ' ').trim()),
+    ]),
+  )
+}
+
 type Linkable = { course: string; slug: string; connections: string[] }
 const key = (l: Linkable) => `${l.course}/${l.slug}`
 
@@ -61,6 +84,12 @@ const raws = import.meta.glob<string>('/content/**/*.mdx', { eager: true, query:
 
 export const COURSE_TITLES: Record<string, string> = { calc1: 'Calculus 1', linalg: 'Linear Algebra' }
 
+/** One result each course builds toward, set as its emblem on the home and course pages. */
+export const COURSE_FORMULAS: Record<string, string> = {
+  calc1: String.raw`\int_a^b f'(x)\,dx = f(b) - f(a)`,
+  linalg: String.raw`A = U\Sigma V^{\top}`,
+}
+
 export const courses: Course[] = (Object.keys(COURSE_TITLES) as Course["id"][]).map((id) => ({
   id,
   title: COURSE_TITLES[id],
@@ -77,6 +106,7 @@ export const courses: Course[] = (Object.keys(COURSE_TITLES) as Course["id"][]).
         week: fm.week == null ? undefined : Number(fm.week),
         problemIds: extractProblemIds(raw),
         connections: extractConnections(raw),
+        connectionNotes: extractConnectionNotes(raw),
         Component: lazy(loaders[path]),
         load: loaders[path],
       }

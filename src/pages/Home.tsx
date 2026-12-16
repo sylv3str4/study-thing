@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
-import { allLessons, courses, type Course } from '../lib/content'
+import MathText from '../components/MathText'
+import Tex from '../components/Tex'
+import { allLessons, COURSE_FORMULAS, courses, type Course } from '../lib/content'
 import { summarize, useProgressContext, type Status } from '../lib/progress'
 import { connectionPairs } from './ConnectionsPage'
 
@@ -8,7 +10,15 @@ const BLURBS: Record<Course['id'], string> = {
   linalg: 'Vectors and matrices, least-squares, eigenvalues, the SVD and PCA.',
 }
 
-const pairCount = connectionPairs(allLessons, 'calc1').length
+const pairs = connectionPairs(allLessons, 'calc1')
+const pairCount = pairs.length
+// The pair the home page shows as a sample: the FTC one if present (the course's emblem result), else the first.
+const featuredPair = pairs.find(([c]) => c.slug === '12-ftc') ?? pairs[0]
+const featured = featuredPair && {
+  calc: featuredPair[0],
+  linalg: featuredPair[1],
+  why: featuredPair[0].connectionNotes[`${featuredPair[1].course}/${featuredPair[1].slug}`],
+}
 
 function nextLesson(statuses: Map<string, Status>, c: Course) {
   return c.lessons.find((l) => statuses.get(`lesson:${c.id}/${l.slug}`) !== 'done') ?? c.lessons[0]
@@ -28,6 +38,11 @@ export default function Home() {
           const titleId = `course-${c.id}`
           return (
             <article key={c.id} className="course-card" aria-labelledby={titleId}>
+              {COURSE_FORMULAS[c.id] && (
+                <div className="emblem" aria-hidden="true">
+                  <Tex tex={COURSE_FORMULAS[c.id]} display />
+                </div>
+              )}
               <h2 id={titleId}>
                 <Link to={`/${c.id}`}>{c.title}</Link>
               </h2>
@@ -60,9 +75,28 @@ export default function Home() {
           )
         })}
       </div>
-      <Link className="connections-strip" to="/connections">
-        <span aria-hidden="true">⇄</span> {pairCount} linked lesson pairs: see where Calculus ideas return in Linear Algebra
-      </Link>
+      <section className="connections-strip" aria-labelledby="conn-title">
+        <h2 id="conn-title">
+          <Link to="/connections">
+            <span aria-hidden="true">⇄</span> {pairCount} linked lesson pairs →
+          </Link>
+        </h2>
+        {featured && (
+          <p>
+            <Link to={`/${featured.calc.course}/${featured.calc.slug}`}>{featured.calc.title}</Link>
+            <span aria-hidden="true"> ⇄ </span>
+            <Link to={`/${featured.linalg.course}/${featured.linalg.slug}`}>{featured.linalg.title}</Link>
+            {featured.why && (
+              <>
+                <br />
+                <span className="why">
+                  <MathText text={featured.why} />
+                </span>
+              </>
+            )}
+          </p>
+        )}
+      </section>
     </main>
   )
 }

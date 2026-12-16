@@ -1,9 +1,12 @@
 import { Link, useParams } from 'react-router-dom'
-import { allLessons, connectionCount, courses, type Lesson } from '../lib/content'
+import Tex from '../components/Tex'
+import { allLessons, connectionCount, COURSE_FORMULAS, courses, type Lesson } from '../lib/content'
+import { useProgressContext } from '../lib/progress'
 import { NotFound } from '../App'
 
 export default function CoursePage() {
   const { course } = useParams()
+  const { statuses } = useProgressContext()
   const c = courses.find((x) => x.id === course)
   if (!c) return <NotFound />
   // Group by unit, keeping lesson order; lessons without a unit form one untitled group.
@@ -14,16 +17,33 @@ export default function CoursePage() {
     else groups.push({ unit: l.unit, lessons: [l] })
   }
   return (
-    <main>
-      <h1>{c.title}</h1>
+    <main className="course">
+      <header className="course-head">
+        <h1>{c.title}</h1>
+        {COURSE_FORMULAS[c.id] && (
+          <div className="emblem" aria-hidden="true">
+            <Tex tex={COURSE_FORMULAS[c.id]} display />
+          </div>
+        )}
+      </header>
       {c.lessons.length === 0 && <p>No lessons yet.</p>}
       {groups.map((g, i) => (
         <section key={i}>
-          {g.unit && <h2>{g.unit}</h2>}
+          {g.unit && (
+            <h2>
+              {g.unit} <span className="count">{g.lessons.length} lessons</span>
+            </h2>
+          )}
           <ol className="lessons">
             {g.lessons.map((l) => (
-              <li key={l.slug}>
+              <li key={l.slug} className={statuses.get(`lesson:${c.id}/${l.slug}`) === 'done' ? 'done' : undefined}>
+                <span className="num">{String(l.order).padStart(2, '0')}</span>
                 <Link to={`/${c.id}/${l.slug}`}>{l.title}</Link>
+                {statuses.get(`lesson:${c.id}/${l.slug}`) === 'done' && (
+                  <span className="tick" aria-label="Done">
+                    ✓
+                  </span>
+                )}
                 {l.week != null && <span className="badge">Week {l.week}</span>}
                 <LinkBadge n={connectionCount(l, allLessons)} />
               </li>

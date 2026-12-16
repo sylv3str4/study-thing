@@ -31,3 +31,14 @@ test('every <Connection to> points at an existing lesson', async () => {
   const broken = allLessons.flatMap((l) => l.connections.filter((k) => !keys.has(k)).map((k) => `${l.course}/${l.slug} -> ${k}`))
   expect(broken).toEqual([])
 })
+
+test('every Connection callout gives a short why for the Connections page', async () => {
+  const { allLessons } = await import('./content')
+  const bad = allLessons.flatMap((l) =>
+    l.connections
+      .map((k) => [k, l.connectionNotes[k] ?? ''] as const)
+      .filter(([, n]) => !n.endsWith('.') || n.length < 30 || n.length > 480 || (n.split('$').length - 1) % 2 !== 0)
+      .map(([k, n]) => `${l.course}/${l.slug} -> ${k}: ${n.length} chars: ${n.slice(0, 80)}`),
+  )
+  expect(bad).toEqual([])
+})
