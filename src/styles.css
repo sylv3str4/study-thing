@@ -1,4 +1,4 @@
-:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); font-family: system-ui, sans-serif; line-height: 1.6; color: #1d1d1f; background: #fafaf7; }
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --sans: 'Inter Variable', system-ui, sans-serif; --serif: 'Source Serif 4 Variable', Georgia, serif; font-family: var(--sans); font-feature-settings: 'cv11'; line-height: 1.6; color: #1d1d1f; background: #fafaf7; }
 body { margin: 0; }
 main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 a { color: #2457c5; }
@@ -66,3 +66,29 @@ input[type='range'] { accent-color: #2457c5; }
   button:active { transform: none; }
   @starting-style { .result > span, .solution { transform: none; } }
 }
+
+/* Type: serif for reading lessons (pairs with KaTeX), Inter for UI, headings and numbers. */
+.lesson article { font-family: var(--serif); font-size: 1.125rem; line-height: 1.65; }
+.lesson article :is(h1, h2, h3, figcaption, .problem-title, .answer, .controls, .readout, button, summary, .connection-head) { font-family: var(--sans); }
+.lesson article .readout, .lesson article .controls { font-size: 0.95rem; }
+h1, h2, h3 { letter-spacing: -0.015em; line-height: 1.25; }
+h1 { font-size: 2rem; font-weight: 650; }
+
+/* Home */
+.home h1 { margin-bottom: 1.25rem; }
+.course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+.course-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem; background: #fff; border: 1px solid #e3e3dc; border-radius: 12px; }
+.course-card h2 { margin: 0; font-size: 1.35rem; }
+.course-card h2 a { color: inherit; text-decoration: none; }
+.course-card .blurb { margin: 0; font-family: var(--serif); font-size: 1.05rem; color: #333; }
+.course-card .meta { margin: 0; font-size: 0.85rem; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.progress { display: flex; flex-direction: column; gap: 0.3rem; }
+.bar { height: 6px; border-radius: 999px; background: #ecebe4; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: #2457c5; border-radius: inherit; }
+.cta { margin-top: auto; display: flex; flex-direction: column; padding: 0.6rem 0.8rem; border-radius: 8px; background: #2457c5; color: #fff; text-decoration: none; transition: transform 160ms var(--ease-out); }
+.cta span:first-child { font-weight: 600; }
+.cta-lesson { font-size: 0.85rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cta:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .cta:hover { background: #1d47a3; } .connections-strip:hover { background: #efe6f8; } }
+.connections-strip { display: block; margin-top: 1rem; padding: 0.8rem 1rem; border-radius: 10px; background: #f5f0fa; border: 1px solid #e4d8f1; color: #4a2a75; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .cta:active { transform: none; } }
