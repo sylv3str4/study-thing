@@ -66,6 +66,10 @@ y-4=-\tfrac34(x-3).
 $$
 </Example>
 
+<Connection to="linalg/02-vectors">
+Here is the geometry behind $y'=-x/y$. The gradient $\nabla F=(2x,2y)$ of $F=x^2+y^2$ and the tangent direction $(1,y')$ have scalar product $2x+2y\,y'$, and implicit differentiation sets exactly this to $0$: the gradient is **orthogonal** to the curve.
+</Connection>
+
 <Example title="The folium of Descartes">
 For $x^3+y^3=6xy$: $3x^2+3y^2y'=6y+6xy'$, so
 
@@ -89,6 +93,10 @@ and $f(x)\approx L(x)$ for $x$ near $a$. In differential notation, $dy=f'(x)\,dx
 <TangentLine fn="sqrt(x+3)" x0={1} mode="error" />
 
 Drag the purple point away from $x_0=1$ and watch the red error bar: it is tiny near $x_0$ and grows roughly like the square of the distance.
+
+<Connection to="linalg/03-linear-functions">
+$L(x)=f(a)+f'(a)(x-a)$ is the 1-D case of the **first-order Taylor approximation** $f(x)\approx f(a)+\nabla f(a)^T(x-a)$ for $f:\mathbb{R}^n\to\mathbb{R}$. The gradient vector takes the place of $f'(a)$, and the tangent line becomes a tangent plane.
+</Connection>
 
 <Example title="Approximating square roots">
 For $f(x)=\sqrt{x+3}$ at $a=1$: $f(1)=2$, $f'(x)=\frac{1}{2\sqrt{x+3}}$, $f'(1)=\frac14$. So $L(x)=\frac74+\frac x4$, and

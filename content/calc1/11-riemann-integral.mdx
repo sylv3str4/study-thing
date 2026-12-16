@@ -115,6 +115,10 @@ Given $\int_0^1 x^2\,dx = \tfrac13$, we get $\int_0^1 (4 + 3x^2)\,dx = 4\cdot 1 
 Since $e^{-1}\le e^{-x^2} \le 1$ on $[0,1]$, we know $0.367 \le \int_0^1 e^{-x^2}\,dx \le 1$ without computing it.
 </Example>
 
+<Connection to="linalg/06-matrices">
+Linearity makes $\int_a^b$ a linear map from functions to numbers. On polynomials $c_0+c_1x+c_2x^2$ over $[0,1]$ it is the $1\times3$ matrix $\begin{bmatrix}1&\tfrac12&\tfrac13\end{bmatrix}$ acting on $(c_0,c_1,c_2)$; the $\int_0^1(4+3x^2)\,dx=5$ computation above is this row times $(4,0,3)$.
+</Connection>
+
 ## The Evaluation Theorem
 
 Limits of sums are hard work. The shortcut: if $f$ is continuous on $[a,b]$ and $F' = f$, then

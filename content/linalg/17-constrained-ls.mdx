@@ -68,6 +68,10 @@ The square matrix on the left is the **KKT matrix**.
 
 **Geometry.** The first condition says $\nabla\|Ax-b\|^2=-C^\top\hat z$: at the optimum the gradient of the objective is a combination of the constraint normals. You cannot decrease the objective by moving along the constraint set.
 
+<Connection to="calc1/09-optimization-newton">
+In Calculus word problems you handled a constraint by solving it for one variable and substituting, which left a one-variable problem where you set $f'=0$. Lagrange multipliers skip the substitution: they keep all the variables and add one unknown per constraint, which is exactly what the KKT system does. Substitution still works here too: write $x=x_0+Nz$, with the columns of $N$ spanning the nullspace of $C$, and solve an unconstrained least-squares problem in $z$.
+</Connection>
+
 ## When is the solution unique?
 
 **Invertibility condition.** The KKT matrix is invertible if and only if

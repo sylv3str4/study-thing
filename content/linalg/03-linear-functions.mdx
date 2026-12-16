@@ -35,6 +35,10 @@ $$
 b=f(0),\qquad a_i=f(e_i)-b .
 $$
 
+<Connection to="calc1/02-function-operations">
+In Calculus you built new graphs as $y=a\,f(b(x-c))+d$: the input first goes through the 1-D affine map $x\mapsto b(x-c)$, and the output through $y\mapsto ay+d$. Those are the $n=1$ cases of $a^Tx+b$ here, and of $Ax+b$ for maps with vector outputs.
+</Connection>
+
 <Example title="Recovering a and b">
 
 Suppose $f$ is affine on $\mathbb{R}^2$ with $f(0)=1$, $f(e_1)=4$, $f(e_2)=-2$. Then $b=1$, $a_1=4-1=3$, $a_2=-2-1=-3$, so $f(x)=3x_1-3x_2+1$.
@@ -69,6 +73,10 @@ $$
 
 which is an affine function of $x$.
 
+<Connection to="calc1/07-rates-linear-approx">
+You met the 1-D case in Calculus as the linearization $L(x)=f(a)+f'(a)(x-a)$, the tangent line at $a$. Here the slope $f'(a)$ becomes the gradient, and the tangent line becomes the tangent hyperplane $f(x_0)+\nabla f(x_0)^T(x-x_0)$.
+</Connection>
+
 ## Geometry of the gradient
 
 For a unit vector $v$, the **directional derivative** of $f$ at $x_0$ along $v$ is
@@ -96,6 +104,10 @@ with step size $\alpha>0$. Too large a step makes the iterates overshoot and div
 Raise $\alpha$ past $1/3$ and watch the iterates start to diverge.
 
 <HyperplaneGradient mode="descent" H={[[2, 0], [0, 6]]} c={[0, 0]} />
+
+<Connection to="calc1/09-optimization-newton">
+Newton's method from Calculus uses the same linear model: it solves $f(x_n)+f'(x_n)(x-x_n)=0$ for the next point, so it divides by $f'(x_n)$. Gradient descent never divides: it takes a step of fixed size $\alpha$ downhill along $-\nabla f$. (Newton applied to $f'$ to find a minimum divides by $f''$; in $n$ dimensions that becomes solving a system with the Hessian matrix.)
+</Connection>
 
 <Example title="One gradient step">
 

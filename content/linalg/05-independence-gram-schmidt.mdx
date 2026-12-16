@@ -87,6 +87,10 @@ $u^{(0)}$ measures the constant part of a signal and $u^{(2)}$ the fastest oscil
 
 </Example>
 
+<Connection to="calc1/22-taylor-series">
+In Calculus you met $\cos$ and $\sin$ through their Taylor series; both solve $f''=-f$. The Fourier vectors are sampled versions of them. For functions on $[0,2\pi]$ the scalar product becomes an integral, $\langle f,g\rangle=\int_0^{2\pi}f(t)g(t)\,dt$, and $1,\cos kt,\sin kt$ are mutually orthogonal under it, just as the $u^{(k)}$ are here.
+</Connection>
+
 ## Gram–Schmidt
 
 Given independent $a_1,\dots,a_k$, **Gram–Schmidt** builds orthonormal $q_1,\dots,q_k$ with the same span. At each step, remove the components along the $q$'s found so far, then normalize:

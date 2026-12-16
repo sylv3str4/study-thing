@@ -18,6 +18,10 @@ Most optimization problems come in words. A reliable routine:
 4. Use the constraint to reduce it to **one** variable, and state that variable's domain.
 5. Find the absolute extremum: the closed interval method if the domain is closed, otherwise the first derivative test.
 
+<Connection to="linalg/17-constrained-ls">
+Step 4 removes the constraint by substitution, which needs the constraint to be solvable for one variable. Linear Algebra's constrained least squares keeps the constraint $Cx=d$ and adds **Lagrange multipliers** instead; the optimality (KKT) conditions are then one linear system in $x$ and the multipliers.
+</Connection>
+
 **First derivative test for absolute extrema.** If $c$ is a critical number of a continuous $f$ on an interval, and $f'>0$ for all $x\lt c$ and $f'\lt 0$ for all $x>c$, then $f(c)$ is the absolute maximum. (Reverse the signs for a minimum.)
 
 <Example title="A garden beside a wall">
@@ -29,6 +33,10 @@ $$
 
 $A'(x)=40-4x=0$ at $x=10$, and $A''=-4\lt 0$, so this is the maximum: a $10\times 20$ garden with area $200\ \text{m}^2$.
 </Example>
+
+<Connection to="linalg/12-least-squares">
+Setting the derivative to zero is also how least squares is solved. To minimize $\|Ax-y\|^2$ over a vector $x$ (here $A$ is a matrix), set its gradient $2A^T(Ax-y)$ to zero; this gives the **normal equations** $A^TA\,\hat x=A^Ty$.
+</Connection>
 
 ## Newton's method
 
@@ -43,6 +51,10 @@ When it works, the number of correct digits roughly doubles each step. It fails 
 <NewtonMethod fn="x^2-2" x1={1} />
 
 Press "Next step" a few times and watch the tangents home in on $\sqrt2$. Then slide $x_1$ to $0$: the tangent is horizontal, and the method stops.
+
+<Connection to="linalg/03-linear-functions">
+Newton's method and Linear Algebra's **gradient descent** both replace a function by its linear model. Newton solves the model exactly, which is why it divides by $f'(x_n)$. Gradient descent, used to minimize $f$, only takes a small step $x_{k+1}=x_k-\alpha\nabla f(x_k)$ against the gradient, with no division.
+</Connection>
 
 <Example title="A cubic root">
 For $x^3-2x-5=0$ with $x_1=2$: $f'(x)=3x^2-2$.

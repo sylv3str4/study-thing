@@ -40,6 +40,10 @@ $$
 
 Set $b=2$ and watch the sine wave squeeze to half its period; then drag $c$ and see the whole wave slide right by exactly $c$.
 
+<Connection to="linalg/03-linear-functions">
+The family $a\,f\big(b(x-c)\big)+d$ wraps $f$ between two **affine** maps (linear plus a constant): $x\mapsto bx-bc$ on the inside and $y\mapsto ay+d$ on the outside. In Linear Algebra the same building block in $n$ dimensions is $x\mapsto Ax+b$, with a matrix $A$ in place of the number.
+</Connection>
+
 <Example title="Building y = 1 − sin x">
 Start with $y=\sin x$. Reflecting in the $x$-axis gives $y=-\sin x$, which swaps peaks and troughs. Shifting up by 1 gives $y=1-\sin x$, which oscillates between $0$ and $2$.
 </Example>
@@ -75,6 +79,10 @@ $$
 
 The first shifts then squares; the second squares then shifts. They differ at $x=0$: $9$ versus $-3$.
 </Example>
+
+<Connection to="linalg/06-matrices">
+Composition is how matrices multiply. If $g(x)=Bx$ and $f(y)=Ay$ are linear maps, then $f\circ g$ is $x\mapsto A(Bx)=(AB)x$. And just as $f\circ g\neq g\circ f$ in general, $AB\neq BA$ in general.
+</Connection>
 
 <Example title="Domain of a composite">
 Let $f(x)=\sqrt x$ and $g(x)=\sqrt{2-x}$. Then $(f\circ g)(x)=\sqrt{\sqrt{2-x}}=\sqrt[4]{2-x}$. We need $2-x\ge 0$ for $g$ to be defined, and then $g(x)\ge 0$ is automatically in the domain of $f$. The domain is $(-\infty,2]$.

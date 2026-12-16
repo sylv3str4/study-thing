@@ -42,6 +42,10 @@ For every tolerance $\varepsilon$ around $L$, there must be a window of width $\
 
 Shrink ε towards 0 and watch δ shrink with it: a working δ always exists, so the limit really is 1. The blue window never needs to contain $x=0$ itself, where $\sin x/x$ is undefined.
 
+<Connection to="linalg/04-norms">
+With vectors in place of numbers, the distance $|x-a|$ becomes a **norm** $\|x-a\|$, and $\|x-a\|\lt\delta$ says $x$ lies in a ball of radius $\delta$ around $a$. The ball's shape depends on the norm (a disk for $\ell_2$, a square for $\ell_\infty$), but in $\mathbb{R}^n$ every norm gives the same limits.
+</Connection>
+
 ## Computing limits
 
 The **limit laws**: if $\lim_{x\to a}f(x)$ and $\lim_{x\to a}g(x)$ exist, then the limit of a sum, difference, constant multiple, product, power or root is the sum, difference, ... of the limits, and

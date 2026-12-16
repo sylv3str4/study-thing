@@ -44,6 +44,10 @@ The coefficients can always be scaled, so fix $a_1=1$. Then $b_1=2$, $b_3=7$, $a
 
 </Example>
 
+<Connection to="calc1/13-integration-techniques">
+Partial fractions in Calculus are a small linear system of this kind. Writing $\frac{x+5}{(x-1)(x+2)}=\frac{A}{x-1}+\frac{B}{x+2}$ and clearing denominators gives $x+5=A(x+2)+B(x-1)$; matching the coefficients of $x$ and of $1$ gives $A+B=1$ and $2A-B=5$, so $A=2$, $B=-1$.
+</Connection>
+
 <Example title="Traffic around a block">
 
 Four one-way links $x_1,\dots,x_4$ run around a block with intersections A, B, C, D, and the outside flows are known. Flow in equals flow out at each corner:
@@ -105,6 +109,10 @@ For $A\in\mathbb{R}^{m\times n}$ with rank $r$:
 - **Overdetermined** ($m>n$, more equations than unknowns). The range is at most an $n$-dimensional subspace of $\mathbb{R}^m$, so a generic $y$ is not in it and there is no exact solution. If $A$ has full column rank and a solution exists, it is unique. Lesson 12 deals with the no-solution case using least squares.
 - **Underdetermined** ($m\lt n$, fewer equations than unknowns). The nullspace has dimension $n-r\ge n-m>0$, so whenever a solution exists there are infinitely many. If $A$ has full row rank ($r=m$), the range is all of $\mathbb{R}^m$ and a solution exists for every $y$.
 - **Square** ($m=n$). If $A$ is invertible, there is exactly one solution $x=A^{-1}y$ for every $y$. In practice you compute it by factorization (for example $A=QR$, then back-substitution on $Rx=Q^Ty$), not by forming $A^{-1}$.
+
+<Connection to="calc1/19-sequences-series">
+Calculus's geometric series $\frac1{1-x}=\sum_{n\ge0}x^n$ for $|x|\lt1$ has a matrix version, the Neumann series $(I-A)^{-1}=\sum_{k\ge0}A^k$, valid when every eigenvalue of $A$ satisfies $|\lambda|\lt1$. It solves $(I-A)x=y$ as $x=y+Ay+A^2y+\cdots$ without ever forming an inverse.
+</Connection>
 
 ## Use in optimization
 

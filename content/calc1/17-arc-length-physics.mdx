@@ -22,6 +22,10 @@ valid when $f'$ is continuous. If the curve is $x = g(y)$, $c \le y \le d$, swap
 
 Raise the number of segments: the polygon's length grows towards the arc length and stops changing once the segments hug the curve.
 
+<Connection to="linalg/04-norms">
+Each polygon piece $\sqrt{\Delta x^2+\Delta y^2}$ is the Euclidean norm of the step $(\Delta x,\Delta y)$. In the limit, arc length is $\int\|r'(t)\|_2\,dt$, the 2-norm of the velocity vector added up along the curve; for $r(x)=(x,f(x))$ this is $\int\sqrt{1+f'(x)^2}\,dx$.
+</Connection>
+
 <Example title="Arc of a semicubical parabola">
 Find the length of $y^2 = x^3$ from $(1, 1)$ to $(4, 8)$.
 

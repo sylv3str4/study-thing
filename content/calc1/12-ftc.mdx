@@ -44,6 +44,10 @@ $$
 
 Part 2 follows from Part 1: $g$ is one antiderivative of $f$, any other one is $F = g + C$, and $F(b) - F(a) = g(b) - g(a) = g(b) = \int_a^b f$. Part 1 also shows that **every continuous function has an antiderivative**, even when we can't write it with familiar functions (for example $\int_0^x e^{t^2}\,dt$).
 
+<Connection to="linalg/09-det-inverse-norms">
+FTC 1 says $\frac{d}{dx}$ undoes $\int_a^x$, like $AA^{-1}=I$. The other order works only up to a constant, $\int_a^x F'(t)\,dt=F(x)-F(a)$, because $\frac{d}{dx}$ sends every constant to $0$. A matrix with a nonzero nullspace has no true inverse for the same reason.
+</Connection>
+
 **Check the hypotheses first.** $f$ must be continuous on the whole interval.
 
 ## Differentiating an accumulation function

@@ -38,6 +38,10 @@ The three rules differ only in their **weight patterns**: the trapezoid uses $1,
 
 Switch to trap, then simpson, and increase $n$. The error readout falls like $1/n^2$ for the trapezoid but like $1/n^4$ for Simpson: doubling $n$ cuts the trapezoid error by about 4 and Simpson's by about 16.
 
+<Connection to="linalg/13-ls-fitting">
+Where do the weights $1,4,1$ come from? On one pair of steps $[-h,h]$, choose $w_0,w_1,w_2$ so that $w_0f(-h)+w_1f(0)+w_2f(h)$ is exact for $f=1$, $x$ and $x^2$. That is three linear equations whose matrix holds the powers $1,x,x^2$ at the nodes (a Vandermonde matrix, as in polynomial fitting), and the solution is $\tfrac h3(1,4,1)$.
+</Connection>
+
 <Example title="Comparing the rules on ln 2">
 For $\int_1^2 \frac{dx}{x} = \ln 2 \approx 0.693147$ with $n = 4$ ($\Delta x = 0.25$, points $1, 1.25, 1.5, 1.75, 2$):
 

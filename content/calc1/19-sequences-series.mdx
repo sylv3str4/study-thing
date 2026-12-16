@@ -83,9 +83,17 @@ $$
 
 Slide $N$ up and watch the bars $a_n$ halve while the line $s_N$ climbs toward the dashed limit $1$; the gap is exactly $a_N$.
 
+<Connection to="linalg/22-general-eigen">
+Powers of a matrix behave like powers of $r$: $A^k\to0$ exactly when every eigenvalue has $|\lambda|\lt1$, that is, when the spectral radius $\rho(A)=\max_i|\lambda_i|$ is below $1$. This is the stability test for $x(t+1)=Ax(t)$, the matrix version of $r^n\to0$ iff $|r|\lt1$.
+</Connection>
+
 <Example title="A geometric series with a negative ratio">
 $5 - \frac{10}{3} + \frac{20}{9} - \frac{40}{27} + \cdots$ has $a = 5$ and $r = -\frac23$. Since $|r| \lt 1$, the sum is $\frac{5}{1 + 2/3} = 3$.
 </Example>
+
+<Connection to="linalg/11-linear-equations">
+With $a=1$ the sum reads $1+r+r^2+\cdots=\frac{1}{1-r}$. The same identity holds for a square matrix whose eigenvalues all have $|\lambda|\lt1$: $(I-A)^{-1}=I+A+A^2+\cdots$ (the Neumann series). So $(I-A)x=b$ can be solved by $x=b+Ab+A^2b+\cdots$, adding terms until they are negligible.
+</Connection>
 
 ## Telescoping series
 

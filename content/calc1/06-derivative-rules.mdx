@@ -67,6 +67,10 @@ $$
 (cf)'=cf',\qquad (f\pm g)'=f'\pm g',
 $$
 
+<Connection to="linalg/06-matrices">
+These two rules say $\frac{d}{dx}$ is a **linear map**. On polynomials $c_0+c_1x+c_2x^2+c_3x^3$ it acts on the coefficient vector as a $4\times4$ matrix, sending $(c_0,c_1,c_2,c_3)$ to $(c_1,2c_2,3c_3,0)$: the entries $1,2,3$ sit just above the diagonal.
+</Connection>
+
 $$
 (fg)'=f'g+fg' \quad\text{(product rule)},\qquad
 \left(\frac fg\right)'=\frac{f'g-fg'}{g^2}\quad\text{(quotient rule, } g\ne0).
@@ -79,6 +83,10 @@ F'(x)=f'\big(g(x)\big)\,g'(x).
 $$
 
 In Leibniz notation, with $u=g(x)$ and $y=f(u)$: $\dfrac{dy}{dx}=\dfrac{dy}{du}\,\dfrac{du}{dx}$. Differentiate the outside function, evaluated at the inside, then multiply by the derivative of the inside.
+
+<Connection to="linalg/06-matrices">
+In several variables each derivative becomes a matrix (the Jacobian), and the chain rule says the derivative of $f\circ g$ is the **matrix product** $Df\big(g(x)\big)\,Dg(x)$, in that order. Backpropagation in neural networks is this product of derivatives, worked out from the output end.
+</Connection>
 
 **Inverse function rule.** If $f$ is one-to-one and differentiable with inverse $g=f^{-1}$, and $f'(g(x))\neq0$, then
 
@@ -99,6 +107,10 @@ This follows from the chain rule: differentiating $f(g(x))=x$ gives $f'(g(x))\,g
 | $\ln\lvert x\rvert$ | $\dfrac1x$ | | $\arctan x$ | $\dfrac1{1+x^2}$ |
 
 Angles are in radians. Combined with the chain rule, $\dfrac{d}{dx}[u(x)]^n=n[u(x)]^{n-1}u'(x)$.
+
+<Connection to="linalg/08-range-rank-nullspace">
+The first row, $(c)'=0$, says every constant is in the **nullspace** of $\frac{d}{dx}$, and on an interval nothing else is (Lesson 8 proves this with the Mean Value Theorem). That is why antiderivatives come with $+C$: as with the solutions of $Ax=b$, two of them differ by an element of the nullspace.
+</Connection>
 
 <Example title="Product, quotient and chain">
 (a) $y=(x^2+1)e^{2x}$: by the product and chain rules, $y'=2xe^{2x}+(x^2+1)\cdot2e^{2x}=2e^{2x}(x^2+x+1)$.

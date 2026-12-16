@@ -61,6 +61,10 @@ The Week 15 slides extend this to three age classes. The same idea holds: the do
 
 <Dynamics preset="leslie" />
 
+<Connection to="calc1/18-differential-equations">
+In Calculus, exponential growth $y'=ky$ multiplies a population by $e^k$ per unit time. The Leslie model is its discrete, many-group version: the dominant eigenvalue $\lambda_1$ is the growth factor per step and its eigenvector is the stable age mix. Logistic growth has no exact match here because it is nonlinear, but the mixing tank, $y'=a-by$, is the 1-D case of a linear system with a constant input, $\dot x=Ax+b$.
+</Connection>
+
 ## Example: supply chains
 
 A single commodity is stored at $n$ warehouses and moved along $m$ transport links. Let $x(t)$ be the deviations of the stock levels from their targets, $f(t)$ the flows on the links, and $p(t),s(t)$ the purchases and sales at each warehouse. Then

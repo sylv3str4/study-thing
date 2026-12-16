@@ -66,6 +66,10 @@ Move the rank slider: the image sharpens quickly at first and then barely change
 
 <LowRankImage />
 
+<Connection to="calc1/22-taylor-series">
+Truncating a Taylor series in Calculus works the same way: keep the first terms, and the error is the tail you dropped, small when the terms decay fast. Here $A_k$ keeps the first $k$ dyads $\sigma_iu_iv_i^\top$, and the error $\|A-A_k\|_F^2=\sigma_{k+1}^2+\cdots+\sigma_r^2$ is exactly the dropped tail of the $\sigma_i^2$. Unlike a Taylor polynomial, the truncated SVD is also the best approximation of its rank.
+</Connection>
+
 ## Low-dimensional representation of data
 
 Let $X=[x_1,\dots,x_m]\in\mathbb{R}^{n\times m}$ hold data points as columns, and let $\tilde X=\tilde U\tilde S\tilde V^\top$ be its rank-$k$ truncated SVD, with $\tilde U=[u_1..u_k]$, $\tilde V=[v_1..v_k]$, $\tilde S=\operatorname{diag}(\sigma_1..\sigma_k)$. Then each point is approximated as

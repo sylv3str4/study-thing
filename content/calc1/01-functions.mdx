@@ -82,6 +82,10 @@ If the ground temperature is $20^\circ$C and the temperature at 1 km is $10^\cir
 
 The two-point line depends on which points you pick. A better line uses all the data at once (least squares), which is a central topic of the linear algebra course.
 
+<Connection to="linalg/13-ls-fitting">
+The two-point line uses only two of the data points. Linear Algebra's **least-squares** fit chooses $m$ and $b$ to minimize the total squared error $\sum_i (mx_i+b-y_i)^2$ over all the points at once, and finds them by solving a $2\times2$ linear system (the normal equations).
+</Connection>
+
 ## Problems
 
 <Problem id="calc1-01-1" type="self">

@@ -24,6 +24,10 @@ $f(x)=2x+1$ is one-to-one: $2x_1+1=2x_2+1$ forces $x_1=x_2$.
 $f(x)=x^2$ is not: $f(-1)=f(1)=1$. Restricting it to $[0,\infty)$ makes it one-to-one.
 </Example>
 
+<Connection to="linalg/08-range-rank-nullspace">
+For a linear map $x\mapsto Ax$ the horizontal line test collapses to one check. $Ax_1=Ax_2$ means $A(x_1-x_2)=0$, so $A$ is one-to-one exactly when $Ax=0$ only for $x=0$, that is, when its **nullspace** is $\{0\}$.
+</Connection>
+
 ## The inverse function
 
 If $f$ is one-to-one with domain $A$ and range $B$, its **inverse** $f^{-1}$ has domain $B$ and range $A$, and
@@ -45,6 +49,10 @@ Careful: $f^{-1}(x)$ is not $1/f(x)$.
 <FunctionPlayground fn="x^3 + 1" mode="inverse" />
 
 Drag the probe line up and down: every height meets the blue cubic exactly once, so the purple reflection is again a function. Now imagine $x^2$ instead, where most heights cross twice.
+
+<Connection to="linalg/09-det-inverse-norms">
+A square matrix $A$ has an inverse $A^{-1}$ with the same cancellation equations, $A^{-1}(Ax)=x$ and $A(A^{-1}y)=y$; it exists exactly when $\det A\neq0$. Undoing a composite reverses the order, $(f\circ g)^{-1}=g^{-1}\circ f^{-1}$, and the matrix version is $(AB)^{-1}=B^{-1}A^{-1}$.
+</Connection>
 
 <Example title="Inverting f(x) = x³ + 2">
 Set $y=x^3+2$. Solve: $x=\sqrt[3]{y-2}$. Swap names: $f^{-1}(x)=\sqrt[3]{x-2}$. Check: $f(f^{-1}(x))=(x-2)+2=x$.

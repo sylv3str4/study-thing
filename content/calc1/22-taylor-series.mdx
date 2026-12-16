@@ -32,6 +32,10 @@ The ratio test gives $\frac{|x|}{n+1} \to 0$, so $R = \infty$.
 
 Raise $n$ one step at a time and drag the point to $x = 2$: the error shrinks rapidly. Move the center $a$ to see Taylor series at other points.
 
+<Connection to="linalg/22-general-eigen">
+The series for $e^x$ uses only powers and sums, so you can feed it a square matrix: $e^A=I+A+\frac{A^2}{2!}+\frac{A^3}{3!}+\cdots$. This is the **matrix exponential**, and $e^{tA}$ solves $x'=Ax$ just as $e^{kt}$ solves $y'=ky$.
+</Connection>
+
 ## Does the series equal the function?
 
 Having a Taylor series is not enough: we need $f(x) = \lim T_n(x)$. Write $f(x) = T_n(x) + R_n(x)$. If $R_n(x) \to 0$ for $|x - a| \lt R$, then $f$ equals its Taylor series there.
@@ -47,6 +51,10 @@ Since $\frac{|x|^{n}}{n!} \to 0$ for every $x$ (it is the term of the convergent
 <Example title="Bounding an error">
 How accurate is $T_3$ for $\sin x$ at $x = 0.5$? All derivatives of $\sin$ are bounded by $M = 1$, and $T_3 = T_4$ (the $x^4$ coefficient is $0$), so $|R_4(0.5)| \le \frac{0.5^5}{5!} \approx 0.00026$.
 </Example>
+
+<Connection to="linalg/24-low-rank">
+Truncating the SVD works the same way. Keeping the $k$ largest singular values gives the rank-$k$ matrix $A_k$, and the error is set by the dropped tail: $\|A-A_k\|_F^2=\sum_{i>k}\sigma_i^2$. Fast-decaying $\sigma_i$, like fast-decaying Taylor terms, make a short truncation accurate. (Unlike $T_n$, $A_k$ is the best possible approximation of its rank.)
+</Connection>
 
 ## A table of standard series
 
@@ -64,6 +72,10 @@ $$
 <TaylorPoly fn="cos(x)" nMax={14} />
 
 $\cos$ has only even powers, so $T_{2k} = T_{2k+1}$: notice the curve only changes on every second step of $n$.
+
+<Connection to="linalg/05-independence-gram-schmidt">
+$\sin x$ and $\cos x$ both solve $f''+f=0$, and together with $\sin kx$ and $\cos kx$ they form the **Fourier basis**. These functions are orthogonal for the scalar product $\langle f,g\rangle=\int_{-\pi}^{\pi}f(x)g(x)\,dx$, for example $\int_{-\pi}^{\pi}\sin x\cos x\,dx=0$. Linear Algebra's Fourier vectors are the same waves, written as $e^{ikx}=\cos kx+i\sin kx$ and sampled at $n$ points.
+</Connection>
 
 ## The binomial series
 

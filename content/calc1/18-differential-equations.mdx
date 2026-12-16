@@ -70,9 +70,17 @@ $$
 
 $k \gt 0$ is growth (populations, compound interest), $k \lt 0$ is decay (radioactivity, cooling towards zero). The solution $y = 0$ is the equilibrium.
 
+<Connection to="linalg/13-ls-fitting">
+To estimate $k$ from noisy data, take logs: $\ln y=\ln y(0)+kt$ is a straight line in $t$. A least-squares line fit of $\ln y_i$ against $t_i$ then gives $\ln y(0)$ and $k$. (It minimizes the error in $\ln y$, not in $y$.)
+</Connection>
+
 <Dynamics A={[[-0.5, 0], [0, -1]]} mode="continuous" />
 
 Two decay equations $x' = -0.5x$, $y' = -y$ run side by side: every trajectory slides into the origin, the faster along $y$. Each coordinate on its own is $y = y(0)e^{kt}$.
+
+<Connection to="linalg/22-general-eigen">
+With several interacting quantities, $y'=ky$ becomes $x'=Ax$ for a vector $x$ and a matrix $A$, solved by $x(t)=e^{tA}x(0)$. The eigenvalues of $A$ play the role of $k$: every solution decays to $0$ exactly when every eigenvalue has $\operatorname{Re}\lambda\lt0$. The sim's $A$ is diagonal, with eigenvalues $-0.5$ and $-1$.
+</Connection>
 
 ## Mixing problems
 
@@ -99,6 +107,10 @@ $$
 
 As $t \to \infty$, $y \to 150$ kg, the salt that $5000$ L at $0.03$ kg/L would hold. The answer to "how much after 30 minutes" is a practice problem below.
 </Example>
+
+<Connection to="linalg/27-control-systems">
+Linear Algebra scales these models up. Several connected tanks give $x'=Ax+b$, one equation per tank, with a constant inflow vector $b$. Population counts by age group follow the Leslie model $x(t+1)=Ax(t)$, a discrete-time cousin of $y'=ky$ whose long-run growth factor is the dominant eigenvalue of $A$. (The logistic model is nonlinear, so it has no exact matrix version.)
+</Connection>
 
 ## The logistic model
 

@@ -73,6 +73,10 @@ $$
 
 For the non-diagonalizable $J$ above, $J^2=0$, so the series stops: $e^J=I+J$.
 
+<Connection to="calc1/22-taylor-series">
+This is the Taylor series $e^x=\sum_kx^k/k!$ from Calculus with the matrix $A$ in place of $x$. Its radius of convergence is $\infty$, which is why the series converges for every square matrix, and for diagonalizable $A$ it simply applies $e^x$ to each eigenvalue.
+</Connection>
+
 ## Roots of a polynomial
 
 For $p(s)=s^n+a_1s^{n-1}+\cdots+a_{n-1}s+a_n$, define the **companion matrix**
@@ -99,6 +103,10 @@ $$
 
 With no input, the system is **asymptotically stable** if $x(T)\to0$ from every starting point. This happens iff $A^T\to0$, which holds iff every eigenvalue satisfies $|\lambda_i|\lt1$. The largest $|\lambda_i|$ is the **spectral radius** $\rho(A)$, so the condition is $\rho(A)\lt1$.
 
+<Connection to="calc1/19-sequences-series">
+You met the 1-D case in Calculus: $r^n\to0$, and the geometric series $\sum r^n$ converges, exactly when $|r|\lt1$. For matrices the spectral radius plays the role of $|r|$: $A^k\to0$ if and only if $\rho(A)\lt1$, and then $\sum_kA^k$ converges too.
+</Connection>
+
 **Continuous time.** For $\dot x(t)=Ax(t)+Bu(t)$,
 
 $$
@@ -106,6 +114,10 @@ x(T)=e^{TA}x(0)+\int_0^Te^{(T-t)A}Bu(t)\,dt,
 $$
 
 because $\frac{d}{dt}e^{tA}=Ae^{tA}$. With no input it is asymptotically stable iff $e^{TA}\to0$, which holds iff $\operatorname{Re}(\lambda_i)\lt0$ for every $i$.
+
+<Connection to="calc1/18-differential-equations">
+This is the matrix version of Calculus's $y'=ky$, solved by $y=y_0e^{kt}$, which decays when $k\lt0$ and grows when $k>0$. For $\dot x=Ax$ the solution is $x(t)=e^{tA}x(0)$, each eigenvalue $\lambda_i$ acts like its own $k$, and the sign of $\operatorname{Re}\lambda_i$ decides growth or decay.
+</Connection>
 
 Try the presets: the sink has $\rho\lt1$ and spirals in, the saddle has one eigenvalue above 1 and escapes along that eigenvector. Switch to continuous mode to see the $\operatorname{Re}\lambda\lt0$ rule instead.
 

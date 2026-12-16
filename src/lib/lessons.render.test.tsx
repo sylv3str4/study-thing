@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react'
 import { MDXProvider } from '@mdx-js/react'
+import { MemoryRouter } from 'react-router-dom'
 import { courses } from './content'
 import { mdxComponents } from '../components/mdxComponents'
 
@@ -8,9 +9,11 @@ const lessons = courses.flatMap((c) => c.lessons)
 for (const l of lessons)
   test(`${l.course}/${l.slug} renders`, () => {
     const { container, unmount } = render(
+      <MemoryRouter>
       <MDXProvider components={mdxComponents}>
         <l.Component />
-      </MDXProvider>,
+      </MDXProvider>
+      </MemoryRouter>,
     )
     expect(container.textContent?.length).toBeGreaterThan(0)
     // KaTeX renders unparseable math in red (#cc0000) instead of throwing.

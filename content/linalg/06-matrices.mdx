@@ -75,6 +75,10 @@ $$
 (AB)^T=B^TA^T .
 $$
 
+<Connection to="calc1/02-function-operations">
+Calculus has the same rule for functions: $f\circ g$ applies $g$ first, and in general $f\circ g\neq g\circ f$. Matrix multiplication is composition of linear maps, $(AB)x=A(Bx)$ applies $B$ first, which is why order matters in both.
+</Connection>
+
 <Example title="Order matters">
 
 $$
@@ -85,6 +89,10 @@ $$
 Multiplying by the swap matrix on the right swaps the *columns*; on the left it swaps the *rows*.
 
 </Example>
+
+<Connection to="calc1/06-derivative-rules">
+The chain rule $(f\circ g)'(x)=f'(g(x))\,g'(x)$ from Calculus is the 1-D case of this product. For maps between spaces $\mathbb{R}^n\to\mathbb{R}^m$ each derivative is a matrix of partial derivatives (the Jacobian), and the derivative of a composition is the product of those matrices, in the same order. Backpropagation in neural networks evaluates exactly such a long product of Jacobians.
+</Connection>
 
 ## Matrices as linear maps
 
@@ -102,9 +110,17 @@ Let $f(x)=(x_1+2x_2,\ 3x_1-x_2)$. Then $f(e_1)=(1,3)$ and $f(e_2)=(2,-1)$, so $A
 
 </Example>
 
+<Connection to="calc1/06-derivative-rules">
+Differentiation from Calculus is a linear map too: $(af+bg)'=af'+bg'$. On polynomials of degree at most 3, stored as coefficient vectors $(c_0,c_1,c_2,c_3)$, $\frac{d}{dx}$ sends $c_0+c_1x+c_2x^2+c_3x^3$ to $c_1+2c_2x+3c_3x^2$, so it is the $4\times4$ matrix $D=\begin{bmatrix}0&1&0&0\\0&0&2&0\\0&0&0&3\\0&0&0&0\end{bmatrix}$.
+</Connection>
+
 <MatrixTransform matrix={[[1, 1], [0, 1]]} />
 
 Edit the entries and watch the unit square: its image is the parallelogram spanned by the two columns. A shear like this keeps the area the same.
+
+<Connection to="calc1/11-riemann-integral">
+The definite integral is linear as well: $\int_a^b(\alpha f+\beta g)\,dx=\alpha\int_a^bf\,dx+\beta\int_a^bg\,dx$. On the same coefficient vectors, $\int_0^1(c_0+c_1x+c_2x^2+c_3x^3)\,dx=c_0+\tfrac12c_1+\tfrac13c_2+\tfrac14c_3$, so $\int_0^1$ is the $1\times4$ matrix $\begin{bmatrix}1&\tfrac12&\tfrac13&\tfrac14\end{bmatrix}$.
+</Connection>
 
 ## Matrices with special structure
 

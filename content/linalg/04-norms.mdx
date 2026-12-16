@@ -59,11 +59,19 @@ The three that matter most:
 
 The number of nonzero entries, $\|x\|_0$, is often called the $\ell_0$ "norm", but it is not a norm: it fails property 3.
 
+<Connection to="calc1/17-arc-length-physics">
+Calculus's arc length $\int_a^b\sqrt{1+f'(x)^2}\,dx$ is a 2-norm in disguise: the curve $r(x)=(x,f(x))$ has velocity $r'(x)=(1,f'(x))$, and its length is $\int_a^b\|r'(x)\|_2\,dx$, the Euclidean length of each tiny step added up along the curve.
+</Connection>
+
 <Example title="Three norms of one vector">
 
 For $x=(1,-4,2)$: $\|x\|_1=1+4+2=7$, $\|x\|_\infty=4$, and $\|x\|_2=\sqrt{1+16+4}=\sqrt{21}\approx4.58$. Note $\|x\|_\infty\le\|x\|_2\le\|x\|_1$, which holds for every vector.
 
 </Example>
+
+<Connection to="calc1/20-convergence-tests">
+The $\ell_1$ norm has an infinite version you met in Calculus: a series $\sum a_n$ is absolutely convergent exactly when $\sum|a_n|$ is finite, that is, when the sequence $(a_n)$ has finite $\ell_1$ norm. The triangle inequality $|a_1+\cdots+a_N|\le|a_1|+\cdots+|a_N|$ is what makes absolute convergence imply convergence.
+</Connection>
 
 ## Unit balls and sparsity
 
@@ -72,6 +80,10 @@ The **unit ball** of a norm is $B=\lbrace x : \|x\|\le1\rbrace$. In $\mathbb{R}^
 Slide $p$ from 1 to 10 and then toggle $\infty$: the diamond inflates into a disk and then a square. Drag the point and compare its three norms.
 
 <NormBall mode="vector" />
+
+<Connection to="calc1/04-limits">
+In Calculus the limit definition used the window $0\lt|x-a|\lt\delta$ on the number line. In $\mathbb{R}^n$ the window becomes $\|x-a\|\lt\delta$, a ball of radius $\delta$ around $a$: a scaled, shifted copy of the unit ball above. All norms on $\mathbb{R}^n$ are equivalent, so the disk, the diamond and the square give the same limits.
+</Connection>
 
 The diamond's corners sit on the axes, which explains a useful fact: problems of the form $\min_x f(x)+\lambda\|x\|_1$ tend to give **sparse** solutions (many zero entries), much more than with $\|x\|_2$. For intuition, compare in $\mathbb{R}^n$ the sparse $u=e_1$ with the spread-out $v=\frac1n\mathbf 1$. Both have $\|\cdot\|_1=1$, yet $\|u\|_2=1$ while $\|v\|_2=1/\sqrt n$. The $\ell_1$ norm does not reward spreading out; the $\ell_2$ norm does.
 

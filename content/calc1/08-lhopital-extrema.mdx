@@ -106,6 +106,10 @@ $f$ is **concave up** on an interval if $f''>0$ there (the graph lies above its 
 
 **Second derivative test.** If $f'(c)=0$ and $f''(c)>0$, then $f$ has a local minimum at $c$; if $f''(c)\lt 0$, a local maximum. If $f''(c)=0$ the test says nothing; use the first derivative test.
 
+<Connection to="linalg/21-covariance-psd">
+In several variables $f''$ becomes a symmetric matrix of second partial derivatives (the Hessian), and the test reads: gradient zero and Hessian **positive definite** gives a local minimum. A $1\times1$ matrix $[a]$ is positive definite exactly when $a>0$, so $f''(c)>0$ is the 1-D case.
+</Connection>
+
 <Example title="Local extremes of a quartic">
 Let $f(x)=3x^4-4x^3-12x^2+5$. Then $f'(x)=12x^3-12x^2-24x=12x(x-2)(x+1)$, with critical numbers $-1$, $0$, $2$. The sign of $f'$ is $-,+,-,+$ on the four intervals, so
 

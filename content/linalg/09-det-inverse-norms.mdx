@@ -63,6 +63,10 @@ $$
 
 The unit square maps to a parallelogram of area $|\det A|=5$. Edit the entries to make the columns parallel and watch the area, and the determinant, drop to $0$.
 
+<Connection to="calc1/16-areas-volumes">
+In Calculus you computed areas by adding up thin slices. A linear map scales every area by the same factor: a region $R$ goes to a region of area $|\det A|\cdot\operatorname{area}(R)$, since each tiny square $dx\,dy$ becomes a parallelogram of area $|\det A|\,dx\,dy$. The 1-D case is the substitution $u=ax$, where $du=a\,dx$ scales lengths by $|a|$.
+</Connection>
+
 ## Matrix inverses
 
 If $\det A\neq0$, the **inverse** $A^{-1}$ is the unique matrix with $AA^{-1}=A^{-1}A=I_n$. For $2\times2$,
@@ -77,7 +81,15 @@ $$
 (AB)^{-1}=B^{-1}A^{-1},\qquad (A^T)^{-1}=(A^{-1})^T,\qquad \det A^{-1}=\frac1{\det A}.
 $$
 
+<Connection to="calc1/03-inverse-functions">
+You met inverse functions in Calculus: $f^{-1}$ undoes $f$, and it exists only when $f$ is one-to-one. The inverse of a composition undoes the last step first, $(f\circ g)^{-1}=g^{-1}\circ f^{-1}$, and that is the same reversal as $(AB)^{-1}=B^{-1}A^{-1}$, because a matrix product is a composition.
+</Connection>
+
 For a non-square $A\in\mathbb{R}^{m\times n}$ there are **generalized inverses**: if $m\ge n$, a left inverse satisfies $A^{\mathrm{li}}A=I_n$; if $n\ge m$, a right inverse satisfies $AA^{\mathrm{ri}}=I_m$. Any $A^{\mathrm{pi}}$ with $AA^{\mathrm{pi}}A=A$ is called a pseudoinverse.
+
+<Connection to="calc1/12-ftc">
+The Fundamental Theorem of Calculus gives a one-sided inverse of this kind. With $g(x)=\int_a^xf(t)\,dt$, FTC Part 1 says $g'=f$, so $\int_a^x$ is a right inverse of $\tfrac{d}{dx}$. The other order only gives $\int_a^xF'(t)\,dt=F(x)-F(a)$: integration cannot recover the constant that $\tfrac{d}{dx}$ sent to zero, because the constants are its nullspace.
+</Connection>
 
 <Example title="A 2×2 inverse">
 

@@ -21,6 +21,10 @@ $$
 
 A PSD matrix is positive definite exactly when it is invertible, because then no eigenvalue is 0.
 
+<Connection to="calc1/08-lhopital-extrema">
+You met the $1\times1$ case in Calculus's second derivative test: if $f'(c)=0$ and $f''(c)>0$, then $c$ is a local minimum. For $f:\mathbb{R}^n\to\mathbb{R}$ with $\nabla f(c)=0$, the role of $f''(c)$ is played by the symmetric Hessian matrix of second partial derivatives, and $c$ is a local minimum when the Hessian is positive definite.
+</Connection>
+
 **Gram matrices.** For any $A\in\mathbb{R}^{m\times n}$:
 
 1. $A^\top A\succeq0$ and $AA^\top\succeq0$, since $x^\top A^\top Ax=\|Ax\|^2\ge0$.

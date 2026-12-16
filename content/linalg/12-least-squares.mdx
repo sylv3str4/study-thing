@@ -33,6 +33,10 @@ $$
 
 The same equations come from calculus: the gradient of $\|Ax-y\|_2^2$ is $2A^T(Ax-y)$, and it vanishes at the minimum.
 
+<Connection to="calc1/09-optimization-newton">
+You met the 1-D case in Calculus: to minimize a function, set $f'(x)=0$. With a single unknown, $f(x)=\sum_i(a_ix-y_i)^2$ has $f'(x)=2\sum_ia_i(a_ix-y_i)$, and setting it to zero gives $x=\frac{\sum_ia_iy_i}{\sum_ia_i^2}$, which is $A^TA\,x=A^Ty$ for a one-column $A$.
+</Connection>
+
 **Full column rank.** If the columns of $A$ are independent (so $m\ge n$), then $A^TA$ is invertible and the solution is unique:
 
 $$
