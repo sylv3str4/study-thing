@@ -1,0 +1,163 @@
+---
+title: Final review
+order: 23
+unit: Sequences and series
+---
+
+# Final review
+
+One problem set across the whole course, in the order the chapters were taught, ending with the series part of Homework 3. Try each problem before opening its solution; if one stalls you, the lesson named in brackets is where to go back to.
+
+## How the course fits together
+
+- **Limits** (Lessons 1–5) are the foundation: derivatives, integrals and series are all defined as limits.
+- **Derivatives** (Lessons 5–9) measure instantaneous change and drive optimization, L'Hôpital's rule and Newton's method.
+- **Integrals** (Lessons 11–16) add up infinitely many small pieces; the Fundamental Theorem links them back to derivatives.
+- **Series** (Lessons 19–22) add up infinitely many numbers or functions; the integral test and Taylor series reuse both derivatives and integrals.
+
+## Limits and derivatives
+
+<Problem id="calc1-23-1" type="number" answer="3">
+[Lesson 4] Find $\displaystyle\lim_{x\to0}\frac{\sin 3x}{x}$. Give an integer.
+
+<Solution>
+$\frac{\sin3x}{x} = 3\cdot\frac{\sin 3x}{3x}$ and $\frac{\sin u}{u} \to 1$ as $u \to 0$. The limit is $3$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-2" type="expr" answer="2*x*sin(x) + x^2*cos(x)">
+[Lesson 6] Differentiate $f(x) = x^2\sin x$. Write $f'(x)$ in terms of $x$.
+
+<Solution>
+Product rule: $f'(x) = 2x\sin x + x^2\cos x$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-3" type="number" answer="25">
+[Lesson 9] Two nonnegative numbers add up to $10$. What is the largest possible value of their product? Give an integer.
+
+<Solution>
+Maximize $P(x) = x(10-x)$ on $[0, 10]$. $P'(x) = 10 - 2x = 0$ at $x = 5$; $P(0) = P(10) = 0$ and $P(5) = 25$. The maximum is $25$.
+</Solution>
+</Problem>
+
+## Integrals
+
+<Problem id="calc1-23-4" type="expr" answer="2*x*cos(x^2)">
+[Lesson 12] Let $G(x) = \int_0^{x^2}\cos t\,dt$. Find $G'(x)$ in terms of $x$.
+
+<Solution>
+By FTC part 1 and the chain rule, $G'(x) = \cos(x^2)\cdot\frac{d}{dx}x^2 = 2x\cos(x^2)$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-5" type="number" answer="1">
+[Lesson 13] Evaluate $\int_0^1 x e^x\,dx$. Give an integer.
+
+<Solution>
+Parts with $u = x$, $dv = e^x dx$: $\left[x e^x\right]_0^1 - \int_0^1 e^x dx = e - (e - 1) = 1$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-6" type="number" answer="1/2">
+[Lesson 15] Evaluate $\int_1^\infty \frac{dx}{x^3}$. Give a fraction.
+
+<Solution>
+$\int_1^t x^{-3}dx = \frac12 - \frac{1}{2t^2} \to \frac12$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-7" type="number" answer="1/6">
+[Lesson 16] Find the area of the region between $y = x$ and $y = x^2$. Give a fraction.
+
+<Solution>
+The curves meet at $x = 0$ and $x = 1$, with $x \ge x^2$ between. Area $= \int_0^1 (x - x^2)\,dx = \frac12 - \frac13 = \frac16$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-8" type="number" answer="2*pi/15">
+[Lesson 16] Rotate the region from the previous problem about the $x$-axis. Find the volume. Give an exact value.
+
+<Solution>
+Washers with outer radius $x$ and inner radius $x^2$: $V = \pi\int_0^1 (x^2 - x^4)\,dx = \pi\left(\frac13 - \frac15\right) = \frac{2\pi}{15}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-9" type="self">
+[Lesson 17] (Homework 3, Problem 2) A tank with a vertical wall holds a $4$ m layer of oil (weight density $\gamma_1 = 8000$ N/m³) on top of a $5$ m layer of water ($\gamma_2 = 9800$ N/m³). A circular gate of radius $2$ m is set vertically in the wall, with its center $1$ m below the oil–water interface (depth $5$ m). (a) Write the pressure as a function of depth and the integral for the total force $F$ on the gate. (b) Find $F$ exactly.
+
+<Solution>
+**(a)** Let $y$ be measured downward from the center of the gate, $-2 \le y \le 2$, so the depth is $5 + y$. The gate's width at level $y$ is $2\sqrt{4 - y^2}$. The interface is at $y = -1$ (depth $4$).
+
+- In the oil ($-2 \le y \le -1$): $P = 8000(5 + y)$.
+- In the water ($-1 \le y \le 2$): $P = 8000\cdot4 + 9800(1 + y) = 41800 + 9800y$.
+
+$$
+F = \int_{-2}^{-1} 8000(5+y)\,2\sqrt{4-y^2}\,dy + \int_{-1}^{2}(41800 + 9800y)\,2\sqrt{4-y^2}\,dy.
+$$
+
+**(b)** Two pieces are needed on each interval. Using $\int\sqrt{4-y^2}\,dy = \frac y2\sqrt{4-y^2} + 2\arcsin\frac y2$ and $\int y\sqrt{4-y^2}\,dy = -\frac13(4-y^2)^{3/2}$:
+
+- $A_1 = \int_{-2}^{-1}2\sqrt{4-y^2}\,dy = \frac{4\pi}{3} - \sqrt3$, and $A_2 = 4\pi - A_1 = \frac{8\pi}{3} + \sqrt3$.
+- $M_1 = \int_{-2}^{-1}2y\sqrt{4-y^2}\,dy = -2\sqrt3$, and $M_2 = \int_{-1}^{2}2y\sqrt{4-y^2}\,dy = 2\sqrt3$.
+
+Then
+
+$$
+F = 8000(5A_1 + M_1) + 41800A_2 + 9800M_2 = \frac{494400\pi}{3} + 5400\sqrt3 = 164800\pi + 5400\sqrt3 \text{ N},
+$$
+
+about $5.27\times10^5$ N. A numerical integral of the setup in (a) gives the same value.
+</Solution>
+</Problem>
+
+## Series
+
+<Problem id="calc1-23-10" type="number" answer="3/4">
+[Lesson 19] Find $\displaystyle\sum_{n=1}^\infty \frac{1}{n(n+2)}$. Give a fraction.
+
+<Solution>
+$\frac1{n(n+2)} = \frac12\left(\frac1n - \frac1{n+2}\right)$. The sum telescopes, leaving $\frac12\left(1 + \frac12\right) = \frac34$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-11" type="number" answer="2">
+[Lesson 21] Find the radius of convergence of $\displaystyle\sum_{n=1}^\infty \frac{x^n}{n\,2^n}$.
+
+<Solution>
+Ratio: $\frac{n}{n+1}\cdot\frac{|x|}{2} \to \frac{|x|}{2}$, which is $\lt 1$ when $|x| \lt 2$. So $R = 2$ (interval $[-2, 2)$).
+</Solution>
+</Problem>
+
+<Problem id="calc1-23-12" type="self">
+[Lessons 21–22] (Homework 3, Problem 3) Let $f(x) = \dfrac{x}{(1+x^2)^2}$. (a) Find its Maclaurin series and exact interval of convergence. (b) Find the exact sum of $\displaystyle S = \frac19 - \frac2{45} + \frac3{189} - \cdots = \sum_{n=1}^\infty \frac{(-1)^{n-1}n}{(2n+1)3^n}$.
+
+<Solution>
+**(a)** Differentiate $\frac1{1+x^2} = \sum_{n\ge0}(-1)^n x^{2n}$ and divide by $-2$:
+
+$$
+\frac{x}{(1+x^2)^2} = \sum_{n=1}^\infty (-1)^{n-1} n\,x^{2n-1}, \qquad R = 1.
+$$
+
+At $x = \pm1$ the terms have size $n \not\to 0$, so both endpoints diverge. Interval: $(-1, 1)$.
+
+**(b)** Multiply by $x$ and integrate term by term from $0$ to $t = \frac1{\sqrt3}$ (inside the interval):
+
+$$
+\int_0^{1/\sqrt3}\frac{x^2}{(1+x^2)^2}\,dx = \sum_{n=1}^\infty\frac{(-1)^{n-1}n}{2n+1}\cdot\frac{1}{\sqrt3\,3^n} = \frac{S}{\sqrt3}.
+$$
+
+With $x = \tan\theta$ the integral is $\int_0^{\pi/6}\sin^2\theta\,d\theta = \frac\pi{12} - \frac{\sqrt3}8$. Hence
+
+$$
+S = \frac{\sqrt3\,\pi}{12} - \frac38 \approx 0.078450.
+$$
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Limits define everything else; when a limit is stuck, try algebra, the squeeze theorem, L'Hôpital, or a Taylor series.
+- Derivatives and integrals undo each other (FTC); most applied problems reduce to setting up the right one.
+- For series, decide convergence first (divergence test, comparison, ratio), then find the sum by recognizing a geometric, telescoping or Taylor series.
+- Homework 3 combines it all: improper integrals (Problem 1, Lesson 15), hydrostatic force (Problem 2) and power series (Problem 3).

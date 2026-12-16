@@ -1,0 +1,201 @@
+---
+title: Taylor and Maclaurin series
+order: 22
+unit: Sequences and series
+---
+
+# Taylor and Maclaurin series
+
+If a function has a power series at all, its coefficients are forced by its derivatives. This lesson builds that series (the Taylor series), shows how to prove it actually equals the function, and collects the standard series you will use to compute limits, integrals and sums.
+
+## The coefficients are forced
+
+Suppose $f(x) = \sum c_n (x-a)^n$ for $|x - a| \lt R$. Setting $x = a$ gives $c_0 = f(a)$. Differentiating once and setting $x = a$ gives $c_1 = f'(a)$; twice gives $2c_2 = f''(a)$; in general $n!\,c_n = f^{(n)}(a)$. So
+
+$$
+f(x) = \sum_{n=0}^\infty \frac{f^{(n)}(a)}{n!}(x-a)^n.
+$$
+
+This is the **Taylor series of $f$ at $a$**. At $a = 0$ it is called the **Maclaurin series**. Its $n$-th partial sum is the **Taylor polynomial** $T_n(x)$; $T_1$ is the linearization from Lesson 7.
+
+<Example title="The exponential">
+Every derivative of $e^x$ is $e^x$, so $f^{(n)}(0) = 1$ and
+
+$$
+e^x = \sum_{n=0}^\infty \frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots
+$$
+
+The ratio test gives $\frac{|x|}{n+1} \to 0$, so $R = \infty$.
+</Example>
+
+<TaylorPoly fn="exp(x)" nMax={10} />
+
+Raise $n$ one step at a time and drag the point to $x = 2$: the error shrinks rapidly. Move the center $a$ to see Taylor series at other points.
+
+## Does the series equal the function?
+
+Having a Taylor series is not enough: we need $f(x) = \lim T_n(x)$. Write $f(x) = T_n(x) + R_n(x)$. If $R_n(x) \to 0$ for $|x - a| \lt R$, then $f$ equals its Taylor series there.
+
+**Taylor's Inequality.** If $|f^{(n+1)}(t)| \le M$ for $|t - a| \le d$, then for $|x - a| \le d$:
+
+$$
+|R_n(x)| \le \frac{M}{(n+1)!}|x-a|^{n+1}.
+$$
+
+Since $\frac{|x|^{n}}{n!} \to 0$ for every $x$ (it is the term of the convergent series for $e^{|x|}$), this proves $e^x$, $\sin x$ and $\cos x$ equal their Maclaurin series for all $x$.
+
+<Example title="Bounding an error">
+How accurate is $T_3$ for $\sin x$ at $x = 0.5$? All derivatives of $\sin$ are bounded by $M = 1$, and $T_3 = T_4$ (the $x^4$ coefficient is $0$), so $|R_4(0.5)| \le \frac{0.5^5}{5!} \approx 0.00026$.
+</Example>
+
+## A table of standard series
+
+$$
+\begin{aligned}
+\frac{1}{1-x} &= \sum_{n=0}^\infty x^n & R &= 1\\
+e^x &= \sum_{n=0}^\infty \frac{x^n}{n!} & R &= \infty\\
+\sin x &= \sum_{n=0}^\infty \frac{(-1)^n x^{2n+1}}{(2n+1)!} & R &= \infty\\
+\cos x &= \sum_{n=0}^\infty \frac{(-1)^n x^{2n}}{(2n)!} & R &= \infty\\
+\arctan x &= \sum_{n=0}^\infty \frac{(-1)^n x^{2n+1}}{2n+1} & R &= 1\\
+\ln(1+x) &= \sum_{n=1}^\infty \frac{(-1)^{n-1} x^n}{n} & R &= 1
+\end{aligned}
+$$
+
+<TaylorPoly fn="cos(x)" nMax={14} />
+
+$\cos$ has only even powers, so $T_{2k} = T_{2k+1}$: notice the curve only changes on every second step of $n$.
+
+## The binomial series
+
+For any real $k$ and $|x| \lt 1$:
+
+$$
+(1+x)^k = \sum_{n=0}^\infty \binom{k}{n} x^n, \qquad \binom kn = \frac{k(k-1)\cdots(k-n+1)}{n!}.
+$$
+
+When $k$ is a positive integer the series stops and this is the binomial theorem.
+
+<Example title="A square root">
+$\frac{1}{\sqrt{4-x}} = \frac12\left(1 - \frac x4\right)^{-1/2}$. With $k = -\frac12$ and $-\frac x4$ in place of $x$:
+
+$$
+\frac1{\sqrt{4-x}} = \frac12\left(1 + \frac18 x + \frac{3}{128}x^2 + \cdots\right), \quad |x| \lt 4.
+$$
+</Example>
+
+## New series from old, and what they are good for
+
+Substituting, multiplying and differentiating standard series is far quicker than computing derivatives.
+
+<Example title="Substitution">
+Replace $x$ by $-x^2$ in the series for $e^x$: $e^{-x^2} = \sum \frac{(-1)^n x^{2n}}{n!}$, so $\int_0^1 e^{-x^2}dx = \sum \frac{(-1)^n}{n!(2n+1)} = 1 - \frac13 + \frac1{10} - \frac1{42} + \cdots \approx 0.7468$, an integral with no elementary antiderivative.
+</Example>
+
+<Example title="Limits">
+$\displaystyle\lim_{x\to0}\frac{e^x - 1 - x}{x^2} = \lim_{x\to0}\frac{\frac{x^2}{2} + \frac{x^3}{6} + \cdots}{x^2} = \lim_{x\to0}\left(\frac12 + \frac x6 + \cdots\right) = \frac12.$
+</Example>
+
+<Example title="Recognizing a sum">
+$\sum_{n=0}^\infty \frac{(-1)^n \pi^{2n}}{2^{2n}(2n)!} = \sum \frac{(-1)^n (\pi/2)^{2n}}{(2n)!} = \cos\frac\pi2 = 0$.
+</Example>
+
+## Practice
+
+<Problem id="calc1-22-1" type="expr" answer="exp(-x^4)">
+(Set 18–21 #15a) Find the sum of $\sum_{n=0}^\infty (-1)^n\frac{x^{4n}}{n!}$ as a function of $x$.
+
+<Solution>
+It is $\sum \frac{u^n}{n!} = e^u$ with $u = -x^4$, so the sum is $e^{-x^4}$, for every $x$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-22-2" type="number" answer="sqrt(3)/2">
+(Set 18–21 #15b) Find $\displaystyle\sum_{n=0}^\infty \frac{(-1)^n\pi^{2n}}{6^{2n}(2n)!}$. Give an exact value.
+
+<Solution>
+This is $\sum \frac{(-1)^n(\pi/6)^{2n}}{(2n)!} = \cos\frac\pi6 = \frac{\sqrt3}{2}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-22-3" type="number" answer="sqrt(2)/2">
+(Set 18–21 #15c) Find $\displaystyle\sum_{n=0}^\infty \frac{(-1)^n\pi^{2n+1}}{4^{2n+1}(2n+1)!}$. Give an exact value.
+
+<Solution>
+This is the sine series at $x = \frac\pi4$: $\sin\frac\pi4 = \frac{\sqrt2}{2}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-22-4" type="number" answer="e^(3/5)">
+(Set 18–21 #15d) Find $\displaystyle\sum_{n=0}^\infty \frac{3^n}{5^n n!}$. Give an exact value.
+
+<Solution>
+$\sum \frac{(3/5)^n}{n!} = e^{3/5}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-22-5" type="number" answer="1/2">
+Use series to evaluate $\displaystyle\lim_{x\to0}\frac{e^x - 1 - x}{x^2}$. Give a fraction.
+
+<Solution>
+$e^x - 1 - x = \frac{x^2}{2} + \frac{x^3}{6} + \cdots$, so the quotient is $\frac12 + \frac x6 + \cdots \to \frac12$. (L'Hôpital twice gives the same.)
+</Solution>
+</Problem>
+
+<Problem id="calc1-22-6" type="self">
+(Set 18–21 #14) Show that $f(x) = \sum_{n=0}^\infty \frac{(-1)^n x^{2n}}{(2n)!}$ satisfies $f''(x) + f(x) = 0$.
+
+<Solution>
+The radius is $\infty$, so differentiate term by term twice. The $n = 0$ term is constant and disappears:
+
+$$
+f''(x) = \sum_{n=1}^\infty \frac{(-1)^n (2n)(2n-1) x^{2n-2}}{(2n)!} = \sum_{n=1}^\infty \frac{(-1)^n x^{2(n-1)}}{(2n-2)!}.
+$$
+
+Put $m = n - 1$: $f''(x) = \sum_{m=0}^\infty \frac{(-1)^{m+1}x^{2m}}{(2m)!} = -f(x)$. (Indeed $f = \cos$.)
+</Solution>
+</Problem>
+
+<Problem id="calc1-22-7" type="self">
+(Homework 3, Problem 3b) Compute the exact sum
+
+$$
+S = \frac19 - \frac2{45} + \frac3{189} - \cdots + \frac{(-1)^{n-1}n}{(2n+1)3^n} + \cdots
+$$
+
+<Solution>
+From Lesson 21 (Problem 3a), for $|x| \lt 1$:
+
+$$
+\frac{x^2}{(1+x^2)^2} = x\cdot\frac{x}{(1+x^2)^2} = \sum_{n=1}^\infty (-1)^{n-1} n\, x^{2n}.
+$$
+
+Integrate term by term from $0$ to $t$ (allowed for $|t| \lt 1$):
+
+$$
+\int_0^t \frac{x^2}{(1+x^2)^2}\,dx = \sum_{n=1}^\infty \frac{(-1)^{n-1} n\, t^{2n+1}}{2n+1}.
+$$
+
+Take $t = \frac1{\sqrt3}$, so $t^{2n+1} = \frac{1}{\sqrt3\,3^n}$. The right side is $\frac{S}{\sqrt3}$, so $S = \sqrt3\int_0^{1/\sqrt3}\frac{x^2}{(1+x^2)^2}dx$.
+
+For the integral, put $x = \tan\theta$: $\frac{x^2}{(1+x^2)^2}dx = \sin^2\theta\,d\theta$, and $x = \frac1{\sqrt3}$ means $\theta = \frac\pi6$:
+
+$$
+\int_0^{\pi/6}\sin^2\theta\,d\theta = \left[\frac\theta2 - \frac{\sin2\theta}{4}\right]_0^{\pi/6} = \frac\pi{12} - \frac{\sqrt3}{8}.
+$$
+
+Therefore
+
+$$
+S = \sqrt3\left(\frac\pi{12} - \frac{\sqrt3}{8}\right) = \frac{\sqrt3\,\pi}{12} - \frac38 \approx 0.078450.
+$$
+
+Check: the first 200 terms add to $0.0784498\ldots$, agreeing with this value.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- If $f$ has a power series at $a$, it is the Taylor series $\sum \frac{f^{(n)}(a)}{n!}(x-a)^n$.
+- Taylor's inequality bounds $R_n$; when $R_n \to 0$ the series equals $f$ (true for $e^x$, $\sin$, $\cos$ on all of $\mathbb R$).
+- Memorize the six standard series and their radii; build others by substitution, products, and term-by-term calculus.
+- Series turn hard limits, integrals and sums into algebra: match the pattern to a known function and read off the value.

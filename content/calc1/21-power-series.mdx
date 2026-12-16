@@ -1,0 +1,176 @@
+---
+title: Power series
+order: 21
+unit: Sequences and series
+---
+
+# Power series
+
+A power series is a "polynomial of infinite degree" in $x$. For some $x$ it converges and for others it does not; this lesson finds exactly where, and shows how to build power series for new functions by substituting into, differentiating and integrating the geometric series.
+
+## When the terms depend on x
+
+A **power series centered at $a$** is
+
+$$
+\sum_{n=0}^\infty c_n (x-a)^n = c_0 + c_1(x-a) + c_2(x-a)^2 + \cdots
+$$
+
+For each fixed $x$ this is an ordinary series, so we use the ratio or root test from Lesson 20 with $x$ kept as a parameter. The simplest example is the geometric series $\sum x^n = \frac1{1-x}$, valid for $|x| \lt 1$.
+
+<Example title="A series that converges only at its center">
+$\sum n!\,x^n$: for $x \ne 0$, $\left|\frac{(n+1)!x^{n+1}}{n!x^n}\right| = (n+1)|x| \to \infty$. It converges only at $x = 0$.
+</Example>
+
+<Example title="Ratio test with x as a parameter">
+$\sum \frac{(x-3)^n}{n}$: $\left|\frac{a_{n+1}}{a_n}\right| = \frac{n}{n+1}|x-3| \to |x-3|$. It converges for $|x - 3| \lt 1$ and diverges for $|x-3| > 1$. At the endpoints: $x = 4$ gives $\sum \frac1n$ (diverges); $x = 2$ gives $\sum \frac{(-1)^n}{n}$ (converges). Interval: $[2, 4)$.
+</Example>
+
+## Radius and interval of convergence
+
+**Theorem.** For a power series $\sum c_n(x-a)^n$ exactly one of these holds:
+
+1. it converges only at $x = a$ ($R = 0$);
+2. it converges for all $x$ ($R = \infty$);
+3. there is $R > 0$ such that it converges (absolutely) for $|x - a| \lt R$ and diverges for $|x-a| > R$.
+
+$R$ is the **radius of convergence**. The **interval of convergence** is the set of all $x$ where the series converges. In case 3 it is $(a-R, a+R)$ plus possibly either endpoint: **each endpoint must be tested separately**, because the ratio test gives $L = 1$ there.
+
+**Recipe.**
+
+1. Apply the ratio (or root) test to $|a_n|$, giving a limit in terms of $x$.
+2. Solve "limit $\lt 1$" to get $|x-a| \lt R$.
+3. Plug in $x = a \pm R$ and test those two ordinary series (p-series, alternating, divergence test).
+
+<TaylorPoly fn="1/(1-x)" mode="partial" R={1} nMax={12} />
+
+Raise the degree: inside $(-1, 1)$ the partial sums of $\sum x^n$ hug $\frac1{1-x}$, but drag the point past $x = 1$ or $x = -1$ and the error grows with $n$ instead of shrinking.
+
+## Functions as power series
+
+Start from $\frac1{1-u} = \sum u^n$ for $|u| \lt 1$ and substitute.
+
+<Example title="Substituting into the geometric series">
+$\frac{1}{1+x^2} = \frac{1}{1 - (-x^2)} = \sum_{n=0}^\infty (-1)^n x^{2n}$, valid for $|-x^2| \lt 1$, i.e. $|x| \lt 1$. So $R = 1$.
+</Example>
+
+<Example title="Rescaling the center">
+$\frac{1}{x+2} = \frac12\cdot\frac{1}{1 - (-x/2)} = \sum_{n=0}^\infty \frac{(-1)^n}{2^{n+1}} x^n$, valid for $|x| \lt 2$.
+</Example>
+
+## Differentiating and integrating term by term
+
+**Theorem.** If $f(x) = \sum c_n(x-a)^n$ has radius $R > 0$, then on $(a - R, a + R)$:
+
+$$
+f'(x) = \sum_{n=1}^\infty n c_n (x-a)^{n-1}, \qquad \int f(x)\,dx = C + \sum_{n=0}^\infty c_n \frac{(x-a)^{n+1}}{n+1}.
+$$
+
+Both new series have the **same radius** $R$. The endpoints may change, so retest them.
+
+<Example title="ln(1+x)">
+Integrate $\frac1{1+t} = \sum (-1)^n t^n$ from $0$ to $x$:
+
+$$
+\ln(1+x) = \sum_{n=0}^\infty \frac{(-1)^n x^{n+1}}{n+1} = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots, \quad R = 1.
+$$
+
+At $x = 1$ this is the alternating harmonic series, so $1 - \frac12 + \frac13 - \cdots = \ln 2$.
+</Example>
+
+<Example title="arctan x">
+Integrate $\frac1{1+t^2} = \sum (-1)^n t^{2n}$:
+
+$$
+\arctan x = \sum_{n=0}^\infty \frac{(-1)^n x^{2n+1}}{2n+1}, \quad R = 1.
+$$
+
+At $x = 1$: $\frac\pi4 = 1 - \frac13 + \frac15 - \cdots$ (Leibniz).
+</Example>
+
+<TaylorPoly fn="atan(x)" mode="partial" R={1} nMax={15} />
+
+Compare $x = 0.5$ (error collapses fast) with $x = 0.95$ (slow) and $x = 1.2$ (no convergence at all).
+
+## Practice
+
+<Problem id="calc1-21-1" type="number" answer="1">
+(Set 18–21 #11c) Find the radius of convergence of $\sum_{n=0}^\infty n^3 (x-5)^n$.
+
+<Solution>
+$\left|\frac{(n+1)^3(x-5)^{n+1}}{n^3(x-5)^n}\right| = \left(1 + \frac1n\right)^3|x - 5| \to |x-5|$. So $R = 1$. At $x = 4$ and $x = 6$ the terms $\pm n^3$ do not go to $0$, so the interval is $(4, 6)$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-21-2" type="number" answer="0">
+(Set 18–21 #11e) Find the radius of convergence of $\sum_{n=1}^\infty n!\,(2x-1)^n$.
+
+<Solution>
+The ratio is $(n+1)|2x - 1| \to \infty$ unless $x = \frac12$. So $R = 0$ and the series converges only at $x = \frac12$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-21-3" type="self">
+(Set 18–21 #11a, #11b, #11d) Find the radius and interval of convergence: (a) $\sum \frac{x^n}{n!}$, (b) $\sum_{n=2}^\infty (-1)^n\frac{x^n}{4^n\ln n}$, (d) $\sum (-1)^n\frac{(x+2)^n}{n2^n}$.
+
+<Solution>
+(a) Ratio $\frac{|x|}{n+1} \to 0$ for every $x$: $R = \infty$, interval $(-\infty, \infty)$.
+
+(b) Ratio $\to \frac{|x|}{4}$, so $R = 4$. At $x = 4$: $\sum \frac{(-1)^n}{\ln n}$ converges (alternating, $\frac1{\ln n}$ decreases to $0$). At $x = -4$: $\sum \frac1{\ln n}$ diverges, since $\frac1{\ln n} > \frac1n$. Interval $(-4, 4]$.
+
+(d) Ratio $\to \frac{|x+2|}{2}$, so $R = 2$. At $x = 0$: $\sum \frac{(-1)^n}{n}$ converges. At $x = -4$: $\sum \frac{(-1)^n(-2)^n}{n2^n} = \sum \frac1n$ diverges. Interval $(-4, 0]$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-21-4" type="number" answer="3">
+(Set 18–21 #12e) Find a power series for $f(x) = \arctan(x/3)$ and give its radius of convergence.
+
+<Solution>
+Substitute $x/3$ into the arctan series: $\arctan\frac x3 = \sum_{n=0}^\infty \frac{(-1)^n x^{2n+1}}{3^{2n+1}(2n+1)}$. It converges when $\left|\frac x3\right| \lt 1$, so $R = 3$. Both endpoints converge by the alternating series test, so the interval is $[-3, 3]$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-21-5" type="self">
+(Set 18–21 #12b, #12c) Find power series, with radius and interval, for (b) $\frac1{1+9x^2}$ and (c) $\ln(5 - x)$.
+
+<Solution>
+(b) $\frac1{1 - (-9x^2)} = \sum (-1)^n 9^n x^{2n}$, valid for $9x^2 \lt 1$: $R = \frac13$, interval $\left(-\frac13, \frac13\right)$ (terms $\pm1$ at the endpoints).
+
+(c) $\frac{d}{dx}\ln(5-x) = -\frac{1}{5-x} = -\frac15\sum \frac{x^n}{5^n}$. Integrate and use $\ln(5-x) = \ln 5$ at $x = 0$:
+
+$$
+\ln(5-x) = \ln 5 - \sum_{n=1}^\infty \frac{x^n}{n\,5^n}, \quad R = 5.
+$$
+
+At $x = 5$ the series is $-\sum \frac1n$ (diverges); at $x = -5$ it is $-\sum\frac{(-1)^n}{n}$ (converges). Interval $[-5, 5)$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-21-6" type="self">
+(Homework 3, Problem 3a) Find the Maclaurin series of $f(x) = \dfrac{x}{(1+x^2)^2}$ and its exact interval of convergence, testing the endpoints.
+
+<Solution>
+Start from $\frac{1}{1+x^2} = \sum_{n=0}^\infty (-1)^n x^{2n}$ for $|x| \lt 1$. Differentiate term by term (same radius):
+
+$$
+\frac{-2x}{(1+x^2)^2} = \sum_{n=1}^\infty (-1)^n\, 2n\, x^{2n-1}.
+$$
+
+Divide by $-2$:
+
+$$
+\frac{x}{(1+x^2)^2} = \sum_{n=1}^\infty (-1)^{n-1} n\, x^{2n-1} = x - 2x^3 + 3x^5 - \cdots
+$$
+
+Radius: the ratio test gives $\frac{n+1}{n}x^2 \to x^2$, so it converges for $|x| \lt 1$ and $R = 1$. Endpoints: at $x = \pm1$ the terms are $\pm(-1)^{n-1}n$, which do not tend to $0$, so both diverge by the divergence test. Interval of convergence: $(-1, 1)$.
+
+Check: at $x = \frac12$ the series gives $\frac{1/2}{(5/4)^2} = 0.32$, and the partial sums do approach $0.32$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A power series converges on an interval centered at $a$ of radius $R$ ($0$, finite, or $\infty$), found with the ratio or root test.
+- Endpoints are never decided by the ratio test; test them as ordinary series.
+- New series come from the geometric series by substitution, multiplication by powers of $x$, and term-by-term differentiation or integration, all keeping the same $R$.
+- $\ln(1+x)$ and $\arctan x$ both come from integrating geometric series.

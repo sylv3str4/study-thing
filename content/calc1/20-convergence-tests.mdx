@@ -1,0 +1,175 @@
+---
+title: Convergence tests
+order: 20
+unit: Sequences and series
+---
+
+# Convergence tests
+
+Most series have no closed-form partial sums, so we usually cannot compute their sum. We can still decide **whether** they converge, by comparing them with an integral, with a series we already understand, or with themselves (ratio and root tests).
+
+## Recall: the divergence test
+
+If $a_n \not\to 0$, then $\sum a_n$ diverges. If $a_n \to 0$, we need one of the tests below. They answer only "converges or diverges?", not "what is the sum?".
+
+| Test | Use it when |
+|---|---|
+| Integral test, $p$-series | $a_n = f(n)$ with $f$ positive, decreasing, easy to integrate |
+| Direct / limit comparison | $a_n$ looks like a $p$-series or geometric series |
+| Alternating series test | signs alternate |
+| Ratio test | factorials or $n$-th powers like $3^n$ |
+| Root test | the whole term is an $n$-th power |
+
+## The integral test
+
+Draw rectangles of width $1$ and height $a_n = f(n)$. If $f$ is decreasing, the rectangles starting at $n = 2$ sit **under** the curve $y = f(x)$ on $[1, \infty)$, and the rectangles starting at $n = 1$ sit **over** it. So the series and the improper integral are tied together.
+
+**Integral Test.** Let $f$ be continuous, positive and decreasing on $[1, \infty)$, and $a_n = f(n)$. Then
+
+$$
+\sum_{n=1}^\infty a_n \text{ converges} \iff \int_1^\infty f(x)\,dx \text{ converges}.
+$$
+
+<RiemannSum fn="1/x^2" a={1} b={10} exact={0.9} />
+
+Use the left-endpoint rule with 9 rectangles: their total is $\sum_{n=1}^{9} \frac1{n^2}$, which is larger than the integral because $f$ is decreasing. Switch to right endpoints and the sum drops under the integral.
+
+<Example title="Harmonic series again">
+$f(x) = \frac1x$ is positive and decreasing, and $\int_1^\infty \frac{dx}{x} = \lim_{t\to\infty} \ln t = \infty$. So $\sum \frac1n$ diverges, confirming Lecture 18.
+</Example>
+
+**$p$-series.** Applying the test to $f(x) = x^{-p}$ (Lesson 15's improper integral):
+
+$$
+\sum_{n=1}^\infty \frac{1}{n^p} \text{ converges if } p > 1, \text{ diverges if } p \le 1.
+$$
+
+<PartialSums term="1/n^2" compare="1/n" limit={1.6449340668} />
+
+The orange partial sums of $\sum \frac1{n^2}$ level off at $\frac{\pi^2}{6} \approx 1.645$; the compared harmonic sums keep climbing.
+
+## Comparison tests
+
+**Direct Comparison.** Suppose $0 \le a_n \le b_n$ for all $n$.
+
+- If $\sum b_n$ converges, so does $\sum a_n$.
+- If $\sum a_n$ diverges, so does $\sum b_n$.
+
+<Example title="Bounding by a geometric series">
+$\sum \frac{5}{2n^2 + 4n + 3}$: since $\frac{5}{2n^2+4n+3} \lt \frac{5}{2n^2}$ and $\sum \frac{5}{2n^2}$ is a convergent $p$-series ($p = 2$), the series converges.
+</Example>
+
+Sometimes the inequality goes the wrong way: $\frac1{2^n - 1} > \frac1{2^n}$ is useless for proving convergence. The limit version fixes this.
+
+**Limit Comparison.** If $a_n, b_n > 0$ and $\lim \frac{a_n}{b_n} = c$ with $0 \lt c \lt \infty$, then both series converge or both diverge.
+
+<Example title="Comparing with 1/2^n">
+$\frac{1/(2^n-1)}{1/2^n} = \frac{2^n}{2^n-1} \to 1$, and $\sum \frac1{2^n}$ converges, so $\sum \frac1{2^n-1}$ converges.
+</Example>
+
+## Alternating series
+
+**Alternating Series Test.** If $b_n > 0$, $b_{n+1} \le b_n$ for all $n$, and $b_n \to 0$, then $\sum (-1)^{n-1} b_n$ converges.
+
+The partial sums step back and forth across the limit, each step smaller than the last, so they are trapped in shrinking intervals.
+
+<PartialSums term="(-1)^(n-1)/n" limit={0.6931471806} />
+
+Watch $s_N$ zig-zag around $\ln 2 \approx 0.693$: the alternating harmonic series converges even though $\sum \frac1n$ does not.
+
+## Absolute and conditional convergence
+
+$\sum a_n$ is **absolutely convergent** if $\sum |a_n|$ converges, and **conditionally convergent** if it converges but $\sum |a_n|$ does not. The alternating harmonic series is conditionally convergent.
+
+**Theorem.** Absolute convergence implies convergence.
+
+<Example title="Absolutely convergent with irregular signs">
+$\sum \frac{\cos n}{n^2}$: $\left|\frac{\cos n}{n^2}\right| \le \frac1{n^2}$, so it converges absolutely, hence converges.
+</Example>
+
+## Ratio and root tests
+
+**Ratio Test.** Let $L = \lim \left|\frac{a_{n+1}}{a_n}\right|$.
+
+- $L \lt 1$: absolutely convergent.
+- $L > 1$ or $L = \infty$: divergent.
+- $L = 1$: no conclusion.
+
+**Root Test.** Same three cases, with $L = \lim \sqrt[n]{|a_n|}$.
+
+The ratio test fails ($L = 1$) for every $p$-series, both $\sum \frac1n$ and $\sum \frac1{n^2}$, so it cannot tell them apart. It shines on factorials and exponentials.
+
+<Example title="A ratio test with a cube">
+$\sum (-1)^n \frac{n^3}{3^n}$: $\left|\frac{a_{n+1}}{a_n}\right| = \frac13\left(1 + \frac1n\right)^3 \to \frac13 \lt 1$. Absolutely convergent.
+</Example>
+
+<Example title="Ratio greater than one">
+$\sum \frac{n^n}{n!}$: $\frac{a_{n+1}}{a_n} = \left(1 + \frac1n\right)^n \to e > 1$. Divergent.
+</Example>
+
+<Example title="Root test">
+$\sum \left(\frac{2n+3}{3n+2}\right)^n$: $\sqrt[n]{a_n} = \frac{2n+3}{3n+2} \to \frac23 \lt 1$. Absolutely convergent.
+</Example>
+
+## Practice
+
+<Problem id="calc1-20-1" type="number" answer="pi/4">
+(Set 18–21 #6c) The integral test for $\sum \frac{1}{n^2+1}$ uses $\int_1^\infty \frac{dx}{x^2+1}$. Evaluate this integral exactly.
+
+<Solution>
+$\int_1^t \frac{dx}{x^2+1} = \arctan t - \frac\pi4 \to \frac\pi2 - \frac\pi4 = \frac\pi4$. The integral is finite, so $\sum \frac1{n^2+1}$ converges. (The series sum is not $\frac\pi4$; the test only tells us it is finite.)
+</Solution>
+</Problem>
+
+<Problem id="calc1-20-2" type="self">
+(Set 18–21 #6a, #7a, #7b) Decide whether each converges: $\sum \frac{1}{\sqrt[4]n}$, $\sum \frac{1}{n^2+n+1}$, $\sum \frac{1}{2n-1}$.
+
+<Solution>
+- $\sum n^{-1/4}$ is a $p$-series with $p = \frac14 \le 1$: diverges.
+- $\frac1{n^2+n+1} \lt \frac1{n^2}$ and $\sum \frac1{n^2}$ converges: converges.
+- $\frac{1/(2n-1)}{1/n} = \frac{n}{2n-1} \to \frac12$, and $\sum \frac1n$ diverges: diverges by limit comparison. (Directly: $\frac1{2n-1} \ge \frac1{2n}$.)
+</Solution>
+</Problem>
+
+<Problem id="calc1-20-3" type="self">
+(Set 18–21 #8) For which of these is the ratio test inconclusive? (a) $\sum \frac1{n^3}$, (b) $\sum \frac{n}{2^n}$, (c) $\sum \frac{(-3)^{n-1}}{\sqrt n}$, (d) $\sum \frac{\sqrt n}{1+n^2}$.
+
+<Solution>
+The ratios tend to (a) $1$, (b) $\frac12$, (c) $3$, (d) $1$. So the test is inconclusive for **(a) and (d)**. Both converge anyway: (a) is a $p$-series with $p = 3$, and (d) compares with $\sum n^{-3/2}$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-20-4" type="self">
+(Set 18–21 #9) For which $p$ do these converge? (a) $\sum_{n=2}^\infty \frac{1}{n(\ln n)^p}$, (b) $\sum \frac{(-1)^{n-1}}{n^p}$.
+
+<Solution>
+(a) Integral test with $u = \ln x$: $\int_2^\infty \frac{dx}{x(\ln x)^p} = \int_{\ln 2}^\infty \frac{du}{u^p}$, which converges iff $p > 1$.
+
+(b) For $p > 0$, $b_n = n^{-p}$ decreases to $0$, so it converges by the alternating series test (absolutely when $p > 1$). For $p \le 0$, $|a_n| \not\to 0$, so it diverges. Answer: $p > 0$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-20-5" type="number" answer="6">
+(Set 18–21 #10a) Show that $\sum_{n=1}^\infty \frac{n^2}{2^n}$ is absolutely convergent, then find its sum. Give an integer.
+
+<Solution>
+Ratio: $\frac{(n+1)^2}{2n^2} \to \frac12 \lt 1$, so it converges absolutely. For the sum, differentiate $\sum x^n = \frac1{1-x}$ and multiply by $x$, twice (Lesson 21): $\sum n^2 x^n = \frac{x(1+x)}{(1-x)^3}$. At $x = \frac12$: $\frac{(1/2)(3/2)}{1/8} = 6$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-20-6" type="self">
+(Set 18–21 #10b, #10c, #10d) Are these absolutely convergent? $\sum \frac{\sin 2n}{n^2}$, $\sum \frac{\cos(n\pi/6)}{n\sqrt n}$, $\sum \frac{(-1)^{n-1} n!}{1\cdot3\cdot5\cdots(2n-1)}$.
+
+<Solution>
+- $\left|\frac{\sin 2n}{n^2}\right| \le \frac1{n^2}$: absolutely convergent.
+- $\left|\frac{\cos(n\pi/6)}{n^{3/2}}\right| \le \frac1{n^{3/2}}$, $p = \frac32 > 1$: absolutely convergent.
+- Ratio: $\frac{(n+1)!}{n!}\cdot\frac{1}{2n+1} = \frac{n+1}{2n+1} \to \frac12$: absolutely convergent.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- First check $a_n \to 0$; if not, stop: the series diverges.
+- $p$-series $\sum n^{-p}$ converge exactly when $p > 1$ (integral test); geometric series when $|r| \lt 1$. Compare other series against these two.
+- Alternating series with terms shrinking to $0$ converge, possibly only conditionally.
+- Ratio and root tests decide absolute convergence when the limit is not $1$; they are the tool for factorials and exponentials.

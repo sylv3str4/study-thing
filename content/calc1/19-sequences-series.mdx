@@ -1,0 +1,201 @@
+---
+title: Sequences and series
+order: 19
+unit: Sequences and series
+---
+
+# Sequences and series
+
+A sequence is an infinite list of numbers, and a series is what you get when you try to add all of them up. This lesson defines when a sequence has a limit and when an infinite sum has a value, the two ideas the rest of the chapter is built on.
+
+## Sequences
+
+A **sequence** $\{a_n\}_{n=1}^{\infty}$ is a list $a_1, a_2, a_3, \dots$ in a fixed order. Think of it as a function whose inputs are the integers $n = 1, 2, 3, \dots$. A sequence can be given by a formula ($a_n = \frac{n}{n+1}$), by a rule with no formula (the digits of $e$), or recursively (Fibonacci: $f_1 = f_2 = 1$, $f_n = f_{n-1} + f_{n-2}$).
+
+The midpoint sums $M_n$ for $\int_1^2 \frac{dx}{x}$ from Lecture 13 are a sequence too: $M_2 \approx 0.6857$, $M_4 \approx 0.6912$, $M_{10} \approx 0.6928$, closing in on $\ln 2 \approx 0.6931$.
+
+## Limits of sequences
+
+$\lim_{n\to\infty} a_n = L$ means the terms get as close to $L$ as we like once $n$ is large enough. Precisely:
+
+$$
+\forall \varepsilon > 0 \;\exists N : \quad n > N \implies |a_n - L| \lt \varepsilon.
+$$
+
+If the limit exists the sequence **converges**; otherwise it **diverges**.
+
+<Example title="Proving a limit from the definition">
+For $a_n = \frac{n}{n+1}$, the gap to $1$ is $|a_n - 1| = \frac{1}{n+1}$. Given $\varepsilon > 0$, choose $N \ge \frac1\varepsilon - 1$. Then $n > N$ gives $\frac{1}{n+1} \lt \varepsilon$. So $a_n \to 1$. With $\varepsilon = 0.2$, $N = 5$ works.
+</Example>
+
+**From functions.** If $\lim_{x\to\infty} f(x) = L$ and $a_n = f(n)$, then $a_n \to L$. This lets us use everything we know about limits at infinity, including L'Hôpital's rule (which needs a real variable, not $n$).
+
+<Example title="Using L'Hôpital on a sequence">
+For $a_n = \frac{\ln n}{n}$, take $f(x) = \frac{\ln x}{x}$. Both top and bottom go to $\infty$, and $\lim_{x\to\infty} \frac{1/x}{1} = 0$. So $\frac{\ln n}{n} \to 0$.
+</Example>
+
+**Tools that carry over from function limits:**
+
+- The limit laws (sum, product, quotient with nonzero denominator limit, powers).
+- **Continuity:** if $a_n \to L$ and $f$ is continuous at $L$, then $f(a_n) \to f(L)$.
+- **Squeeze:** if $a_n \le b_n \le c_n$ eventually and $a_n, c_n \to L$, then $b_n \to L$.
+- If $|a_n| \to 0$ then $a_n \to 0$. For example $\frac{(-1)^n}{n} \to 0$.
+
+A sequence can diverge by **oscillating** ($(-1)^n$ jumps between $\pm1$) or by **growing without bound** ($n^2 \to \infty$).
+
+**Geometric sequences.** $r^n \to 0$ if $|r| \lt 1$, equals $1$ if $r = 1$, and diverges for $r = -1$ or $|r| > 1$.
+
+## Monotone and bounded sequences
+
+A sequence is **increasing** if $a_n \lt a_{n+1}$ for all $n$, **decreasing** if $a_n > a_{n+1}$, and **monotonic** if it is one of these. It is **bounded** if $m \le a_n \le M$ for all $n$.
+
+**Monotonic Sequence Theorem.** Every bounded monotonic sequence converges.
+
+<Example title="A limit from a recurrence">
+Let $a_1 = 2$ and $a_{n+1} = \frac12(a_n + 6)$. By induction $a_n \lt 6$ (if $a_n \lt 6$ then $a_{n+1} \lt \frac{12}{2} = 6$) and $a_{n+1} - a_n = \frac{6 - a_n}{2} > 0$. So the sequence is increasing and bounded above, hence converges to some $L$. Letting $n\to\infty$ in the recurrence: $L = \frac12(L+6)$, so $L = 6$.
+</Example>
+
+## Series and partial sums
+
+An infinite sum $\sum_{n=1}^\infty a_n$ is defined through its **partial sums** $s_n = a_1 + \dots + a_n$. If $s_n \to s$, the series **converges** and its **sum** is $s$; otherwise it **diverges**.
+
+$$
+\sum_{n=1}^{\infty} a_n = \lim_{n\to\infty} s_n.
+$$
+
+So a series is a sequence in disguise: the sequence $\{s_n\}$.
+
+## Geometric series
+
+The geometric series with first term $a \ne 0$ and ratio $r$ is $\sum_{n=1}^\infty a r^{n-1} = a + ar + ar^2 + \cdots$. Subtracting $r s_n$ from $s_n$ cancels everything but two terms:
+
+$$
+s_n = \frac{a(1 - r^n)}{1 - r} \quad (r \ne 1).
+$$
+
+Since $r^n \to 0$ exactly when $|r| \lt 1$:
+
+$$
+\sum_{n=1}^{\infty} a r^{n-1} = \frac{a}{1-r} \quad \text{if } |r| \lt 1, \qquad \text{divergent if } |r| \ge 1.
+$$
+
+<PartialSums term="(1/2)^n" limit={1} />
+
+Slide $N$ up and watch the bars $a_n$ halve while the line $s_N$ climbs toward the dashed limit $1$; the gap is exactly $a_N$.
+
+<Example title="A geometric series with a negative ratio">
+$5 - \frac{10}{3} + \frac{20}{9} - \frac{40}{27} + \cdots$ has $a = 5$ and $r = -\frac23$. Since $|r| \lt 1$, the sum is $\frac{5}{1 + 2/3} = 3$.
+</Example>
+
+## Telescoping series
+
+<Example title="Terms that cancel">
+For $\sum_{n=1}^\infty \frac{1}{n(n+1)}$, split $\frac{1}{n(n+1)} = \frac1n - \frac{1}{n+1}$. Then
+
+$$
+s_N = \left(1 - \tfrac12\right) + \left(\tfrac12 - \tfrac13\right) + \cdots + \left(\tfrac1N - \tfrac1{N+1}\right) = 1 - \frac{1}{N+1} \to 1.
+$$
+</Example>
+
+<PartialSums term="1/(n*(n+1))" limit={1} />
+
+Compare this with the geometric sim above: here $|s_N - 1| = \frac{1}{N+1}$ shrinks much more slowly.
+
+## The harmonic series and the divergence test
+
+<Example title="The harmonic series diverges">
+Group the terms of $1 + \frac12 + \frac13 + \frac14 + \cdots$ in blocks that end at powers of $2$: $\frac13 + \frac14 > \frac12$, $\frac15 + \cdots + \frac18 > \frac12$, and so on. Each block adds more than $\frac12$, so $s_{2^m} > 1 + \frac m2 \to \infty$.
+</Example>
+
+<PartialSums term="1/n" />
+
+The bars shrink to $0$, but drag $N$ to $100$: $s_N$ keeps climbing (slowly, like $\ln N$).
+
+**Theorem.** If $\sum a_n$ converges, then $a_n \to 0$. (Because $a_n = s_n - s_{n-1} \to s - s = 0$.)
+
+The converse is **false**: the harmonic series has $a_n \to 0$ and still diverges. What survives is the contrapositive:
+
+**Test for Divergence.** If $\lim a_n$ does not exist or is not $0$, then $\sum a_n$ diverges. If $a_n \to 0$, the test says nothing.
+
+<Example title="Using the divergence test">
+$\sum \frac{n^2}{5n^2 + 4}$ diverges, because $\frac{n^2}{5n^2+4} = \frac{1}{5 + 4/n^2} \to \frac15 \ne 0$.
+</Example>
+
+**Combining series.** If $\sum a_n$ and $\sum b_n$ converge, so do $\sum c\,a_n$ and $\sum (a_n \pm b_n)$, with the obvious sums. For example $\sum \left(\frac{3}{n(n+1)} + \frac{1}{2^n}\right) = 3 \cdot 1 + 1 = 4$.
+
+## Practice
+
+<Problem id="calc1-19-1" type="number" answer="1/3">
+(Set 18–21 #1a) Find $\displaystyle\lim_{n\to\infty} \frac{n+1}{3n-1}$. Give a fraction.
+
+<Solution>
+Divide top and bottom by $n$: $\frac{1 + 1/n}{3 - 1/n} \to \frac13$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-19-2" type="number" answer="pi/2">
+(Set 18–21 #1d) Find $\lim_{n\to\infty} \arctan(2n)$. Give an exact value.
+
+<Solution>
+$2n \to \infty$ and $\arctan x \to \frac\pi2$ as $x \to \infty$, so the limit is $\frac\pi2$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-19-3" type="number" answer="1/3">
+(Set 18–21 #1g) Find $\displaystyle\lim_{n\to\infty} \frac{\ln(2 + e^n)}{3n}$. Give a fraction.
+
+<Solution>
+With $f(x) = \frac{\ln(2+e^x)}{3x}$, L'Hôpital gives $\frac{e^x/(2+e^x)}{3} = \frac{1}{3(2e^{-x} + 1)} \to \frac13$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-19-4" type="self">
+(Set 18–21 #1c, #1e, #1h) Decide whether each sequence converges, and find the limit if it does: $a_n = \frac{(-1)^{n-1} n}{n^2+1}$, $a_n = \frac{\ln(n^2)}{n}$, $a_n = \frac{\cos^2 n}{2^n}$.
+
+<Solution>
+- $\left|\frac{(-1)^{n-1}n}{n^2+1}\right| = \frac{n}{n^2+1} \to 0$, so $a_n \to 0$.
+- $\frac{\ln(n^2)}{n} = \frac{2\ln n}{n} \to 0$ (L'Hôpital, as in the example).
+- $0 \le \frac{\cos^2 n}{2^n} \le \frac{1}{2^n} \to 0$, so $a_n \to 0$ by the squeeze theorem.
+
+All three converge to $0$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-19-5" type="number" answer="2">
+(Set 18–21 #3a) For which $x$ does $\sum_{n=1}^\infty \frac{x^n}{3^n}$ converge, and what is its sum? Enter the sum when $x = 2$.
+
+<Solution>
+It is geometric with $a = r = \frac x3$, so it converges for $|x| \lt 3$, i.e. $-3 \lt x \lt 3$, with sum $\frac{x/3}{1 - x/3} = \frac{x}{3-x}$. At $x = 2$ the sum is $2$.
+</Solution>
+</Problem>
+
+<Problem id="calc1-19-6" type="number" answer="11*pi/96">
+(Set 18–21 #4) Infinitely many circles fill an equilateral triangle of side $1$: one inscribed circle, and in each corner a chain of circles, each tangent to the two sides and to the previous circle, shrinking toward the vertex. Find the total area of the circles. Give an exact value.
+
+<Solution>
+The inscribed circle has radius $r = \frac{\sqrt3}{6}$, so area $\frac{\pi}{12}$. A circle of radius $\rho$ tangent to both sides of a $60^\circ$ corner has its center at distance $\rho / \sin 30^\circ = 2\rho$ from the vertex. For the next circle $\rho'$ toward the vertex: $2\rho - \rho - \rho' = 2\rho'$, so $\rho' = \rho/3$. Areas shrink by $\frac19$ each step, so each corner adds $\pi r^2\left(\frac19 + \frac1{81} + \cdots\right) = \pi r^2 \cdot \frac18$. Total:
+
+$$
+\pi r^2\left(1 + \tfrac38\right) = \frac{\pi}{12}\cdot\frac{11}{8} = \frac{11\pi}{96}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="calc1-19-7" type="self">
+(Set 18–21 #5a) A ball dropped from height $H$ rebounds to $r$ times the height it fell from each time, $0 \lt r \lt 1$. Assuming it bounces forever, find the total distance it travels.
+
+<Solution>
+It falls $H$, then rises and falls $rH$, then $r^2H$, and so on:
+
+$$
+H + 2rH + 2r^2H + \cdots = H + \frac{2rH}{1-r} = H\,\frac{1+r}{1-r}.
+$$
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A sequence converges when its terms settle on one number; limits at infinity of $f(x)$, L'Hôpital, squeeze and the monotonic sequence theorem all help find it.
+- A series is the limit of its partial sums $s_n$.
+- Geometric series: $\sum a r^{n-1} = \frac{a}{1-r}$ for $|r| \lt 1$, divergent otherwise. Telescoping series collapse to two terms.
+- If $a_n \not\to 0$ the series diverges; if $a_n \to 0$ nothing is decided (the harmonic series diverges).
