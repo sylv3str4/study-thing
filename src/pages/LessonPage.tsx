@@ -3,9 +3,11 @@ import { Link, useParams } from 'react-router-dom'
 import { courses, getLesson } from '../lib/content'
 import { NotFound } from '../App'
 import { mdxComponents } from '../components/mdxComponents'
+import { useProgressContext } from '../lib/progress'
 
 export default function LessonPage() {
   const { course = '', slug = '' } = useParams()
+  const { statuses, save, user } = useProgressContext()
   const lesson = getLesson(course, slug)
   if (!lesson) return <NotFound />
   const lessons = courses.find((c) => c.id === course)!.lessons
@@ -24,6 +26,15 @@ export default function LessonPage() {
           <Component />
         </MDXProvider>
       </article>
+      {user && (
+        <p>
+          {statuses.get(`lesson:${course}/${slug}`) === 'done' ? (
+            <span className="ok">Lesson done ✓</span>
+          ) : (
+            <button onClick={() => void save(`lesson:${course}/${slug}`, 'done')}>Mark lesson done</button>
+          )}
+        </p>
+      )}
       <nav className="prevnext">
         {prev ? <Link to={`/${course}/${prev.slug}`}>← {prev.title}</Link> : <span />}
         {next && <Link to={`/${course}/${next.slug}`}>{next.title} →</Link>}

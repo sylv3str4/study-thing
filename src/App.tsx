@@ -2,6 +2,10 @@ import { Link, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import CoursePage from './pages/CoursePage'
 import LessonPage from './pages/LessonPage'
+import Login from './components/Login'
+import ProgressProvider from './components/ProgressProvider'
+import { useProgressContext } from './lib/progress'
+import { supabase } from './lib/supabase'
 
 export function NotFound() {
   return (
@@ -12,18 +16,34 @@ export function NotFound() {
   )
 }
 
+function TopBar() {
+  const { user } = useProgressContext()
+  return (
+    <header className="topbar">
+      <Link to="/">Study</Link>
+      {supabase &&
+        (user ? (
+          <span>
+            {user.email} <button onClick={() => void supabase!.auth.signOut()}>Log out</button>
+          </span>
+        ) : (
+          <Link to="/login">Log in to save progress</Link>
+        ))}
+    </header>
+  )
+}
+
 export default function App() {
   return (
-    <>
-      <header className="topbar">
-        <Link to="/">Study</Link>
-      </header>
+    <ProgressProvider>
+      <TopBar />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/:course" element={<CoursePage />} />
         <Route path="/:course/:slug" element={<LessonPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </>
+    </ProgressProvider>
   )
 }
