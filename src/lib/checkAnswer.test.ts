@@ -74,3 +74,15 @@ describe('parseAnswer (for authoring checks)', () => {
     expect(parseAnswer('[1,2]', 'number').ok).toBe(false)
   })
 })
+
+describe('wrong answer shape gets a plain-language hint', () => {
+  it('number typed where a vector is expected', () => {
+    expect(checkAnswer('4', '[1,2]', 'vector').error).toBe('Expected a vector like [1,2]')
+  })
+  it('number typed where a matrix is expected', () => {
+    expect(checkAnswer('4', '[1,2;3,4]', 'matrix').error).toBe('Expected a matrix like [1,2;3,4]')
+  })
+  it('vector typed where a number is expected', () => {
+    expect(checkAnswer('[1,2]', '3', 'number').error).toBe('Expected a single real number')
+  })
+})

@@ -20,6 +20,8 @@ function toNumber(v: unknown): number {
 
 /** Evaluates a constant vector/matrix; returns its entries and shape. Vectors are flattened to 1-D. */
 function toArray(v: unknown, type: 'vector' | 'matrix'): { size: number[]; flat: number[] } {
+  const example = type === 'vector' ? 'Expected a vector like [1,2]' : 'Expected a matrix like [1,2;3,4]'
+  if (!Array.isArray(v) && !math.isMatrix(v)) throw new Error(example)
   const m = math.matrix(v as never)
   let size = m.size()
   if (size.length === 1 && type === 'matrix') throw new Error('Expected a matrix like [1,2;3,4]')

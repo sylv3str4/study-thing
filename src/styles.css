@@ -45,3 +45,12 @@ button:hover { background: #e9e8e0; }
 .pairs th, .pairs td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #e3e3dc; }
 .link-badge { background: #efe7f7; color: #6b3fa0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Light Mafs theme to match the page (Mafs defaults to black). */
+.MafsView {
+  --mafs-bg: #ffffff;
+  --mafs-fg: #1d1d1f;
+  --mafs-origin-color: #1d1d1f;
+  --mafs-line-color: #e2e2da;
+  border: 1px solid #e3e3dc;
+  border-radius: 6px;
+}

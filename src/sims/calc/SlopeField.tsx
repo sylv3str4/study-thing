@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Coordinates, Line, Mafs, Plot, Polyline, useMovablePoint } from 'mafs'
 import { compileFn, compileWith } from './math'
-import { euler } from './slopeField.math'
+import { clipFn, clipToView, euler } from './slopeField.math'
 import Slider, { fmt, SimError, SimFrame } from '../Slider'
 
 const SPAN = 4 // view is the initial point ± SPAN
@@ -50,8 +50,8 @@ export default function SlopeField({ F: src = 'y', x0 = 0, y0 = 1, exact }: { F?
       <Mafs height={360} viewBox={{ x: [xl, xr], y: [yl, yr] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {segs}
-        {ex && <Plot.OfX y={ex} color="#1b7f3b" />}
-        {path.length > 1 && <Polyline points={path} color="#2457c5" />}
+        {ex && <Plot.OfX y={clipFn(ex, yl, yr)} color="#1b7f3b" />}
+        {path.length > 1 && <Polyline points={clipToView(path, yl, yr)} color="#2457c5" />}
         {p.element}
       </Mafs>
     </SimFrame>

@@ -10,3 +10,19 @@ export function euler(F: (x: number, y: number) => number, x0: number, y0: numbe
   }
   return pts
 }
+
+/** Drops a path from its first point more than 10 view-heights outside [yl, yr] on; huge values break SVG paths. */
+export function clipToView(path: [number, number][], yl: number, yr: number): [number, number][] {
+  const margin = 10 * (yr - yl)
+  const i = path.findIndex(([, y]) => y > yr + margin || y < yl - margin)
+  return i === -1 ? path : path.slice(0, i)
+}
+
+/** Wraps f to give NaN more than 10 view-heights outside [yl, yr] (same reason as clipToView). */
+export function clipFn(f: (x: number) => number, yl: number, yr: number): (x: number) => number {
+  const margin = 10 * (yr - yl)
+  return (x) => {
+    const y = f(x)
+    return y > yr + margin || y < yl - margin ? NaN : y
+  }
+}
