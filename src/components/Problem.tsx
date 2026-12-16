@@ -1,0 +1,90 @@
+import { useId, useMemo, useState, type ReactNode } from 'react'
+import { checkAnswer, math, type AnswerType } from '../lib/checkAnswer'
+import { useProgressContext } from '../lib/progress'
+import Tex from './Tex'
+
+type Props = {
+  id: string
+  answer?: string
+  type?: AnswerType | 'self'
+  solution?: ReactNode
+  children?: ReactNode
+}
+
+function preview(input: string): string | null {
+  try {
+    return input.trim() ? math.parse(input).toTex() : null
+  } catch {
+    return null
+  }
+}
+
+export default function Problem({ id, answer = '', type = 'expr', solution, children }: Props) {
+  const { statuses, save } = useProgressContext()
+  const inputId = useId()
+  const [input, setInput] = useState('')
+  const [result, setResult] = useState<{ ok: boolean; error?: string } | null>(null)
+  const [showSolution, setShowSolution] = useState(false)
+  const tex = useMemo(() => preview(input), [input])
+  const solved = statuses.get(id) === 'correct'
+
+  function check() {
+    if (type === 'self') return
+    const r = checkAnswer(input, answer, type)
+    setResult(r)
+    if (!r.error) void save(id, r.ok ? 'correct' : 'attempted')
+  }
+
+  return (
+    <section className="problem" aria-labelledby={`${inputId}-title`}>
+      <header id={`${inputId}-title`} className="problem-title">
+        Problem {solved && <span className="solved" aria-label="Solved">✓</span>}
+      </header>
+      <div>{children}</div>
+      {type !== 'self' && (
+        <form
+          className="answer"
+          onSubmit={(e) => {
+            e.preventDefault()
+            check()
+          }}
+        >
+          <label htmlFor={inputId}>Your answer</label>
+          <input
+            id={inputId}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={type === 'matrix' ? '[1,2;3,4]' : type === 'vector' ? '[1,2]' : type === 'number' ? '3/4' : '2x cos(x^2)'}
+          />
+          <button type="submit">Check</button>
+          {tex && (
+            <span className="preview" aria-hidden="true">
+              <Tex tex={tex} />
+            </span>
+          )}
+        </form>
+      )}
+      <div role="status" aria-live="polite" className="result">
+        {result && (result.error ? <span className="err">{result.error}</span> : result.ok ? <span className="ok">Correct ✓</span> : <span className="bad">Not quite. Try again.</span>)}
+      </div>
+      {solution != null && (
+        <div className="solution-row">
+          {!showSolution ? (
+            <button type="button" onClick={() => setShowSolution(true)}>
+              Show solution
+            </button>
+          ) : (
+            <div className="solution">{solution}</div>
+          )}
+          {type === 'self' && showSolution && !solved && (
+            <button type="button" onClick={() => void save(id, 'correct')}>
+              I got it
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}

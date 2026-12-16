@@ -37,7 +37,7 @@ function compileExpr(src: string): EvalFunction {
   const unknown = node
     .filter((n) => n.type === 'SymbolNode' && !(n as unknown as { name: string }).name.match(/^x$/))
     .map((n) => (n as unknown as { name: string }).name)
-    .filter((name) => !(name in math) || typeof (math as Record<string, unknown>)[name] === 'undefined')
+    .filter((name) => !(name in math) || typeof (math as unknown as Record<string, unknown>)[name] === 'undefined')
   if (unknown.length) throw new Error(`Unknown symbol: ${unknown[0]} (use x as the variable)`)
   return node.compile()
 }

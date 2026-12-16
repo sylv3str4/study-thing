@@ -2,6 +2,7 @@ import { MDXProvider } from '@mdx-js/react'
 import { Link, useParams } from 'react-router-dom'
 import { courses, getLesson } from '../lib/content'
 import { NotFound } from '../App'
+import { mdxComponents } from '../components/mdxComponents'
 
 export default function LessonPage() {
   const { course = '', slug = '' } = useParams()
@@ -19,7 +20,7 @@ export default function LessonPage() {
         {lesson.week != null && <span className="badge">Week {lesson.week}</span>}
       </nav>
       <article>
-        <MDXProvider components={{}}>
+        <MDXProvider components={mdxComponents}>
           <Component />
         </MDXProvider>
       </article>
