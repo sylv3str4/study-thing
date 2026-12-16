@@ -1,0 +1,212 @@
+---
+title: Matrices and linear maps
+order: 6
+unit: Matrices
+week: 3
+---
+
+# Matrices and linear maps
+
+A matrix is a rectangular table of numbers, but its real job is to describe a linear map from an input space to an output space. This lesson covers how to multiply matrices (and the two ways to read every product), why every linear map is a matrix, and the special shapes that make matrices easy to work with.
+
+## Matrix basics
+
+A matrix $A\in\mathbb{R}^{m\times n}$ has $m$ rows and $n$ columns; its entry in row $i$, column $j$ is $a_{ij}$ (or $A(i,j)$). Column $j$ is the vector $a_j=(a_{1j},\dots,a_{mj})\in\mathbb{R}^m$, and row $i$ is the row vector $[a_{i1}\ \cdots\ a_{in}]$. The **transpose** $A^T\in\mathbb{R}^{n\times m}$ swaps rows and columns: $(A^T)_{ij}=a_{ji}$.
+
+Matrices of the same size can be added and scaled entry by entry, so $\mathbb{R}^{m\times n}$ is itself a vector space. Its dimension is $mn$: the basis is the $mn$ matrices $E_{ij}$ with a single $1$ in position $(i,j)$. "Flattening" a matrix into one long vector of length $mn$ makes this concrete.
+
+<Example title="A network incidence matrix">
+
+A directed graph with $m$ nodes and $n$ arcs is described by its $m\times n$ **incidence matrix**: column $j$ (arc $j$) has a $1$ in the row of the node where the arc starts, a $-1$ in the row where it ends, and zeros elsewhere. Every column sums to $0$, since each arc leaves one node and enters another. For nodes $1,2,3$ and arcs $1\to2$, $2\to3$:
+
+$$
+A=\begin{bmatrix}1&0\\-1&1\\0&-1\end{bmatrix}.
+$$
+
+If $x\in\mathbb{R}^n$ holds the flow on each arc, then $(Ax)_i$ is the net flow out of node $i$.
+
+</Example>
+
+## Matrix–vector products: two views
+
+For $A=[a_1\ \cdots\ a_n]\in\mathbb{R}^{m\times n}$ and $x\in\mathbb{R}^n$, the product $Ax\in\mathbb{R}^m$ can be read in two ways.
+
+**Column view.** $Ax$ is a linear combination of the columns, weighted by the entries of $x$:
+
+$$
+Ax=x_1a_1+x_2a_2+\dots+x_na_n .
+$$
+
+**Row view.** Entry $i$ of $Ax$ is the scalar product of row $i$ with $x$: $(Ax)_i=\sum_j a_{ij}x_j$.
+
+Multiplying on the left by a row vector works the same way: $z^TA$ is a combination of the *rows* of $A$, weighted by $z$.
+
+<Example title="Both views on one product">
+
+Let $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ and $x=(1,-1)$.
+
+Column view: $1\cdot(1,3)+(-1)\cdot(2,4)=(-1,-1)$.
+
+Row view: $(1\cdot1+2\cdot(-1),\ 3\cdot1+4\cdot(-1))=(-1,-1)$. Same answer, as it must be.
+
+</Example>
+
+<MatrixTransform matrix={[[1, 2], [3, 4]]} show={["columns"]} />
+
+Drag $x$ and watch $Ax$ being built as $x_1a_1+x_2a_2$: the two column vectors are the images of the unit vectors $e_1$ and $e_2$.
+
+## Matrix–matrix products
+
+If $A\in\mathbb{R}^{m\times n}$ and $B\in\mathbb{R}^{n\times p}$ (inner sizes agree), then $C=AB\in\mathbb{R}^{m\times p}$ has entries
+
+$$
+C(i,j)=\sum_{k=1}^{n}A(i,k)\,B(k,j).
+$$
+
+There are three useful ways to read this:
+
+- **Columns:** $AB=[Ab_1\ \cdots\ Ab_p]$; each column of $B$ is transformed by $A$.
+- **Rows:** row $i$ of $AB$ is (row $i$ of $A$) times $B$.
+- **Sum of dyads:** $AB=\sum_{k=1}^n a_k\beta_k^T$, where $a_k$ is column $k$ of $A$ and $\beta_k^T$ is row $k$ of $B$.
+
+The product is **not commutative**: in general $AB\neq BA$. The identity $I_n$ (ones on the diagonal, zeros elsewhere) satisfies $AI_n=A$ and $I_nB=B$. Transposes reverse the order:
+
+$$
+(AB)^T=B^TA^T .
+$$
+
+<Example title="Order matters">
+
+$$
+\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}0&1\\1&0\end{bmatrix}=\begin{bmatrix}2&1\\4&3\end{bmatrix},\qquad
+\begin{bmatrix}0&1\\1&0\end{bmatrix}\begin{bmatrix}1&2\\3&4\end{bmatrix}=\begin{bmatrix}3&4\\1&2\end{bmatrix}.
+$$
+
+Multiplying by the swap matrix on the right swaps the *columns*; on the left it swaps the *rows*.
+
+</Example>
+
+## Matrices as linear maps
+
+A map $f:\mathbb{R}^n\to\mathbb{R}^m$ is **linear** if $f(\alpha x+\beta z)=\alpha f(x)+\beta f(z)$ for all vectors $x,z$ and scalars $\alpha,\beta$. The key point: every linear map is a matrix product,
+
+$$
+f(x)=Ax,\qquad A=\big[f(e_1)\ \cdots\ f(e_n)\big].
+$$
+
+The reason is the column view: $x=\sum_jx_je_j$, so linearity gives $f(x)=\sum_jx_jf(e_j)$, which is exactly $Ax$ when the columns of $A$ are the images $f(e_j)$. An **affine** map adds a constant: $f(x)=Ax+b$.
+
+<Example title="Reading off the matrix of a map">
+
+Let $f(x)=(x_1+2x_2,\ 3x_1-x_2)$. Then $f(e_1)=(1,3)$ and $f(e_2)=(2,-1)$, so $A=\begin{bmatrix}1&2\\3&-1\end{bmatrix}$.
+
+</Example>
+
+<MatrixTransform matrix={[[1, 1], [0, 1]]} />
+
+Edit the entries and watch the unit square: its image is the parallelogram spanned by the two columns. A shear like this keeps the area the same.
+
+## Matrices with special structure
+
+- **Square:** as many rows as columns.
+- **Diagonal:** nonzero entries only on the diagonal. **Upper (lower) triangular:** zeros below (above) the diagonal.
+- **Block-structured:** built from smaller matrices, e.g. block diagonal.
+- **Symmetric:** square with $A=A^T$.
+- **Positive semidefinite:** symmetric and of the form $C=RR^T$ for some $R$.
+- **Orthonormal (orthogonal):** square $U$ whose columns are unit length and mutually orthogonal, i.e. $U^TU=I$. Such matrices keep scalar products, so they keep lengths and angles: $(Ux)^T(Uy)=x^TU^TUy=x^Ty$. Rotations and reflections are examples:
+
+$$
+\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix},\qquad
+\begin{bmatrix}\cos\theta&\sin\theta\\\sin\theta&-\cos\theta\end{bmatrix}.
+$$
+
+**Dyads and low rank.** A **dyad** (rank-one matrix, outer product) is $A=uv^T$, with entries $A(i,j)=u_iv_j$. All its columns are multiples of $u$ and all its rows are multiples of $v^T$. A rank-$k$ matrix can be written $A=UV^T=\sum_{l=1}^k u_lv_l^T$, a sum of $k$ dyads; when $k$ is small this stores $k(m+n)$ numbers instead of $mn$.
+
+<Example title="A dyad">
+
+$u=(1,2)$, $v=(3,-1,1)$:
+
+$$
+uv^T=\begin{bmatrix}3&-1&1\\6&-2&2\end{bmatrix}.
+$$
+
+The second row is twice the first; every column is a multiple of $(1,2)$.
+
+</Example>
+
+## Convolution and Toeplitz matrices
+
+For $a\in\mathbb{R}^n$ and $b\in\mathbb{R}^m$, the **convolution** $c=a*b\in\mathbb{R}^{n+m-1}$ has entries $c_k=\sum_{i+j=k+1}a_ib_j$. It is exactly polynomial multiplication: if $a$ and $b$ hold the coefficients of $p(x)=a_1+a_2x+\dots$ and $q(x)=b_1+b_2x+\dots$, then $c$ holds the coefficients of $p(x)q(x)$. This explains why $a*b=b*a$ and $(a*b)*c=a*(b*c)$.
+
+Convolution with a fixed $b$ is linear in $a$, so it is a matrix: $c=T(b)\,a$, where $T(b)$ is a **Toeplitz** matrix (constant along each diagonal) whose columns are shifted copies of $b$.
+
+<Example title="Convolution as polynomial product">
+
+$(1,0,-1)*(2,1,-1)$: $(1-x^2)(2+x-x^2)=2+x-3x^2-x^3+x^4$, so the result is $(2,1,-3,-1,1)$.
+
+With $b=(2,1,-1)$ and $n=3$,
+
+$$
+T(b)=\begin{bmatrix}2&0&0\\1&2&0\\-1&1&2\\0&-1&1\\0&0&-1\end{bmatrix},\qquad T(b)\begin{bmatrix}1\\0\\-1\end{bmatrix}=\begin{bmatrix}2\\1\\-3\\-1\\1\end{bmatrix}.
+$$
+
+</Example>
+
+## Problems
+
+<Problem id="linalg-06-1" type="matrix" answer="[2, 1; 4, 3]">
+Compute $\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}0&1\\1&0\end{bmatrix}$. Give the matrix as $[a, b; c, d]$.
+
+<Solution>
+Column view: the first column of the product is $A(0,1)=a_2=(2,4)$, the second is $A(1,0)=a_1=(1,3)$. So the product is $\begin{bmatrix}2&1\\4&3\end{bmatrix}$: the columns of $A$ are swapped.
+</Solution>
+</Problem>
+
+<Problem id="linalg-06-2" type="matrix" answer="[3, -1, 1; 6, -2, 2]">
+Compute the dyad $uv^T$ for $u=(1,2)$ and $v=(3,-1,1)$. Give the $2\times3$ matrix as $[a, b, c; d, e, f]$.
+
+<Solution>
+$(uv^T)_{ij}=u_iv_j$. Row 1 is $1\cdot v^T=(3,-1,1)$; row 2 is $2\cdot v^T=(6,-2,2)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-06-3" type="vector" answer="[1, 3, 2]">
+Compute the convolution $(1,2)*(1,1)$. Give $[c_1, c_2, c_3]$.
+
+<Solution>
+As polynomials, $(1+2x)(1+x)=1+3x+2x^2$, so $c=(1,3,2)$. Directly: $c_1=1\cdot1$, $c_2=1\cdot1+2\cdot1=3$, $c_3=2\cdot1=2$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-06-4" type="matrix" answer="[7, 3; 2, 1]">
+For $A=\begin{bmatrix}1&2\\0&1\end{bmatrix}$ and $B=\begin{bmatrix}1&0\\3&1\end{bmatrix}$, compute $(AB)^T$. Give $[a, b; c, d]$.
+
+<Solution>
+$AB=\begin{bmatrix}1+6&0+2\\0+3&0+1\end{bmatrix}=\begin{bmatrix}7&2\\3&1\end{bmatrix}$, so $(AB)^T=\begin{bmatrix}7&3\\2&1\end{bmatrix}$. Check with $B^TA^T=\begin{bmatrix}1&3\\0&1\end{bmatrix}\begin{bmatrix}1&0\\2&1\end{bmatrix}=\begin{bmatrix}7&3\\2&1\end{bmatrix}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-06-5" type="matrix" answer="[1, 2; 3, -1; 0, 1]">
+The map $f:\mathbb{R}^2\to\mathbb{R}^3$ is $f(x)=(x_1+2x_2,\ 3x_1-x_2,\ x_2)$. Find the matrix $A$ with $f(x)=Ax$. Give the $3\times2$ matrix as $[a, b; c, d; e, f]$.
+
+<Solution>
+The columns are the images of the unit vectors: $f(e_1)=(1,3,0)$ and $f(e_2)=(2,-1,1)$. So $A=\begin{bmatrix}1&2\\3&-1\\0&1\end{bmatrix}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-06-6" type="matrix" answer="[1, 0, 1; -1, 1, 0; 0, -1, -1]">
+A network has nodes $1,2,3$ and arcs (in this order) $1\to2$, $2\to3$, $1\to3$. Write its incidence matrix ($+1$ where an arc starts, $-1$ where it ends). Give the $3\times3$ matrix row by row as $[a, b, c; d, e, f; g, h, i]$.
+
+<Solution>
+Arc 1 ($1\to2$) gives column $(1,-1,0)$; arc 2 ($2\to3$) gives $(0,1,-1)$; arc 3 ($1\to3$) gives $(1,0,-1)$. Placing them as columns gives the rows $(1,0,1)$, $(-1,1,0)$, $(0,-1,-1)$. Each column sums to $0$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $Ax$ is a combination of the columns of $A$ (column view) or a list of row–vector scalar products (row view); $AB$ transforms each column of $B$.
+- Matrix multiplication is not commutative, and $(AB)^T=B^TA^T$.
+- Every linear map is $x\mapsto Ax$, where column $j$ of $A$ is the image of $e_j$.
+- Special structures (diagonal, triangular, symmetric, orthonormal, dyads/low rank, Toeplitz) make matrices cheaper to store and easier to reason about.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 17–20.

@@ -1,0 +1,157 @@
+---
+title: Range, rank and nullspace
+order: 8
+unit: Matrices
+week: 4
+---
+
+# Range, rank and nullspace
+
+Every matrix comes with two subspaces: the outputs it can reach (its range) and the inputs it sends to zero (its nullspace). The fundamental theorem of linear algebra says how these fit together, and it explains why so many problems can be shrunk to fewer variables.
+
+## Range and rank
+
+Let $A=[a_1\ \cdots\ a_n]\in\mathbb{R}^{m\times n}$. Every $Ax$ is a combination of the columns, so the set of all outputs is the span of the columns. This is the **range** (column space):
+
+$$
+\mathcal{R}(A)=\{Ax:\ x\in\mathbb{R}^n\}\subseteq\mathbb{R}^m .
+$$
+
+It is a subspace. Its dimension is the **rank** of $A$: the number of linearly independent columns. A key fact is that the rank also equals the number of independent *rows*, so
+
+$$
+\operatorname{rank}(A)=\operatorname{rank}(A^T)\le\min(m,n).
+$$
+
+<Example title="A rank-one matrix">
+
+$A=\begin{bmatrix}1&2&3\\2&4&6\end{bmatrix}$. Every column is a multiple of $(1,2)$, and row 2 is twice row 1. So $\mathcal{R}(A)=\operatorname{span}\{(1,2)\}$ and $\operatorname{rank}A=1$. Indeed $A=\begin{bmatrix}1\\2\end{bmatrix}\begin{bmatrix}1&2&3\end{bmatrix}$ is a dyad.
+
+</Example>
+
+## Nullspace
+
+The **nullspace** (kernel) is the set of inputs mapped to zero:
+
+$$
+\mathcal{N}(A)=\{x\in\mathbb{R}^n:\ Ax=0\}\subseteq\mathbb{R}^n .
+$$
+
+It is a subspace too. $\mathcal{N}(A)=\{0\}$ exactly when the columns are independent (full column rank). Read row by row, $Ax=0$ says $x$ is orthogonal to every row of $A$, that is, to every column of $A^T$. So
+
+$$
+\mathcal{N}(A)\perp\mathcal{R}(A^T):\qquad x\in\mathcal{N}(A),\ y\in\mathcal{R}(A^T)\ \Rightarrow\ x^Ty=0 .
+$$
+
+<Example title="Finding a nullspace">
+
+For $A=\begin{bmatrix}1&2\\2&4\end{bmatrix}$, $Ax=0$ reduces to the single equation $x_1+2x_2=0$ (the second row is twice the first). So $\mathcal{N}(A)=\operatorname{span}\{(-2,1)\}$. Check: $(-2,1)$ is orthogonal to the row $(1,2)$.
+
+</Example>
+
+## The fundamental theorem of linear algebra
+
+**Theorem.** For any $A\in\mathbb{R}^{m\times n}$, $\mathcal{N}(A)$ and $\mathcal{R}(A^T)$ are orthogonal complements in $\mathbb{R}^n$, and $\mathcal{R}(A)$ and $\mathcal{N}(A^T)$ are orthogonal complements in $\mathbb{R}^m$:
+
+$$
+\mathcal{N}(A)\oplus\mathcal{R}(A^T)=\mathbb{R}^n,\qquad \mathcal{R}(A)\oplus\mathcal{N}(A^T)=\mathbb{R}^m .
+$$
+
+So every input $x\in\mathbb{R}^n$ splits uniquely into two orthogonal pieces,
+
+$$
+x=A^T\xi+z,\qquad z\in\mathcal{N}(A),
+$$
+
+and every output $w\in\mathbb{R}^m$ splits as $w=A\varphi+\zeta$ with $\zeta\in\mathcal{N}(A^T)$. Counting dimensions in the first sum gives the **rank–nullity** relation:
+
+$$
+\dim\mathcal{N}(A)+\operatorname{rank}(A)=n .
+$$
+
+Only the $\mathcal{R}(A^T)$ part of $x$ matters for $Ax$, since $Az=0$: the map throws away the nullspace part and sends the rest one-to-one onto $\mathcal{R}(A)$.
+
+<Example title="Splitting a vector">
+
+Let $A=\begin{bmatrix}1&1\end{bmatrix}$ ($1\times2$). Then $\mathcal{R}(A^T)=\operatorname{span}\{(1,1)\}$ and $\mathcal{N}(A)=\operatorname{span}\{(1,-1)\}$. For $x=(3,1)$, the projection on $(1,1)$ is $\tfrac{4}{2}(1,1)=(2,2)$, so
+
+$$
+x=(2,2)+(1,-1),
+$$
+
+with $(2,2)\in\mathcal{R}(A^T)$ and $(1,-1)\in\mathcal{N}(A)$, orthogonal to each other.
+
+</Example>
+
+<MatrixTransform matrix={[[1, 2], [2, 4]]} show={["fundamental"]} />
+
+This matrix is singular, so the plane collapses onto a line. The sim draws the range (where everything lands) and the nullspace (what gets crushed to zero). Change an entry slightly to make it invertible and watch the rank jump to 2.
+
+## Application: the kernel trick (teaser)
+
+Many learning problems have the form $\min_w L(X^Tw)$, where $X\in\mathbb{R}^{n\times m}$ holds $m$ data points as columns; least squares uses $L(z)=\|z-y\|_2^2$. By the fundamental theorem, write $w=Xv+r$ with $X^Tr=0$. The $r$ part does not change $X^Tw$, so the problem becomes
+
+$$
+\min_v L(Kv),\qquad K=X^TX ,
+$$
+
+with only $m$ variables instead of $n$. When the number of features $n$ is much larger than the number of points $m$, this is a big saving. The matrix $K$ of scalar products between data points is called the **kernel** matrix.
+
+## Problems
+
+<Problem id="linalg-08-1" type="number" answer="1">
+Find the rank of $A=\begin{bmatrix}1&2&3\\2&4&6\end{bmatrix}$.
+
+<Solution>
+Row 2 is $2\times$ row 1, and every column is a multiple of $(1,2)$. One independent column, so $\operatorname{rank}A=1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-08-2" type="vector" answer="[-2, 1]">
+Find a basis vector for $\mathcal{N}(A)$ with $A=\begin{bmatrix}1&2\\2&4\end{bmatrix}$. Scale it so its second entry is $1$ and give $[x_1, x_2]$.
+
+<Solution>
+Both rows say $x_1+2x_2=0$. With $x_2=1$, $x_1=-2$. Check: $A(-2,1)=(0,0)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-08-3" type="number" answer="2">
+Find the rank of $A=\begin{bmatrix}1&0&1\\0&1&1\\1&1&2\end{bmatrix}$.
+
+<Solution>
+Row 3 = row 1 + row 2, so the rank is at most 2. Rows 1 and 2 are not multiples of each other, so the rank is exactly 2. (Equivalently, column 3 = column 1 + column 2 and $\det A=0$.)
+</Solution>
+</Problem>
+
+<Problem id="linalg-08-4" type="number" answer="3">
+A matrix $A\in\mathbb{R}^{3\times5}$ has rank $2$. What is $\dim\mathcal{N}(A)$?
+
+<Solution>
+By the fundamental theorem, $\dim\mathcal{N}(A)+\operatorname{rank}A=n=5$, so $\dim\mathcal{N}(A)=5-2=3$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-08-5" type="vector" answer="[1, -1]">
+Let $A=\begin{bmatrix}1&1\end{bmatrix}$ and $x=(3,1)$. Write $x=A^T\xi+z$ with $z\in\mathcal{N}(A)$. Give $z$ as $[z_1, z_2]$.
+
+<Solution>
+$\mathcal{R}(A^T)=\operatorname{span}\{(1,1)\}$. The projection of $x$ on it is $\frac{x^T(1,1)}{2}(1,1)=2(1,1)=(2,2)$, so $\xi=2$ and $z=x-(2,2)=(1,-1)$. Check: $Az=0$ and $z^T(2,2)=0$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-08-6" type="self">
+Prove that $\mathcal{N}(A)\perp\mathcal{R}(A^T)$: if $Ax=0$ and $y=A^T\xi$, then $x^Ty=0$. Deduce that if $A$ has full column rank, $\mathcal{N}(A)=\{0\}$.
+
+<Solution>
+$x^Ty=x^TA^T\xi=(Ax)^T\xi=0^T\xi=0$. For the second part: if the columns $a_j$ are independent, then $Ax=\sum_jx_ja_j=0$ forces every $x_j=0$, which is the definition of independence. So the only vector in $\mathcal{N}(A)$ is $0$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $\mathcal{R}(A)$ is the span of the columns; its dimension is the rank, which equals the number of independent rows too.
+- $\mathcal{N}(A)$ is everything $A$ sends to zero; it is orthogonal to every row of $A$.
+- Fundamental theorem: $\mathcal{N}(A)\oplus\mathcal{R}(A^T)=\mathbb{R}^n$ and $\mathcal{R}(A)\oplus\mathcal{N}(A^T)=\mathbb{R}^m$, so $\dim\mathcal{N}(A)+\operatorname{rank}A=n$.
+- Only the $\mathcal{R}(A^T)$ part of an input affects $Ax$; this is what lets kernel methods work with $m$ instead of $n$ variables.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 21–22.

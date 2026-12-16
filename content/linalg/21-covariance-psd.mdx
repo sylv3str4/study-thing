@@ -1,0 +1,193 @@
+---
+title: Covariance and PSD matrices
+order: 21
+unit: Eigenvalues of square matrices
+week: 10
+---
+
+# Covariance and PSD matrices
+
+This lesson looks more closely at positive semi-definite matrices: how to take their square root, how they describe ellipsoids, and how to test a block matrix with a Schur complement. It ends with the covariance matrix and a first look at PCA: the direction of largest variance is the top eigenvector of the covariance.
+
+## Positive semi-definite and definite matrices
+
+A symmetric $A\in\mathbb{S}^n$ is **positive semi-definite**, written $A\succeq0$, if $x^\top Ax\ge0$ for all $x$. It is **positive definite**, written $A\succ0$, if $x^\top Ax>0$ for all $x\neq0$. Negative (semi-)definite means $-A$ is positive (semi-)definite.
+
+By the spectral theorem $x^\top Ax=\sum_i\lambda_i(u_i^\top x)^2$, so
+
+$$
+A\succeq0\iff\lambda_i(A)\ge0\ \ \forall i,\qquad A\succ0\iff\lambda_i(A)>0\ \ \forall i .
+$$
+
+A PSD matrix is positive definite exactly when it is invertible, because then no eigenvalue is 0.
+
+**Gram matrices.** For any $A\in\mathbb{R}^{m\times n}$:
+
+1. $A^\top A\succeq0$ and $AA^\top\succeq0$, since $x^\top A^\top Ax=\|Ax\|^2\ge0$.
+2. $A^\top A\succ0$ iff $A$ has full column rank ($\operatorname{rank}A=n$).
+3. $AA^\top\succ0$ iff $A$ has full row rank ($\operatorname{rank}A=m$).
+
+This is why the normal equations $A^\top Ax=A^\top b$ of least squares have a unique solution when the columns of $A$ are independent.
+
+## Matrix square root and Cholesky
+
+Every $A\succeq0$ has a unique PSD **square root** $B=A^{1/2}$ with $B^2=A$. Build it from the spectral decomposition $A=U\Lambda U^\top$:
+
+$$
+A^{1/2}=U\Lambda^{1/2}U^\top,\qquad \Lambda^{1/2}=\operatorname{diag}(\sqrt{\lambda_1},\dots,\sqrt{\lambda_n}).
+$$
+
+Consequently $A\succeq0$ iff $A=B^\top B$ for some $B$, and $A\succ0$ iff $A=B^\top B$ for some *invertible* $B$. The **Cholesky decomposition** is the special choice $A=LL^\top$ with $L$ lower triangular and a positive diagonal. It is the fastest way to factor a positive definite matrix in practice.
+
+<Example title="Square root of [5,4;4,5]">
+
+Eigenvalues: $9$ with $u_1=\tfrac1{\sqrt2}(1,1)$ and $1$ with $u_2=\tfrac1{\sqrt2}(1,-1)$. So
+
+$$
+A^{1/2}=3\,u_1u_1^\top+1\,u_2u_2^\top=\frac32\begin{bmatrix}1&1\\1&1\end{bmatrix}+\frac12\begin{bmatrix}1&-1\\-1&1\end{bmatrix}=\begin{bmatrix}2&1\\1&2\end{bmatrix}.
+$$
+
+Check: $\begin{bmatrix}2&1\\1&2\end{bmatrix}^2=\begin{bmatrix}5&4\\4&5\end{bmatrix}$.
+
+</Example>
+
+## Positive definite matrices and ellipsoids
+
+For $P\succ0$, the set
+
+$$
+\mathcal E=\{x\in\mathbb{R}^n:\ x^\top P^{-1}x\le1\}
+$$
+
+is a bounded, full-dimensional **ellipsoid** centred at the origin. If $P=\sum_i\lambda_iu_iu_i^\top$, the semi-axes point along the eigenvectors $u_i$ and have lengths $\sqrt{\lambda_i}$. In coordinates $y=U^\top x$ the condition is $\sum_iy_i^2/\lambda_i\le1$. With a factorization $P^{-1}=A^\top A$ the same set is $\{x:\|Ax\|_2\le1\}$.
+
+Drag the input circle and compare: the unit circle maps to an ellipse whose axes are the eigen-directions, with half-lengths equal to the eigenvalues of this symmetric $2\times2$ matrix.
+
+<MatrixTransform matrix={[[3, 1], [1, 3]]} show={["eigen"]} />
+
+## Schur complements
+
+**Theorem.** Let $A\in\mathbb{S}^n$, $B\in\mathbb{S}^m$ with $B\succ0$, and $X\in\mathbb{R}^{n\times m}$. For
+
+$$
+M=\begin{bmatrix}A&X\\X^\top&B\end{bmatrix},\qquad S=A-XB^{-1}X^\top ,
+$$
+
+we have $M\succeq0\iff S\succeq0$, and $M\succ0\iff S\succ0$.
+
+**Why.** Fix $x$ and minimize the quadratic form over $y$:
+
+$$
+\min_y\ \begin{bmatrix}x\\y\end{bmatrix}^\top M\begin{bmatrix}x\\y\end{bmatrix}=x^\top Ax+2x^\top Xy+y^\top By .
+$$
+
+The minimizer is $y=-B^{-1}X^\top x$ and the minimum is $x^\top Sx$. So the form is nonnegative everywhere iff $x^\top Sx\ge0$ for every $x$. Geometrically, $S$ describes the projection of the ellipsoid defined by $M$ onto the $x$-coordinates.
+
+<Example title="When is [a,1;1,2] PSD?">
+
+Here $B=2\succ0$, $X=1$, so $S=a-1\cdot\tfrac12\cdot1=a-\tfrac12$. The matrix is PSD iff $a\ge\tfrac12$, and positive definite iff $a>\tfrac12$.
+
+</Example>
+
+## The covariance matrix and SVD
+
+Put the $m$ data points as **columns** of $X\in\mathbb{R}^{n\times m}$, subtract the mean $\hat x$ from each column and call the centred matrix $X_c$. Then
+
+$$
+C=\frac1m\sum_{i=1}^m(x_i-\hat x)(x_i-\hat x)^\top=\frac1mX_cX_c^\top .
+$$
+
+If $X_c=U\tilde SV^\top$ is an SVD, then $C=U\Lambda U^\top$ with $\Lambda=\frac1m\operatorname{diag}(\sigma_1^2,\dots,\sigma_r^2,0,\dots,0)$. So **the left singular vectors of the centred data are the eigenvectors of the covariance**, and $\lambda_i=\sigma_i^2/m$.
+
+<Example title="A 4-point covariance">
+
+Points $(1,1),(-1,-1),(2,0),(-2,0)$ have mean $0$. Then
+
+$$
+C=\frac14\left[\begin{bmatrix}1&1\\1&1\end{bmatrix}+\begin{bmatrix}1&1\\1&1\end{bmatrix}+\begin{bmatrix}4&0\\0&0\end{bmatrix}+\begin{bmatrix}4&0\\0&0\end{bmatrix}\right]=\begin{bmatrix}5/2&1/2\\1/2&1/2\end{bmatrix}.
+$$
+
+</Example>
+
+## Direction of maximal variance
+
+Project every point onto the line $\hat x+tu$ with $\|u\|_2=1$. The coordinates along the line are $t_i=u^\top(x_i-\hat x)$, and their variance is
+
+$$
+\frac1m\sum_i\big(u^\top(x_i-\hat x)\big)^2=u^\top Cu .
+$$
+
+So the direction of **maximal variance** solves $\max\{u^\top Cu:\|u\|_2=1\}$. By the Rayleigh quotient theorem the answer is $u=u_1$, the top eigenvector of $C$, and the maximum variance is $\lambda_1$.
+
+Rotate the line and watch the projected variance; it peaks when the line lines up with the top eigenvector. Then switch on the outlier to see how much one point can move it.
+
+<PCACloud />
+
+**Two other views give the same line.**
+
+- *Minimum distance.* The squared distance from the points to the line is $\sum_i\|x_c^{(i)}\|^2-\sum_i(u^\top x_c^{(i)})^2=\|X_c\|_F^2-m\,u^\top Cu$. Minimizing the distance is the same as maximizing the variance.
+- *Rank-one approximation.* The best rank-one approximation $\sigma uv^\top$ of $X_c$ in Frobenius norm uses $u=u_1$, the top left singular vector of $X_c$.
+
+All three problems are solved by the same vector $u_1$. This is the starting point of PCA.
+
+## Problems
+
+<Problem id="linalg-21-1" type="matrix" answer="[5/2, 1/2; 1/2, 1/2]">
+Compute the sample covariance $C=\frac1m\sum_i(x_i-\hat x)(x_i-\hat x)^\top$ of the four points $(1,1)$, $(-1,-1)$, $(2,0)$, $(-2,0)$. Give $[a, b; c, d]$.
+
+<Solution>
+The mean is $(0,0)$. Summing $x_ix_i^\top$ gives $\begin{bmatrix}10&2\\2&2\end{bmatrix}$; dividing by $m=4$ gives $\begin{bmatrix}5/2&1/2\\1/2&1/2\end{bmatrix}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-21-2" type="vector" answer="[3, 2]">
+The ellipsoid $\mathcal E=\{x:x^\top P^{-1}x\le1\}$ has $P=\begin{bmatrix}13/2&5/2\\5/2&13/2\end{bmatrix}$. Give the semi-axis lengths in descending order, $[\ell_1,\ell_2]$.
+
+<Solution>
+The eigenvalues of $P$ are $\tfrac{13}2\pm\tfrac52$, that is $9$ (along $(1,1)$) and $4$ (along $(1,-1)$). The semi-axes have lengths $\sqrt9=3$ and $\sqrt4=2$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-21-3" type="number" answer="1/2">
+Find the smallest $a$ for which $M=\begin{bmatrix}a&1\\1&2\end{bmatrix}$ is positive semi-definite. Give a number.
+
+<Solution>
+$B=2\succ0$, so $M\succeq0$ iff the Schur complement $a-\tfrac12\ge0$. The smallest value is $a=\tfrac12$. Check: then $\det M=1-1=0$ and the trace is positive, so the eigenvalues are $0$ and $\tfrac52$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-21-4" type="matrix" answer="[2, 1; 1, 2]">
+Find the PSD square root of $A=\begin{bmatrix}5&4\\4&5\end{bmatrix}$. Give $[a, b; c, d]$.
+
+<Solution>
+$A=9u_1u_1^\top+1u_2u_2^\top$ with $u_{1,2}=\tfrac1{\sqrt2}(1,\pm1)$. So $A^{1/2}=3u_1u_1^\top+u_2u_2^\top=\begin{bmatrix}2&1\\1&2\end{bmatrix}$. Squaring it gives back $A$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-21-5" type="matrix" answer="[2, 0; 1, 2]">
+Find the Cholesky factor $L$ (lower triangular, positive diagonal) with $LL^\top=\begin{bmatrix}4&2\\2&5\end{bmatrix}$. Give $[a, b; c, d]$.
+
+<Solution>
+With $L=\begin{bmatrix}l_{11}&0\\l_{21}&l_{22}\end{bmatrix}$: $l_{11}^2=4$ so $l_{11}=2$; $l_{21}l_{11}=2$ so $l_{21}=1$; $l_{21}^2+l_{22}^2=5$ so $l_{22}=2$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-21-6" type="self">
+(SVD and Symmetric Matrices Exercises #3) For data $x^{(1)},\dots,x^{(m)}\in\mathbb{R}^n$, suppose that for every unit direction $w$, the projections $t_i(w)=\arg\min_t\|tw-x^{(i)}\|_2$ have a mean $\bar t$ and variance $\sigma^2$ that do not depend on $w$. Show (a) $t_i(w)=w^\top x^{(i)}$, (b) the sample mean $\hat x$ is $0$, and (c) $C=\sigma^2I_n$.
+
+<Solution>
+(a) $\|tw-x\|^2=t^2-2t\,w^\top x+\|x\|^2$ is minimized at $t=w^\top x$.
+
+(b) The mean of the projections is $w^\top\hat x=\bar t$ for every unit $w$. Using $w$ and $-w$ gives $\bar t=-\bar t$, so $\bar t=0$ and $w^\top\hat x=0$ for all $w$, hence $\hat x=0$.
+
+(c) The variance of the projections is $w^\top Cw=\sigma^2$ for every unit $w$. By the Rayleigh quotient theorem $\lambda_{\max}(C)=\max_{\|w\|=1}w^\top Cw=\sigma^2$ and $\lambda_{\min}(C)=\sigma^2$. All eigenvalues equal $\sigma^2$, so $C=U(\sigma^2I)U^\top=\sigma^2I$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $A\succeq0\iff$ all $\lambda_i\ge0$; $A\succ0\iff$ all $\lambda_i>0\iff$ PSD and invertible. $A^\top A$ is always PSD.
+- Square root $A^{1/2}=U\Lambda^{1/2}U^\top$; Cholesky $A=LL^\top$ for $A\succ0$.
+- $\{x:x^\top P^{-1}x\le1\}$ is an ellipsoid with axes $u_i$ and half-lengths $\sqrt{\lambda_i}$.
+- Schur: with $B\succ0$, $\begin{bmatrix}A&X\\X^\top&B\end{bmatrix}\succeq0\iff A-XB^{-1}X^\top\succeq0$.
+- The variance along $u$ is $u^\top Cu$. It is maximal at the top eigenvector of $C$, which is the top left singular vector of the centred data.

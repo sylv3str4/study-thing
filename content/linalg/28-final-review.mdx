@@ -1,0 +1,172 @@
+---
+title: Final review
+order: 28
+unit: Low-rank approximation and PCA
+week: 14
+---
+
+# Final review
+
+This is a mock final for the second half of the course, built from the Week 14 exercise sets and the SVD problems of Homework 2. It is weighted roughly like the exam: SVD and low-rank about 35%, PCA and covariance about 30%, symmetric and PSD matrices about 20%, general eigenvalues and dynamics about 15%. Three problems appear in **both** the homework and the exercise sets, so expect them on the exam: SVD of a matrix with orthogonal columns, the singular values of $\begin{bmatrix}A\\\lambda I\end{bmatrix}$, and the orthogonal Procrustes problem.
+
+## The toolkit on one page
+
+| Tool | Statement | Use it for |
+|---|---|---|
+| Spectral theorem | $A=A^\top\Rightarrow A=U\Lambda U^\top$, $U$ orthogonal, $\lambda_i$ real | symmetric, covariance, Laplacian |
+| PSD | $A\succeq0\iff\lambda_i\ge0\iff A=RR^\top$ | variances, Gram matrices |
+| Rayleigh | $\max_{\|x\|=1}x^\top Ax=\lambda_{\max}$ | max-variance direction |
+| SVD | $A=\sum_i\sigma_iu_iv_i^\top$; $\sigma_i^2=\lambda_i(A^\top A)$, $u_i=Av_i/\sigma_i$ | rank, norms, solving $Ax=y$ |
+| Eckart–Young | $A_k=\sum_{i\le k}\sigma_iu_iv_i^\top$, $\|A-A_k\|_F^2=\sum_{i>k}\sigma_i^2$ | compression, rank-$k$ models |
+| PCA | SVD of the centred data; explained $=\sum_{i\le k}\lambda_i/\sum\lambda_i$ | scores, reconstruction |
+| Dynamics | stable iff $|\lambda_i|\lt1$ (discrete) or $\operatorname{Re}\lambda_i\lt0$ (continuous) | Leslie, Markov, control |
+
+**Exam habits.**
+
+- To find singular values by hand, compute the smaller of $A^\top A$ and $AA^\top$.
+- For a symmetric PSD matrix, the SVD *is* the eigen-decomposition. For a symmetric matrix with negative eigenvalues, $\sigma_i=|\lambda_i|$ and the sign goes into $u_i$.
+- Watch the data convention: points as columns with $\frac1m$, or as rows with $\frac1{m-1}$.
+- Tied singular values ($\sigma_k=\sigma_{k+1}$) mean the best rank-$k$ approximation is not unique.
+
+Drag the circle to warm up: the SVD stages show $V^\top$, then $\Sigma$, then $U$.
+
+<MatrixTransform matrix={[[3, 1], [1, 3]]} show={["svd", "eigen"]} />
+
+## SVD and low rank (about 35%)
+
+<Problem id="linalg-28-1" type="self">
+(Homework 2 #11, SVD and Symmetric Matrices Exercises #6) Let $A=[a_1,\dots,a_n]\in\mathbb{R}^{m\times n}$, $m\ge n$, have mutually orthogonal nonzero columns. (a) Show that $u_i=a_i/\|a_i\|_2$ are orthonormal. (b) Extend them to an orthonormal basis of $\mathbb{R}^m$. (c) Write an SVD $A=U\Sigma V^\top$ explicitly.
+
+<Solution>
+(a) $u_i^\top u_j=\dfrac{a_i^\top a_j}{\|a_i\|\|a_j\|}=0$ for $i\neq j$, and $\|u_i\|=1$.
+
+(b) Gram–Schmidt applied to $u_1,\dots,u_n,e_1,\dots,e_m$, dropping vectors that become 0, gives orthonormal $u_{n+1},\dots,u_m$.
+
+(c) $A=\sum_{i=1}^n\|a_i\|_2\,u_ie_i^\top$. So with $U=[u_1,\dots,u_m]$, $\Sigma=\begin{bmatrix}\operatorname{diag}(\|a_1\|,\dots,\|a_n\|)\\0\end{bmatrix}$ and $V=I_n$ we have $A=U\Sigma V^\top$. To list the singular values in decreasing order, sort the columns by norm, permuting the columns of $V=I$ in the same way.
+</Solution>
+</Problem>
+
+<Problem id="linalg-28-2" type="self">
+(Homework 2 #12, Exercises #7) Let $A\in\mathbb{R}^{m\times n}$ have SVD $A=U\Sigma V^\top$ with singular values $\sigma_1,\dots,\sigma_n$, let $\lambda>0$, and let $\tilde A=\begin{bmatrix}A\\\lambda I_n\end{bmatrix}$. (a) Show that the singular values of $\tilde A$ are $\sqrt{\sigma_i^2+\lambda^2}$. (b) Give an SVD of $\tilde A$. (c) Why does this help regularized least squares? (d) If $A$ has singular values $4$ and $1$ and $\lambda=3$, what are the singular values of $\tilde A$?
+
+<Solution>
+(a) $\tilde A^\top\tilde A=A^\top A+\lambda^2I=V(\Sigma^\top\Sigma+\lambda^2I)V^\top$. This is an eigen-decomposition with eigenvalues $\sigma_i^2+\lambda^2$, so $\tilde\sigma_i=\sqrt{\sigma_i^2+\lambda^2}$.
+
+(b) Take $\tilde V=V$, $\tilde\Sigma=\operatorname{diag}(\tilde\sigma_i)$ and left vectors $\tilde u_i=\tilde Av_i/\tilde\sigma_i=\dfrac1{\tilde\sigma_i}\begin{bmatrix}\sigma_iu_i\\\lambda v_i\end{bmatrix}$. These are orthonormal because $\tilde u_i^\top\tilde u_j=\dfrac{\sigma_i\sigma_j\delta_{ij}+\lambda^2\delta_{ij}}{\tilde\sigma_i\tilde\sigma_j}=\delta_{ij}$. Completing them to an orthonormal basis of $\mathbb{R}^{m+n}$ gives the full SVD.
+
+(c) Minimizing $\|\tilde Ax-\tilde y\|^2$ with $\tilde y=(y,0)$ is exactly Tikhonov regularization $\|Ax-y\|^2+\lambda^2\|x\|^2$. Every singular value of $\tilde A$ is at least $\lambda$, so $\tilde A$ has full column rank, and the condition number $\sqrt{\sigma_1^2+\lambda^2}/\sqrt{\sigma_n^2+\lambda^2}$ stays bounded even when $\sigma_n\to0$. Small singular values can no longer blow up the solution.
+
+(d) $\sqrt{16+9}=5$ and $\sqrt{1+9}=\sqrt{10}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-28-3" type="self">
+(Homework 2 #15, Exercises #9) Given point sets $X=[x_1,\dots,x_m]$ and $Y=[y_1,\dots,y_m]$, find an orthogonal $R$ and a vector $r$ minimizing $\sum_i\|Rx_i+r-y_i\|_2^2$. (a) Find the optimal $r$ for fixed $R$. (b) Reduce the problem to centred data. (c) Show that it becomes $\max\operatorname{trace}(RZ)$ for some $Z$. (d) Show that $R=VU^\top$ is optimal, where $Z=USV^\top$.
+
+<Solution>
+(a) Setting the gradient in $r$ to zero gives $\sum_i(Rx_i+r-y_i)=0$, so $r=\bar y-R\bar x$: the centroids are matched.
+
+(b) Substituting, $Rx_i+r-y_i=R\tilde x_i-\tilde y_i$ with $\tilde x_i=x_i-\bar x$ and $\tilde y_i=y_i-\bar y$. The problem becomes $\min_R\|R\tilde X-\tilde Y\|_F^2$ subject to $R^\top R=I$.
+
+(c) $\|R\tilde X-\tilde Y\|_F^2=\|\tilde X\|_F^2-2\operatorname{trace}(\tilde Y^\top R\tilde X)+\|\tilde Y\|_F^2$, because $\|R\tilde X\|_F=\|\tilde X\|_F$. The only term that depends on $R$ is $\operatorname{trace}(\tilde Y^\top R\tilde X)=\operatorname{trace}(R\tilde X\tilde Y^\top)$. So we maximize $\operatorname{trace}(RZ)$ with $Z=\tilde X\tilde Y^\top$.
+
+(d) With $Z=USV^\top$, $\operatorname{trace}(RUSV^\top)=\operatorname{trace}(V^\top RU\,S)=\operatorname{trace}(WS)$, where $W=V^\top RU$ is orthogonal. Its entries satisfy $|W_{ii}|\le1$, so $\operatorname{trace}(WS)=\sum_iW_{ii}\sigma_i\le\sum_i\sigma_i$, with equality at $W=I$, that is $R=VU^\top$. If a proper rotation is required ($\det R=1$) and $\det(VU^\top)=-1$, flip the sign of the last column of $V$.
+
+Application: aligning two 3-D scans of the same object (robotics, medical imaging), or matching landmarks between photos.
+</Solution>
+</Problem>
+
+<Problem id="linalg-28-4" type="vector" answer="[4, 2, 0, 0]">
+(PCA and Low-rank Exercises #13) Let $A=\begin{bmatrix}2&2&0&0\\2&2&0&0\\0&0&1&-1\\0&0&-1&1\end{bmatrix}$. Give its singular values in descending order, $[\sigma_1,\dots,\sigma_4]$. Is the best rank-1 approximation unique?
+
+<Solution>
+$A$ is symmetric with two blocks. $\begin{bmatrix}2&2\\2&2\end{bmatrix}$ has eigenvalues $4,0$, and $\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$ has $2,0$. All are $\ge0$, so $\sigma=[4,2,0,0]$.
+
+**Correction to the exercise's premise.** The exercise describes the two structures as having "comparable strength" and asks for all best rank-1 approximations. But $\sigma_1=4>\sigma_2=2$, so the best rank-1 approximation is **unique**: $A_1=4u_1u_1^\top$ with $u_1=\tfrac1{\sqrt2}(1,1,0,0)$, which is the first block alone, with error $\|A-A_1\|_F=2$. Non-uniqueness would require $\sigma_1=\sigma_2$, for example if the second block were $\begin{bmatrix}2&-2\\-2&2\end{bmatrix}$.
+</Solution>
+</Problem>
+
+## PCA and covariance (about 30%)
+
+Exercises #12: four assets with return covariance
+$$
+\Sigma=\begin{bmatrix}5&2&2&0\\2&5&2&0\\2&2&5&0\\0&0&0&2\end{bmatrix}.
+$$
+
+<Problem id="linalg-28-5" type="vector" answer="[9, 3, 3, 2]">
+(Exercises #12a) Find all eigenvalues of $\Sigma$ in descending order, $[\lambda_1,\dots,\lambda_4]$.
+
+<Solution>
+The top block is $3I+2\mathbf 1\mathbf 1^\top$. On $\mathbf 1=(1,1,1)$ it gives $3+2\cdot3=9$; on the two-dimensional space orthogonal to $\mathbf 1$ it gives $3$. The fourth asset adds $2$. So $\lambda=[9,3,3,2]$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-28-6" type="number" answer="9/17">
+(Exercises #12c) What fraction of the total risk does the first principal component explain? Give a fraction.
+
+<Solution>
+$\operatorname{trace}\Sigma=17=9+3+3+2$. PC1, with direction $\tfrac1{\sqrt3}(1,1,1,0)$, explains $9/17\approx53\%$. It is the common industry factor of the first three assets.
+</Solution>
+</Problem>
+
+<Problem id="linalg-28-7" type="number" answer="3">
+(Exercises #12e) Compute the variance of the portfolio $w=(1/3,1/3,1/3,0)$. Give a number. Check it through the PCA decomposition.
+
+<Solution>
+Directly: $w^\top\Sigma w=\tfrac19(\text{sum of the top }3\times3\text{ block})=\tfrac{15+12}9=3$.
+
+Via PCA: $w=\tfrac1{\sqrt3}u_1$, so $w$ has no exposure to the other components, and $w^\top\Sigma w=\lambda_1(u_1^\top w)^2=9\cdot\tfrac13=3$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-28-8" type="self">
+(SVD and Symmetric Matrices Exercises #8) Find the hyperplane $\{x:c^\top x=b\}$, with $\|c\|_2=1$, minimizing the sum of squared distances to points $d_1,\dots,d_m$. Show that $\operatorname{dist}(d,H)=|c^\top d-b|$, that the optimal $b$ is $c^\top\bar d$, and explain how to get $c$ from an SVD.
+
+<Solution>
+The closest point of $H$ to $d$ is $d-(c^\top d-b)c$, so the distance is $|c^\top d-b|$ (using $\|c\|=1$). The objective is $\sum_i(c^\top d_i-b)^2$; its derivative in $b$ is zero at $b=c^\top\bar d$. Substituting gives $\sum_i(c^\top\tilde d_i)^2=c^\top\tilde D\tilde D^\top c$ with centred data $\tilde D$. By Rayleigh, the minimum over unit $c$ is reached at the eigenvector of the **smallest** eigenvalue of $\tilde D\tilde D^\top$, that is the last left singular vector $u_n$ of $\tilde D$. The best hyperplane is orthogonal to the least-variance direction: it contains the first $n-1$ principal directions.
+</Solution>
+</Problem>
+
+## Symmetric and PSD matrices (about 20%)
+
+<Problem id="linalg-28-9" type="vector" answer="[1+1/sqrt(2), 1/sqrt(2)-1]">
+(Exercises #1, numeric case) In $\mathbb{R}^2$ take $p=(1,0)$ and $q=\tfrac1{\sqrt2}(1,1)$. Give the eigenvalues of $A=pq^\top+qp^\top$ in descending order, $[\lambda_1,\lambda_2]$. Is $A$ PSD?
+
+<Solution>
+$c=p^\top q=\tfrac1{\sqrt2}$. From the general result the eigenvalues are $1+c$ (eigenvector $p+q$) and $c-1$ (eigenvector $p-q$), so $[1+\tfrac1{\sqrt2},\ \tfrac1{\sqrt2}-1]\approx[1.707,-0.293]$. Check: $A=\begin{bmatrix}\sqrt2&1/\sqrt2\\1/\sqrt2&0\end{bmatrix}$ has trace $\sqrt2$ and determinant $-\tfrac12$, as $(1+c)(c-1)=c^2-1=-\tfrac12$. One eigenvalue is negative, so $A$ is not PSD.
+</Solution>
+</Problem>
+
+<Problem id="linalg-28-10" type="vector" answer="[3, 1, 0]">
+(Exercises #4, on a path graph) The graph $1-2-3$ has Laplacian $L_{ii}=\deg(i)$ and $L_{ij}=-1$ for each edge. Give the eigenvalues of $L$ in descending order. Why is $0$ always an eigenvalue?
+
+<Solution>
+$L=\begin{bmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{bmatrix}$. Its eigenvectors are $\mathbf 1$ (eigenvalue 0), $(1,0,-1)$ (eigenvalue 1) and $(1,-2,1)$ (eigenvalue 3), so $\lambda=[3,1,0]$. In general $u^\top Lu=\sum_{\text{edges }(i,j)}(u_i-u_j)^2\ge0$, so $L\succeq0$, and $L\mathbf 1=0$ because every row sums to 0. If the graph is connected, $u^\top Lu=0$ forces all $u_i$ to be equal, so the eigenvalue 0 is simple.
+</Solution>
+</Problem>
+
+## General eigenvalues and dynamics (about 15%)
+
+<Problem id="linalg-28-11" type="vector" answer="[0.9, 0.4]">
+Find the eigenvalues of $A=\begin{bmatrix}0.6&0.3\\0.2&0.7\end{bmatrix}$ in descending order. Is $x(t+1)=Ax(t)$ stable?
+
+<Solution>
+$\operatorname{trace}A=1.3$ and $\det A=0.42-0.06=0.36$, so $\lambda^2-1.3\lambda+0.36=0$ gives $\lambda=\tfrac{1.3\pm0.5}2$, that is $[0.9,0.4]$. Since $\rho(A)=0.9\lt1$, the system is stable and decays like $0.9^t$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-28-12" type="vector" answer="[-1, -2]">
+The system $\dot x=Ax$ has $A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}$, the companion matrix of $s^2+3s+2$. Give its eigenvalues in descending order. Is it stable?
+
+<Solution>
+$\det(sI-A)=s^2+3s+2=(s+1)(s+2)$, so the eigenvalues are $[-1,-2]$. Both real parts are negative, so the system is asymptotically stable.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- The three repeated items: orthogonal columns ($V=I$, $\sigma_i=\|a_i\|$), $[A;\lambda I]$ ($\tilde\sigma_i=\sqrt{\sigma_i^2+\lambda^2}$), Procrustes ($R=VU^\top$ from the SVD of $\tilde X\tilde Y^\top$).
+- Eckart–Young gives both the best rank-$k$ matrix and its error. Ties in $\sigma$ mean non-uniqueness.
+- PCA: eigenvalues of the covariance give the explained risk or variance; portfolio variance is $\sum_i\lambda_i(u_i^\top w)^2$.
+- Symmetric and PSD: use the spectral theorem and $u^\top Au\ge0$; Laplacians and covariances are PSD.
+- Dynamics: the eigenvalues decide stability, using $|\lambda|$ in discrete time and $\operatorname{Re}\lambda$ in continuous time.

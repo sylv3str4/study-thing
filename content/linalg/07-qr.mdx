@@ -1,0 +1,159 @@
+---
+title: QR decomposition
+order: 7
+unit: Matrices
+week: 4
+---
+
+# QR decomposition
+
+The QR decomposition writes a matrix as $A=QR$, with $Q$ having orthonormal columns and $R$ upper triangular. It is nothing more than Gram–Schmidt applied to the columns of $A$ and recorded in matrix form, and it turns a linear system into a triangular one that can be solved by back-substitution.
+
+## Gram–Schmidt in matrix form
+
+Let $A=[a_1\ \cdots\ a_n]\in\mathbb{R}^{m\times n}$ have linearly independent columns (full column rank, so $N(A)=\{0\}$). Gram–Schmidt produces orthonormal $q_1,\dots,q_n$. At step $i$ it subtracts from $a_i$ its projections on the earlier $q$'s and normalizes what is left, $\tilde q_i$. Turned around, this says
+
+$$
+a_i=(a_i^Tq_1)q_1+\dots+(a_i^Tq_{i-1})q_{i-1}+\|\tilde q_i\|_2\,q_i .
+$$
+
+So each $a_i$ is a combination of $q_1,\dots,q_i$ only. Name the coefficients
+
+$$
+r_{ki}=a_i^Tq_k\ (k\lt i),\qquad r_{ii}=\|\tilde q_i\|_2,\qquad r_{ki}=0\ (k>i),
+$$
+
+and collect them in an upper-triangular matrix. Column by column, $a_i=Qr_i$, that is:
+
+$$
+A=QR,\qquad Q=[q_1\ \cdots\ q_n],\qquad R=\begin{bmatrix}r_{11}&r_{12}&\cdots&r_{1n}\\0&r_{22}&\cdots&r_{2n}\\\vdots&&\ddots&\vdots\\0&\cdots&0&r_{nn}\end{bmatrix}.
+$$
+
+Here $Q$ is $m\times n$ with $Q^TQ=I_n$, and $R$ is $n\times n$ upper triangular with positive diagonal (so it is invertible).
+
+<Example title="QR of a 2×2 matrix">
+
+Take $A=\begin{bmatrix}3&0\\4&5\end{bmatrix}$, so $a_1=(3,4)$ and $a_2=(0,5)$.
+
+1. $r_{11}=\|a_1\|_2=5$ and $q_1=(0.6,0.8)$.
+2. $r_{12}=a_2^Tq_1=0+4=4$. Subtract: $\tilde q_2=a_2-4q_1=(0,5)-(2.4,3.2)=(-2.4,1.8)$.
+3. $r_{22}=\|\tilde q_2\|_2=\sqrt{5.76+3.24}=3$ and $q_2=(-0.8,0.6)$.
+
+$$
+Q=\begin{bmatrix}0.6&-0.8\\0.8&0.6\end{bmatrix},\qquad R=\begin{bmatrix}5&4\\0&3\end{bmatrix}.
+$$
+
+Check: $QR=\begin{bmatrix}3&2.4-2.4\\4&3.2+1.8\end{bmatrix}=A$.
+
+</Example>
+
+<GramSchmidt a1={[3, 4]} a2={[0, 5]} />
+
+Step through project, subtract and normalize, and watch the entries of $R$ appear: $r_{12}$ is the length of the projection of $a_2$ on $q_1$, and $r_{22}$ is the length of what is left.
+
+<Example title="The lecture's 3×3 example">
+
+For $A=\begin{bmatrix}1&2&7\\3&4&8\\5&6&1\end{bmatrix}$, Gram–Schmidt gives $r_{11}=\sqrt{35}\approx5.916$, $r_{22}\approx0.828$, $r_{33}\approx3.266$. The slides show the same numbers with some minus signs, because software such as MATLAB computes QR another way (with reflections) and may flip the sign of a column of $Q$ together with the matching row of $R$. Both are valid factorizations; Gram–Schmidt's version is the one with a positive diagonal.
+
+</Example>
+
+## When the columns are dependent
+
+If $a_j$ is a combination of $a_1,\dots,a_{j-1}$, then $\tilde q_j=0$ at that step. Modified Gram–Schmidt just skips that column and moves on. The result is still $A=QR$, but now $Q\in\mathbb{R}^{m\times r}$ with $r=\operatorname{rank}(A)$, and $R$ is $r\times n$ in "upper staircase" form: upper triangular with some rows deleted.
+
+Permuting the columns brings the first nonzero entry of each row of $R$ forward:
+
+$$
+A=Q\,[R_1\ \ R_2]\,P,
+$$
+
+where $Q^TQ=I_r$, $R_1$ is $r\times r$ upper triangular and invertible, $R_2$ is $r\times(n-r)$, and $P$ is an $n\times n$ permutation matrix (its columns are the unit vectors in some order, so $P^{-1}=P^T$).
+
+<Example title="A rank-deficient matrix">
+
+For $A=\begin{bmatrix}1&2&1\\1&2&0\\0&0&1\end{bmatrix}$, the second column is $2a_1$, so $\tilde q_2=0$ and it is skipped. The third column is not in the span of $a_1$, so it produces $q_2$. Thus $Q$ has $r=2$ columns, matching $\operatorname{rank}A=2$.
+
+</Example>
+
+## Solving linear systems with QR
+
+"Rotate the outputs to make the system triangular." Let $A$ be square and invertible, with $A=QR$ and $Q^TQ=I$. Multiplying $Ax=y$ by $Q^T$ gives the equivalent system
+
+$$
+Rx=\tilde y,\qquad \tilde y=Q^Ty,
+$$
+
+which is upper triangular. **Back-substitution** solves it from the bottom up:
+
+$$
+x_n=\frac{\tilde y_n}{r_{nn}},\qquad x_{i}=\frac{\tilde y_i-\sum_{k>i}r_{ik}x_k}{r_{ii}},\quad i=n-1,\dots,1 .
+$$
+
+<Example title="Solving with the 2×2 QR">
+
+Solve $\begin{bmatrix}3&0\\4&5\end{bmatrix}x=\begin{bmatrix}3\\9\end{bmatrix}$ with the $Q,R$ above.
+
+$\tilde y=Q^Ty=(0.6\cdot3+0.8\cdot9,\ -0.8\cdot3+0.6\cdot9)=(9,3)$.
+
+Back-substitute in $\begin{bmatrix}5&4\\0&3\end{bmatrix}x=(9,3)$: $x_2=3/3=1$, then $x_1=(9-4\cdot1)/5=1$. So $x=(1,1)$.
+
+</Example>
+
+## Problems
+
+<Problem id="linalg-07-1" type="matrix" answer="[5, 4; 0, 3]">
+Use Gram–Schmidt to find the upper-triangular factor $R$ (positive diagonal) in the QR decomposition of $A=\begin{bmatrix}3&0\\4&5\end{bmatrix}$. Give $[a, b; c, d]$.
+
+<Solution>
+$r_{11}=\|(3,4)\|_2=5$, $q_1=(0.6,0.8)$. $r_{12}=(0,5)^Tq_1=4$. $\tilde q_2=(0,5)-4(0.6,0.8)=(-2.4,1.8)$ and $r_{22}=\|\tilde q_2\|_2=3$. So $R=\begin{bmatrix}5&4\\0&3\end{bmatrix}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-07-2" type="matrix" answer="[0.6, -0.8; 0.8, 0.6]">
+For the same $A=\begin{bmatrix}3&0\\4&5\end{bmatrix}$, give the factor $Q$ as $[a, b; c, d]$.
+
+<Solution>
+$q_1=(3,4)/5=(0.6,0.8)$ and $q_2=\tilde q_2/3=(-2.4,1.8)/3=(-0.8,0.6)$. These are the columns of $Q$. Check $q_1^Tq_2=-0.48+0.48=0$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-07-3" type="vector" answer="[1, 1]">
+Solve $\begin{bmatrix}3&0\\4&5\end{bmatrix}x=\begin{bmatrix}3\\9\end{bmatrix}$ by computing $Q^Ty$ and back-substituting. Give $[x_1, x_2]$.
+
+<Solution>
+$Q^Ty=(0.6\cdot3+0.8\cdot9,\ -0.8\cdot3+0.6\cdot9)=(9,3)$. Then $3x_2=3$ gives $x_2=1$, and $5x_1+4x_2=9$ gives $x_1=1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-07-4" type="vector" answer="[1, 1, 2]">
+Solve the upper-triangular system $\begin{bmatrix}2&1&1\\0&1&3\\0&0&4\end{bmatrix}x=\begin{bmatrix}5\\7\\8\end{bmatrix}$ by back-substitution. Give $[x_1, x_2, x_3]$.
+
+<Solution>
+$x_3=8/4=2$. Then $x_2=7-3x_3=1$. Then $x_1=(5-x_2-x_3)/2=(5-1-2)/2=1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-07-5" type="number" answer="2">
+Run Gram–Schmidt (skipping zero vectors) on the columns of $A=\begin{bmatrix}1&2&1\\1&2&0\\0&0&1\end{bmatrix}$. How many columns does $Q$ have?
+
+<Solution>
+$q_1=(1,1,0)/\sqrt2$. The second column $(2,2,0)=2\sqrt2\,q_1$ leaves $\tilde q_2=0$, so it is skipped. The third column $(1,0,1)$ has projection $\tfrac1{\sqrt2}q_1=(\tfrac12,\tfrac12,0)$ and leaves $(\tfrac12,-\tfrac12,1)\neq0$, which gives $q_2$. So $Q$ has $2$ columns, equal to $\operatorname{rank}A$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-07-6" type="self">
+Let $A\in\mathbb{R}^{m\times n}$ have independent columns and $A=QR$ from Gram–Schmidt. Explain why $Q^TQ=I_n$ and why $R$ is invertible. Then show that the least-squares-style system $A^TAx=A^Ty$ reduces to $Rx=Q^Ty$.
+
+<Solution>
+$(Q^TQ)_{ij}=q_i^Tq_j$, which is $1$ for $i=j$ and $0$ otherwise because the $q_i$ are orthonormal. $R$ is triangular, so $\det R=\prod_ir_{ii}$, and each $r_{ii}=\|\tilde q_i\|_2>0$ because independence means no $\tilde q_i$ vanishes; hence $\det R\neq0$. Finally $A^TA=R^TQ^TQR=R^TR$ and $A^Ty=R^TQ^Ty$, so the system is $R^TRx=R^TQ^Ty$. Multiply on the left by $(R^T)^{-1}$ to get $Rx=Q^Ty$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- QR is Gram–Schmidt in matrix form: $A=QR$ with $Q^TQ=I$ and $R$ upper triangular, $r_{ki}=a_i^Tq_k$ and $r_{ii}=\|\tilde q_i\|_2$.
+- With independent columns, $R$ is square and invertible; with dependent columns, $Q$ has $\operatorname{rank}A$ columns and $R$ has staircase form, $A=Q[R_1\ R_2]P$.
+- To solve $Ax=y$, compute $Q^Ty$ and back-substitute in $Rx=Q^Ty$.
+- Signs of QR factors from software may differ; flipping a column of $Q$ and the matching row of $R$ gives another valid factorization.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 27–29.

@@ -1,0 +1,212 @@
+---
+title: Symmetric matrices and their eigenvalues
+order: 20
+unit: Eigenvalues of square matrices
+week: 10
+---
+
+# Symmetric matrices and their eigenvalues
+
+Symmetric matrices show up everywhere: covariances, Hessians, distance tables, graphs. They have the nicest possible eigen-structure. Every symmetric matrix is a rotation, a scaling along perpendicular axes, and the rotation back. This lesson sets up everything the SVD and PCA lessons build on.
+
+## Symmetric matrices
+
+A square matrix $A\in\mathbb{R}^{n\times n}$ is **symmetric** if $A=A^\top$, that is $A_{ij}=A_{ji}$ for all $i,j$. The entries above the diagonal mirror those below it. The set of symmetric $n\times n$ matrices is a subspace of $\mathbb{R}^{n\times n}$, written $\mathbb{S}^n$.
+
+<Example title="A 3×3 symmetric matrix">
+
+$$
+A=\begin{bmatrix}4 & 3/2 & 2\\ 3/2 & 2 & 5/2\\ 2 & 5/2 & 2\end{bmatrix}
+$$
+
+Reflecting across the diagonal gives the same matrix, so $A\in\mathbb{S}^3$.
+
+</Example>
+
+## Positive semi-definite matrices
+
+A matrix $A\in\mathbb{S}^n$ is **positive semi-definite (PSD)** if it can be written as
+
+$$
+A=RR^\top
+$$
+
+for some matrix $R$ with $n$ rows. Then for every $x$,
+
+$$
+x^\top A x = x^\top R R^\top x=\|R^\top x\|_2^2\ \ge 0 .
+$$
+
+So the quadratic form of a PSD matrix is never negative. We will see that the two conditions, "$A=RR^\top$" and "$x^\top Ax\ge 0$ for all $x$", are equivalent.
+
+### Example: the sample covariance matrix
+
+Given $m$ points $x^{(1)},\dots,x^{(m)}\in\mathbb{R}^n$ with average $\hat x=\frac1m\sum_i x^{(i)}$, the **sample covariance** is
+
+$$
+C=\frac1m\sum_{i=1}^m (x^{(i)}-\hat x)(x^{(i)}-\hat x)^\top .
+$$
+
+It is a sum of dyads $vv^\top$, so it is symmetric and PSD. Its meaning: if you score every point with a direction $w$, $s_i=w^\top x^{(i)}$, then the variance of the scores is
+
+$$
+\frac1m\sum_{i=1}^m (s_i-\hat s)^2=\frac1m\sum_{i=1}^m \big(w^\top(x^{(i)}-\hat x)\big)^2=w^\top C w .
+$$
+
+**Portfolio variance** is the same computation. With $r^{(t)}$ the vector of asset returns in period $t$ and $w$ the portfolio weights, the portfolio return is $r^\top w$, its average is $\hat r^\top w$ and its variance is $w^\top C w$.
+
+### Example: the Hessian and quadratic functions
+
+The **Hessian** of a twice differentiable $f:\mathbb{R}^n\to\mathbb{R}$ is the matrix of second derivatives $H_{ij}=\frac{\partial^2 f}{\partial x_i\partial x_j}$. Mixed partials do not depend on the order, so $H$ is always symmetric.
+
+<Example title="Hessian of a quadratic">
+
+Take $q(x)=x_1^2+2x_1x_2+3x_2^2+4x_1+5x_2+6$. The second derivatives are $\partial^2 q/\partial x_1^2=2$, $\partial^2 q/\partial x_1\partial x_2=2$ and $\partial^2 q/\partial x_2^2=6$, so
+
+$$
+H=\begin{bmatrix}2&2\\2&6\end{bmatrix}.
+$$
+
+The degree-2 part is $\tfrac12 x^\top Hx$, and in general any quadratic function can be written as
+
+$$
+q(x)=\tfrac12 x^\top Hx+c^\top x+d,\qquad c=\begin{bmatrix}4\\5\end{bmatrix},\ d=6 .
+$$
+
+</Example>
+
+## The spectral theorem
+
+For a general square matrix, $u\neq 0$ is an **eigenvector** with **eigenvalue** $\lambda$ if $Au=\lambda u$. Then $\lambda I-A$ is singular, so $\lambda$ is a root of the characteristic polynomial $p_A(\lambda)=\det(\lambda I-A)$. That polynomial has degree $n$, so there are $n$ eigenvalues counted with multiplicity, and in general they can be complex.
+
+For symmetric matrices the situation is much better.
+
+**Spectral theorem.** If $A\in\mathbb{S}^n$, there are real numbers $\lambda_1,\dots,\lambda_n$ and an orthonormal basis $u_1,\dots,u_n$ with $Au_i=\lambda_i u_i$. Equivalently, with $U=[u_1\ \cdots\ u_n]$ orthogonal and $\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$,
+
+$$
+A=U\Lambda U^\top=\sum_{i=1}^n \lambda_i\, u_iu_i^\top .
+$$
+
+In words: all eigenvalues are real, and the eigenvectors can be chosen mutually orthogonal. A symmetric matrix is a sum of symmetric dyads weighted by its eigenvalues, which can be positive or negative.
+
+<Example title="Eigen-decomposition of [2,1;1,2]">
+
+$p(\lambda)=(\lambda-2)^2-1=(\lambda-3)(\lambda-1)$, so $\lambda_1=3$, $\lambda_2=1$. Solving $(A-3I)u=0$ gives $u_1=\tfrac1{\sqrt2}(1,1)$, and $(A-I)u=0$ gives $u_2=\tfrac1{\sqrt2}(1,-1)$. These are orthogonal, and
+
+$$
+A=3\,u_1u_1^\top+1\,u_2u_2^\top=\frac32\begin{bmatrix}1&1\\1&1\end{bmatrix}+\frac12\begin{bmatrix}1&-1\\-1&1\end{bmatrix}.
+$$
+
+</Example>
+
+Drag the input circle and watch the two eigen-directions: vectors along them are only stretched (by 3 and by 1), never turned, and the two directions stay perpendicular.
+
+<MatrixTransform matrix={[[2, 1], [1, 2]]} show={["eigen"]} />
+
+**Why it holds (sketch).** If $A=RR^\top$ is PSD, take an SVD $R=USV^\top$. Then $A=US S^\top U^\top$, which is already of the form $U\Lambda U^\top$ with $\Lambda=\operatorname{diag}(\sigma_1^2,\dots,\sigma_r^2,0,\dots,0)$. For a general symmetric $A$, one shows that $A+\mu I$ is PSD for $\mu$ large enough. Decomposing that and subtracting $\mu$ from every eigenvalue gives the theorem.
+
+## Variational characterization: Rayleigh quotients
+
+Sort the eigenvalues of $A\in\mathbb{S}^n$ in decreasing order, $\lambda_{\max}=\lambda_1\ge\cdots\ge\lambda_n=\lambda_{\min}$. For $x\neq 0$ the ratio $\dfrac{x^\top Ax}{x^\top x}$ is the **Rayleigh quotient**.
+
+**Theorem.** For every $x\neq0$,
+
+$$
+\lambda_{\min}(A)\le\frac{x^\top Ax}{x^\top x}\le\lambda_{\max}(A),
+$$
+
+and
+
+$$
+\lambda_{\max}(A)=\max_{\|x\|_2=1}x^\top Ax,\qquad \lambda_{\min}(A)=\min_{\|x\|_2=1}x^\top Ax .
+$$
+
+The maximum is reached at $x=u_1$, the unit eigenvector of the largest eigenvalue, and the minimum at $x=u_n$.
+
+**Proof idea.** Write $v=U^\top x$. Then $x^\top Ax=v^\top\Lambda v=\sum_i\lambda_i v_i^2$ and $x^\top x=v^\top v$. With $p_i=v_i^2/v^\top v$, the quotient equals $\sum_i\lambda_i p_i$, a weighted average of the eigenvalues with weights $p_i\ge0$ that sum to 1. A weighted average sits between the smallest and largest value, and it equals $\lambda_{\max}$ when all weight is on that eigenvalue.
+
+<Example title="Maximizing a quadratic form on the circle">
+
+For $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$, the largest value of $x^\top Ax$ over unit vectors is $\lambda_1=3$, reached at $x=\tfrac1{\sqrt2}(1,1)$. Check: $x^\top Ax=\tfrac12(2+1+1+2)=3$.
+
+</Example>
+
+## Eigenvalues of PSD matrices
+
+If $C=RR^\top$ and $R=USV^\top$, then $C=U(SS^\top)U^\top$, and the eigenvalues $\sigma_i^2$ are all $\ge 0$. Conversely, if $C=U\Lambda U^\top$ with every $\lambda_i\ge0$, then $C=RR^\top$ with $R=U\operatorname{diag}(\sqrt{\lambda_1},\dots,\sqrt{\lambda_n})$.
+
+$$
+A\ \text{is PSD}\iff A=RR^\top\ \text{for some }R\iff \lambda_i(A)\ge 0\ \text{for all } i .
+$$
+
+<Example title="The 3×3 matrix above is not PSD">
+
+The matrix from the first example has eigenvalues about $6.75$, $1.79$ and $-0.54$. One eigenvalue is negative, so it is **not** PSD, even though all its entries and its diagonal are positive. Positive entries say nothing about definiteness.
+
+</Example>
+
+## Problems
+
+<Problem id="linalg-20-1" type="vector" answer="[3, 1]">
+Find the eigenvalues of $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$. Give them in descending order as $[\lambda_1,\lambda_2]$.
+
+<Solution>
+$\det(\lambda I-A)=(\lambda-2)^2-1=(\lambda-3)(\lambda-1)$, so $[\lambda_1,\lambda_2]=[3,1]$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-20-2" type="vector" answer="[1/sqrt(2), 1/sqrt(2)]">
+For the same matrix, give the unit eigenvector for $\lambda_1$ (first nonzero entry positive) as $[u_1,u_2]$.
+
+<Solution>
+$(A-3I)u=\begin{bmatrix}-1&1\\1&-1\end{bmatrix}u=0$ gives $u_1=u_2$. Normalizing: $u=\left[\tfrac1{\sqrt2},\tfrac1{\sqrt2}\right]$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-20-3" type="matrix" answer="[2, 2; 2, 6]">
+(Lecture 22 example) Find the Hessian of $q(x)=x_1^2+2x_1x_2+3x_2^2+4x_1+5x_2+6$. Give it as $[a, b; c, d]$.
+
+<Solution>
+$\partial^2q/\partial x_1^2=2$, $\partial^2q/\partial x_1\partial x_2=2$, $\partial^2q/\partial x_2^2=6$. So $H=[2,2;2,6]$, and the quadratic part is $\tfrac12x^\top Hx$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-20-4" type="number" answer="4">
+Let $A=\begin{bmatrix}3&1\\1&3\end{bmatrix}$. Find $\max\,\{x^\top Ax:\ \|x\|_2=1\}$. Give a number.
+
+<Solution>
+By the Rayleigh quotient theorem the maximum is $\lambda_{\max}(A)$. $\det(\lambda I-A)=(\lambda-3)^2-1$ has roots $4$ and $2$, so the maximum is $4$, reached at $x=\tfrac1{\sqrt2}(1,1)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-20-5" type="matrix" answer="[5, 2; 2, 1]">
+Let $R=\begin{bmatrix}1&2\\0&1\end{bmatrix}$. Compute the PSD matrix $A=RR^\top$ as $[a, b; c, d]$.
+
+<Solution>
+$RR^\top=\begin{bmatrix}1&2\\0&1\end{bmatrix}\begin{bmatrix}1&0\\2&1\end{bmatrix}=\begin{bmatrix}5&2\\2&1\end{bmatrix}$. Its eigenvalues $3\pm2\sqrt2$ are both positive, as they must be.
+</Solution>
+</Problem>
+
+<Problem id="linalg-20-6" type="self">
+(SVD and Symmetric Matrices Exercises #1) Let $p,q\in\mathbb{R}^n$ be linearly independent unit vectors, $c=p^\top q$, and $A=pq^\top+qp^\top$.
+(a) Show that $p+q$ and $p-q$ are eigenvectors and find their eigenvalues. (b) Find the nullspace and rank of $A$. (c) Write an eigenvalue decomposition of $A$.
+
+<Solution>
+(a) $A(p+q)=p(q^\top p+q^\top q)+q(p^\top p+p^\top q)=(1+c)(p+q)$, so the eigenvalue is $1+c$. Likewise $A(p-q)=p(c-1)+q(1-c)=(c-1)(p-q)$, so the eigenvalue is $c-1$.
+
+(b) $Ax=p(q^\top x)+q(p^\top x)$. Since $p,q$ are independent, $Ax=0$ iff $q^\top x=p^\top x=0$. So $\mathcal N(A)$ is the orthogonal complement of $\operatorname{span}(p,q)$, of dimension $n-2$, and $\operatorname{rank}A=2$.
+
+(c) $p+q$ and $p-q$ are orthogonal, because $(p+q)^\top(p-q)=1-1=0$, with $\|p\pm q\|^2=2(1\pm c)$. With $u_\pm=(p\pm q)/\sqrt{2(1\pm c)}$,
+$$
+A=(1+c)\,u_+u_+^\top+(c-1)\,u_-u_-^\top .
+$$
+The other $n-2$ eigenvalues are 0, with eigenvectors spanning $\mathcal N(A)$. Since $|c|\lt1$, one eigenvalue is positive and one negative, so $A$ is not PSD.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Symmetric means $A=A^\top$. Covariances and Hessians are always symmetric.
+- Spectral theorem: $A=U\Lambda U^\top=\sum_i\lambda_iu_iu_i^\top$, with real eigenvalues and orthonormal eigenvectors.
+- PSD $\iff A=RR^\top\iff$ all eigenvalues $\ge0$, and then $x^\top Ax\ge0$ for all $x$.
+- Rayleigh: $\max_{\|x\|=1}x^\top Ax=\lambda_{\max}$, reached at the top eigenvector. PCA will reuse this.

@@ -1,0 +1,184 @@
+---
+title: Applications in control systems
+order: 27
+unit: Low-rank approximation and PCA
+week: 13
+---
+
+# Applications in control systems
+
+A dynamical system is a rule for how a state changes over time. Linearize it, and the whole future is driven by one matrix $A$: powers of $A$ in discrete time, $e^{tA}$ in continuous time. This lesson collects the models where that happens (populations, supply chains, a cart on a rail, competing strategies) and uses the eigenvalue tools from the general-eigenvalue lesson.
+
+## Discrete-time control systems
+
+A discrete-time system has a **state** $x(t)\in\mathbb{R}^n$, a **control input** $u(t)\in\mathbb{R}^p$ and a **measured output** $y(t)\in\mathbb{R}^q$:
+
+$$
+x(t+1)=f(x(t),u(t),t),\qquad y(t)=g(x(t),u(t),t).
+$$
+
+If $f,g$ do not depend on $t$ the system is **time-invariant**. A first-order Taylor expansion of $f$ and $g$ gives a **linear** model, and when the matrices are constant we get a **linear time-invariant (LTI)** system:
+
+$$
+x(t+1)=Ax(t)+Bu(t),\qquad y(t)=Cx(t)+Du(t).
+$$
+
+Given $x(0)$ and the inputs, the state at time $T$ is a linear function of both:
+
+$$
+x(T)=A^Tx(0)+\sum_{t=0}^{T-1}A^{T-1-t}Bu(t).
+$$
+
+(Check by induction: plugging this into $Ax(T)+Bu(T)$ gives the formula for $x(T+1)$.)
+
+Such models are used in robotics, manufacturing and supply chains, epidemics and radiotherapy, energy and HVAC, finance, and flood or fire control. Modern solvers are fast enough to re-optimize the control at every step, but the computing time, the reliability of the algorithm and robustness to model errors still limit what can be done.
+
+## Example: population dynamics (Leslie model)
+
+Split a population into age groups: $x_i(t)$ is the number of people aged $i-1$ in year $t$, for $i=1,\dots,100$. Let $b_i$ be the average number of births per person aged $i-1$, and $d_i$ the fraction of that group that dies during the year. Then $x(t+1)=Ax(t)$ with
+
+$$
+A=\begin{bmatrix}b_1&b_2&\cdots&b_{99}&b_{100}\\1-d_1&0&\cdots&0&0\\0&1-d_2&\cdots&0&0\\\vdots&&\ddots&&\vdots\\0&0&\cdots&1-d_{99}&0\end{bmatrix}.
+$$
+
+The first row creates newborns; the subdiagonal moves survivors up one age group. Time-invariance assumes constant rates and no migration. An inflow $u(t)$ of immigrants into one age group is modelled as $x(t+1)=Ax(t)+bu(t)$, with $b$ the unit vector of that group.
+
+**Long-run growth.** For large $t$, $x(t)$ lines up with the eigenvector of the dominant eigenvalue $\lambda_1$, and the population grows by a factor $\lambda_1$ per step. The age distribution settles to a fixed shape.
+
+<Example title="A two-stage Leslie model">
+
+Juveniles and adults: each adult produces 4 juveniles per step, and half of the juveniles survive to adulthood:
+
+$$
+A=\begin{bmatrix}0&4\\0.5&0\end{bmatrix},\qquad A^2=\begin{bmatrix}2&0\\0&2\end{bmatrix}.
+$$
+
+The eigenvalues are $\pm\sqrt2$, so the population grows by $\sqrt2$ per step on average and doubles every two steps. Starting from $x(0)=(10,4)$: $x(1)=(16,5)$ and $x(2)=(20,8)=2x(0)$.
+
+</Example>
+
+The Week 15 slides extend this to three age classes. The same idea holds: the dominant eigenvalue gives the growth rate and its eigenvector the stable age mix. Step the model and watch the two components oscillate while the overall size grows by about $\sqrt2$ per step.
+
+<Dynamics preset="leslie" />
+
+## Example: supply chains
+
+A single commodity is stored at $n$ warehouses and moved along $m$ transport links. Let $x(t)$ be the deviations of the stock levels from their targets, $f(t)$ the flows on the links, and $p(t),s(t)$ the purchases and sales at each warehouse. Then
+
+$$
+x(t+1)=x(t)+Af(t)+p(t)-s(t),
+$$
+
+where $A$ is the $n\times m$ **incidence matrix**: column $j$ has $-1$ at the warehouse where link $j$ starts and $+1$ where it ends. The flows, purchases and sales are the control inputs.
+
+## Continuous-time systems: a cart on a rail
+
+Physical laws such as $f=ma$ give differential equations: $\dot x=f(x,u,t)$. A cart of mass $m$ moves on a rail with viscous friction $\alpha\dot p$ and applied force $u$. Newton's law gives
+
+$$
+m\ddot p(t)=u(t)-\alpha\dot p(t).
+$$
+
+With the state $x=(p,\dot p)$ this becomes first order:
+
+$$
+\dot x=A_cx+B_cu,\quad A_c=\begin{bmatrix}0&1\\0&-\alpha/m\end{bmatrix},\quad B_c=\begin{bmatrix}0\\1/m\end{bmatrix},\quad y=\begin{bmatrix}1&0\end{bmatrix}x .
+$$
+
+$A_c$ is triangular, so its eigenvalues are $0$ and $-\alpha/m$. The velocity decays, but the position just stops wherever it is, so the system is not asymptotically stable.
+
+**Lagrange's formula.** The solution is
+
+$$
+x(t)=e^{A_c(t-t_0)}x(t_0)+\int_{t_0}^te^{A_c(t-\tau)}B_cu(\tau)\,d\tau .
+$$
+
+**Discretization.** Digital controllers act at times $t=k\delta$ and hold $u$ constant between them. Applying Lagrange's formula over one interval gives an exact discrete model:
+
+$$
+x(k+1)=Ax(k)+Bu(k),\qquad A=e^{A_c\delta},\quad B=\int_0^\delta e^{A_c\tau}B_c\,d\tau .
+$$
+
+<Example title="The discretized cart">
+
+With $m=1$ kg, $\alpha=0.1$ N·s/m and $\delta=0.1$ s:
+
+$$
+A=\begin{bmatrix}1&\frac{1-e^{-\alpha\delta}}{\alpha}\\0&e^{-\alpha\delta}\end{bmatrix}\approx\begin{bmatrix}1&0.0995017\\0&0.9900498\end{bmatrix},\qquad B\approx\begin{bmatrix}0.0049834\\0.0995016\end{bmatrix}.
+$$
+
+The eigenvalues of $A$ are $e^{0\cdot\delta}=1$ and $e^{-0.01}$: continuous eigenvalues $\lambda$ become $e^{\lambda\delta}$.
+
+</Example>
+
+Switch to continuous mode to see the $\operatorname{Re}\lambda\lt0$ test applied to $\dot x=Ax$.
+
+<Dynamics A={[[0, 1], [-1, -0.5]]} mode="continuous" />
+
+## Example: Hawk–Dove (brief)
+
+In evolutionary game theory, a population mixes two strategies for contesting a resource of value $V$: Hawks always fight, at a cost $C>V$ to the loser, and Doves share or retreat. The payoffs are Hawk vs Hawk $\tfrac{V-C}2$, Hawk vs Dove $V$, Dove vs Hawk $0$, Dove vs Dove $\tfrac V2$. Under the **replicator dynamics** the fraction of Hawks grows when Hawks earn more than average. The two strategies earn the same when the fraction of Hawks is
+
+$$
+p^\ast=\frac VC .
+$$
+
+This mix is the stable equilibrium. Near it, the linearized dynamics have a negative eigenvalue, which is the same stability test as above.
+
+## Problems
+
+<Problem id="linalg-27-1" type="vector" answer="[0, -0.1]">
+For the cart with $m=1$ and $\alpha=0.1$, find the eigenvalues of $A_c=\begin{bmatrix}0&1\\0&-\alpha/m\end{bmatrix}$ in descending order, as $[\lambda_1,\lambda_2]$.
+
+<Solution>
+$A_c=\begin{bmatrix}0&1\\0&-0.1\end{bmatrix}$ is upper triangular, so its eigenvalues are its diagonal entries: $[0,-0.1]$. The zero eigenvalue means the position does not return to 0, so the system is not asymptotically stable.
+</Solution>
+</Problem>
+
+<Problem id="linalg-27-2" type="number" answer="10*(1-exp(-0.01))">
+(Lecture 25, cart discretization) With $\alpha=0.1$, $m=1$ and $\delta=0.1$, the discrete matrix is $A=e^{A_c\delta}$. Give its top-right entry $\frac{1-e^{-\alpha\delta}}{\alpha}$ exactly.
+
+<Solution>
+$\alpha\delta=0.01$, so the entry is $\dfrac{1-e^{-0.01}}{0.1}=10(1-e^{-0.01})\approx0.0995017$. This matches the lecture's value.
+</Solution>
+</Problem>
+
+<Problem id="linalg-27-3" type="vector" answer="[20, 8]">
+For the Leslie model $x(t+1)=Ax(t)$ with $A=\begin{bmatrix}0&4\\0.5&0\end{bmatrix}$ and $x(0)=(10,4)$, compute $x(2)$. Give $[a,b]$.
+
+<Solution>
+$x(1)=(4\cdot4,\ 0.5\cdot10)=(16,5)$, and $x(2)=(4\cdot5,\ 0.5\cdot16)=(20,8)$. This equals $2x(0)$, because $A^2=2I$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-27-4" type="number" answer="sqrt(2)">
+For the same Leslie matrix, find the long-run growth factor per step (the dominant eigenvalue's modulus). Give an exact number.
+
+<Solution>
+$\det(\lambda I-A)=\lambda^2-2$, so $\lambda=\pm\sqrt2$ and the growth factor is $\sqrt2$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-27-5" type="number" answer="26">
+(Lecture 25 quiz) In the 100-group population model, $x_i$ counts people aged $i-1$. Immigrants $u(t)$ arrive in the group aged 25 (up to 26). Then $x(t+1)=Ax(t)+bu(t)$, where $b$ is zero except for a single 1. At which index $i$ is that 1? Give a number.
+
+<Solution>
+Age 25 is stored in $x_i$ with $i-1=25$, that is $i=26$. So $b=e_{26}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-27-6" type="number" answer="1/2">
+In Hawk–Dove with resource value $V=2$ and fight cost $C=4$, find the equilibrium fraction of Hawks. Give a fraction.
+
+<Solution>
+Hawks earn $p\frac{V-C}2+(1-p)V$ and Doves earn $(1-p)\frac V2$. Setting them equal gives $pV-pC+V-pV=0$, so $p^\ast=V/C=1/2$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- LTI model: $x(t+1)=Ax(t)+Bu(t)$, with $x(T)=A^Tx(0)+\sum_tA^{T-1-t}Bu(t)$.
+- The Leslie model grows at the rate of its dominant eigenvalue, and its eigenvector gives the stable age mix.
+- Supply chains use the incidence matrix: $x(t+1)=x(t)+Af(t)+p(t)-s(t)$.
+- Continuous models $\dot x=A_cx+B_cu$ discretize exactly to $A=e^{A_c\delta}$, which maps eigenvalues $\lambda\mapsto e^{\lambda\delta}$.
+- Stability is the same eigenvalue test everywhere: $|\lambda|\lt1$ in discrete time, $\operatorname{Re}\lambda\lt0$ in continuous time.

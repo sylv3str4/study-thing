@@ -1,0 +1,143 @@
+---
+title: Applications of the SVD
+order: 26
+unit: Low-rank approximation and PCA
+week: 13
+---
+
+# Applications of the SVD
+
+"You shall know a word by the company it keeps." The same truncated SVD that compresses an image also finds hidden topics in documents, recommends movies and fills in missing ratings. In each case the trick is to assume that the data matrix is nearly low rank and keep its top singular directions.
+
+## Latent semantic analysis (LSA)
+
+Build a **bag-of-words** matrix $A\in\mathbb{R}^{m\times n}$: one row per word in the vocabulary, one column per document, with $A_{ij}=1$ (or a count) if word $i$ appears in document $j$. This matrix is huge, very sparse and noisy. Two documents about cars can share no words if one says "car" and the other "automobile".
+
+A rank-$k$ approximation $A\approx U_k\Sigma_kV_k^\top$ fixes this. Each of the $k$ dyads is a latent **topic**: $u_i$ lists how much each word belongs to it, and $v_i$ how much each document does.
+
+- **Normalize first.** Dividing each column by its norm, $\hat a_j=a_j/\|a_j\|_2$, stops long documents from dominating just because they contain more words.
+- **Document coordinates.** Document $j$ becomes the $k$-vector $\Sigma_kV_k^\top e_j$, its $j$-th column of $\Sigma_kV_k^\top$.
+- **Queries.** A query is a mini-document $q\in\mathbb{R}^m$. Map it to $\hat q=U_k^\top q\in\mathbb{R}^k$, then rank the documents by **cosine similarity** $\cos\theta=\dfrac{\hat q^\top h_j}{\|\hat q\|\|h_j\|}$.
+- **Words.** Rows give word coordinates. Nearby words tend to be synonyms, which is how LSA links "car" and "automobile".
+
+<Example title="Cosine similarity of two documents">
+
+Vocabulary (car, engine, wheel). Document 1 contains car and engine, $d_1=(1,1,0)$; document 2 contains car and wheel, $d_2=(1,0,1)$. Then
+
+$$
+\cos\theta=\frac{d_1^\top d_2}{\|d_1\|\|d_2\|}=\frac{1}{\sqrt2\sqrt2}=\frac12 .
+$$
+
+In the latent space both documents load on a common "car" topic, so their similarity goes up.
+
+</Example>
+
+## Recommender systems
+
+Replace the bag-of-words matrix by a **rating matrix**: users × items, with $A_{ij}$ the rating user $i$ gave to item $j$. A rank-$k$ factorization $A\approx PQ^\top$ says:
+
+- each item (column) is a mix of a few "typical items",
+- each user (row) is a mix of a few "typical users",
+- the predicted rating is the dot product of a user's $k$ factors with an item's $k$ factors.
+
+<Example title="Two taste groups">
+
+(PCA and Low-rank Exercises #5)
+
+$$
+A=\begin{bmatrix}5&5&0&0\\4&4&0&0\\0&0&3&3\\0&0&2&2\end{bmatrix}.
+$$
+
+Users 1 and 2 only like items 1 and 2; users 3 and 4 only like items 3 and 4. Columns 1 and 2 are equal, and so are columns 3 and 4, so $\operatorname{rank}A=2$. The two blocks are two orthogonal dyads:
+
+$$
+A=\sqrt{82}\;\frac{(5,4,0,0)}{\sqrt{41}}\frac{(1,1,0,0)^\top}{\sqrt2}+\sqrt{26}\;\frac{(0,0,3,2)}{\sqrt{13}}\frac{(0,0,1,1)^\top}{\sqrt2}.
+$$
+
+So $\sigma_1=\sqrt{82}$ and $\sigma_2=\sqrt{26}$. Each dyad is a latent preference group.
+
+</Example>
+
+## Matrix completion
+
+In practice most ratings are missing. The low-rank assumption lets us guess them. A simple iterative algorithm:
+
+1. Fill the missing entries with some initial guess, such as the average rating.
+2. Compute a low-rank approximation of the filled matrix (truncated SVD).
+3. Replace the missing entries by the values of that approximation, keeping the known entries.
+4. Go back to step 2 until nothing changes.
+
+<Example title="Completing a rank-1 matrix">
+
+If $\begin{bmatrix}1&2\\2&?\end{bmatrix}$ has rank 1, the second row must be a multiple of the first. Since $2=2\cdot1$, the multiple is 2, so $?=2\cdot2=4$.
+
+</Example>
+
+## Image compression
+
+A grayscale image is a matrix of pixel intensities. Storing the rank-$k$ truncation costs $k(m+n+1)$ numbers instead of $mn$. For a $266\times400$ image with $k=23$, that is about $15{,}000$ numbers instead of $106{,}400$, and the picture is already hard to tell from the original.
+
+Slide $k$ and compare the storage counter with what you see.
+
+<LowRankImage size={64} />
+
+## Problems
+
+<Problem id="linalg-26-1" type="number" answer="2">
+(PCA and Low-rank Exercises #5a) Find the rank of the rating matrix $A=\begin{bmatrix}5&5&0&0\\4&4&0&0\\0&0&3&3\\0&0&2&2\end{bmatrix}$. Give a number.
+
+<Solution>
+Columns 1 and 2 are both $(5,4,0,0)$, and columns 3 and 4 are both $(0,0,3,2)$. These two are independent, so $\operatorname{rank}A=2$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-26-2" type="number" answer="sqrt(82)">
+(Exercises #5b) Find the largest singular value of the same matrix. Give an exact number.
+
+<Solution>
+$A^\top A$ is block diagonal with blocks $41\begin{bmatrix}1&1\\1&1\end{bmatrix}$ and $13\begin{bmatrix}1&1\\1&1\end{bmatrix}$, with nonzero eigenvalues $82$ and $26$. So $\sigma_1=\sqrt{82}$ (and $\sigma_2=\sqrt{26}$).
+</Solution>
+</Problem>
+
+<Problem id="linalg-26-3" type="matrix" answer="[5, 5, 0, 0; 4, 4, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]">
+(Exercises #5c) Give the best rank-1 approximation of the same matrix as a $4\times4$ matrix $[\dots;\dots]$.
+
+<Solution>
+$A_1=\sigma_1u_1v_1^\top$ with $u_1=(5,4,0,0)/\sqrt{41}$ and $v_1=(1,1,0,0)/\sqrt2$, so $A_1=(5,4,0,0)(1,1,0,0)^\top$. It keeps the first taste group exactly and drops the second; the error is $\sigma_2=\sqrt{26}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-26-4" type="number" answer="4">
+The matrix $\begin{bmatrix}1&2\\2&x\end{bmatrix}$ is known to have rank 1. Find the missing rating $x$. Give a number.
+
+<Solution>
+Rank 1 means $\det=x-4=0$, so $x=4$. Equivalently, row 2 is twice row 1.
+</Solution>
+</Problem>
+
+<Problem id="linalg-26-5" type="number" answer="1/2">
+In LSA, document 1 has word vector $(1,1,0)$ and document 2 has $(1,0,1)$. Compute their cosine similarity. Give a fraction.
+
+<Solution>
+$\dfrac{1\cdot1+1\cdot0+0\cdot1}{\sqrt2\cdot\sqrt2}=\dfrac12$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-26-6" type="self">
+(Homework 2 #14) Let $\hat A=[\hat a_1,\dots,\hat a_n]$ be a term-document matrix with normalized columns and $\hat A_k=U_k\Sigma_kV_k^\top$ its rank-$k$ truncation. (a) Why normalize? (b) How do you represent each document in $\mathbb{R}^k$? (c) How do you answer a query $q$?
+
+<Solution>
+(a) Without normalization, long documents have large columns and dominate both the SVD and the similarity scores. After normalizing, documents are compared by their word pattern, not their length.
+
+(b) $\hat a_j\approx U_k(\Sigma_kV_k^\top e_j)$, so document $j$ is represented by $h_j=\Sigma_kV_k^\top e_j=U_k^\top\hat a_j\in\mathbb{R}^k$.
+
+(c) Map the query the same way, $\hat q=U_k^\top q$. Compute $\cos(\hat q,h_j)=\dfrac{\hat q^\top h_j}{\|\hat q\|\|h_j\|}$ for every $j$ and return the documents with the highest cosine.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- LSA: the truncated SVD of a bag-of-words matrix gives topics. Compare documents and queries by cosine in $\mathbb{R}^k$.
+- Recommenders: the same factorization of a rating matrix gives typical users and typical items.
+- Matrix completion: assume low rank, then alternate between truncated SVD and refilling the missing entries.
+- Compression: rank $k$ costs $k(m+n+1)$ numbers instead of $mn$.

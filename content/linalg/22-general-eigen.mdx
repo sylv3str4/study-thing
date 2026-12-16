@@ -1,0 +1,198 @@
+---
+title: "Eigenvalues: the general case"
+order: 22
+unit: Eigenvalues of square matrices
+week: 11
+---
+
+# Eigenvalues: the general case
+
+Most square matrices are not symmetric. Their eigenvalues can be complex and their eigenvectors are not orthogonal, but when there is a full set of eigenvectors the matrix is still "diagonal in the right basis". That is enough to compute powers and exponentials, find polynomial roots, decide whether a dynamical system is stable, and rank web pages.
+
+## Eigenvalues and eigenvectors
+
+$\lambda\in\mathbb{C}$ is an **eigenvalue** of $A\in\mathbb{R}^{n\times n}$ with **eigenvector** $u\neq0$ if $Au=\lambda u$. Equivalently $\det(\lambda I-A)=0$, so the eigenvalues are the $n$ (possibly complex, possibly repeated) roots of the characteristic polynomial. For each distinct eigenvalue $\lambda_i$, the whole nullspace $\mathcal N(\lambda_iI-A)$ consists of eigenvectors (plus $0$). It is the **eigenspace** of $\lambda_i$.
+
+## Diagonalizable matrices
+
+$A$ is **diagonalizable** if
+
+$$
+A=V\Lambda V^{-1},\qquad \Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n),
+$$
+
+with $V$ invertible (possibly complex). The columns $v_i$ of $V$ are eigenvectors, $Av_i=\lambda_iv_i$, and they form a basis of the whole space. Compared with the symmetric case, $V$ need not be orthogonal and $\lambda_i$ need not be real.
+
+**Not every matrix is diagonalizable.** The matrix
+
+$$
+J=\begin{bmatrix}0&1\\0&0\end{bmatrix}
+$$
+
+has the double eigenvalue $0$ but only one eigen-direction, $\mathcal N(J)=\operatorname{span}(e_1)$. Two independent eigenvectors do not exist, so no $V$ works. Such matrices are rare: an arbitrarily small perturbation makes any matrix diagonalizable. Symmetric matrices are always diagonalizable.
+
+**Jordan form.** Every square matrix can be written $A=VDV^{-1}$ with $D=\operatorname{diag}(J(\lambda_1),\dots,J(\lambda_p))$, where each Jordan block $J(\lambda)$ has $\lambda$ on the diagonal and $1$s just above it. Diagonalizable means every block has size 1.
+
+Drag the input circle. The shear has a single real eigen-direction; any vector off that line gets turned.
+
+<MatrixTransform matrix={[[1, 1], [0, 1]]} show={["eigen"]} />
+
+## Matrix powers
+
+If $A=V\Lambda V^{-1}$, the inner $V^{-1}V$ factors cancel:
+
+$$
+A^k=V\Lambda^kV^{-1},\qquad \Lambda^k=\operatorname{diag}(\lambda_1^k,\dots,\lambda_n^k).
+$$
+
+<Example title="Cube of [1,1;0,2]">
+
+Eigenvalues $1$ and $2$, with eigenvectors $v_1=(1,0)$ and $v_2=(1,1)$. So $V=\begin{bmatrix}1&1\\0&1\end{bmatrix}$, $V^{-1}=\begin{bmatrix}1&-1\\0&1\end{bmatrix}$, and
+
+$$
+A^3=V\begin{bmatrix}1&0\\0&8\end{bmatrix}V^{-1}=\begin{bmatrix}1&8\\0&8\end{bmatrix}\begin{bmatrix}1&-1\\0&1\end{bmatrix}=\begin{bmatrix}1&7\\0&8\end{bmatrix}.
+$$
+
+</Example>
+
+**Cayley–Hamilton.** Every square matrix satisfies its own characteristic polynomial: if $p(\lambda)=\det(\lambda I-A)$ then $p(A)=0$. For example $A=\begin{bmatrix}1&1\\0&2\end{bmatrix}$ has $p(\lambda)=\lambda^2-3\lambda+2$, and indeed $A^2-3A+2I=0$.
+
+## Matrix exponential
+
+The exponential of a square matrix is defined by the same series as for numbers:
+
+$$
+e^A=\sum_{k=0}^\infty\frac{1}{k!}A^k=I+A+\tfrac12A^2+\cdots
+$$
+
+The series always converges. For diagonalizable $A=V\Lambda V^{-1}$,
+
+$$
+e^A=Ve^\Lambda V^{-1},\qquad e^\Lambda=\operatorname{diag}(e^{\lambda_1},\dots,e^{\lambda_n}).
+$$
+
+For the non-diagonalizable $J$ above, $J^2=0$, so the series stops: $e^J=I+J$.
+
+## Roots of a polynomial
+
+For $p(s)=s^n+a_1s^{n-1}+\cdots+a_{n-1}s+a_n$, define the **companion matrix**
+
+$$
+A=\begin{bmatrix}0&1&0&\cdots&0\\0&0&1&\cdots&0\\\vdots&&&\ddots&\vdots\\0&0&0&\cdots&1\\-a_n&-a_{n-1}&-a_{n-2}&\cdots&-a_1\end{bmatrix}.
+$$
+
+Then $p(s)=\det(sI-A)$, so **the roots of $p$ are the eigenvalues of $A$**. The reason: $s$ is a root iff $v=(1,s,\dots,s^{n-1})$ satisfies $Av=sv$. The first $n-1$ rows shift $v$, and the last row reads $-a_n-a_{n-1}s-\cdots-a_1s^{n-1}=s^n$. Numerical root finders work exactly this way.
+
+<Example title="Roots of s²−3s+2">
+
+The companion matrix is $\begin{bmatrix}0&1\\-2&3\end{bmatrix}$ with $\det(sI-A)=s(s-3)+2=s^2-3s+2$. Its eigenvalues are $2$ and $1$, the roots of $p$.
+
+</Example>
+
+## Stability of linear dynamical systems
+
+**Discrete time.** For $x(t+1)=Ax(t)+Bu(t)$, unrolling the recursion gives
+
+$$
+x(T)=A^Tx(0)+\sum_{t=0}^{T-1}A^{T-1-t}Bu(t).
+$$
+
+With no input, the system is **asymptotically stable** if $x(T)\to0$ from every starting point. This happens iff $A^T\to0$, which holds iff every eigenvalue satisfies $|\lambda_i|\lt1$. The largest $|\lambda_i|$ is the **spectral radius** $\rho(A)$, so the condition is $\rho(A)\lt1$.
+
+**Continuous time.** For $\dot x(t)=Ax(t)+Bu(t)$,
+
+$$
+x(T)=e^{TA}x(0)+\int_0^Te^{(T-t)A}Bu(t)\,dt,
+$$
+
+because $\frac{d}{dt}e^{tA}=Ae^{tA}$. With no input it is asymptotically stable iff $e^{TA}\to0$, which holds iff $\operatorname{Re}(\lambda_i)\lt0$ for every $i$.
+
+Try the presets: the sink has $\rho\lt1$ and spirals in, the saddle has one eigenvalue above 1 and escapes along that eigenvector. Switch to continuous mode to see the $\operatorname{Re}\lambda\lt0$ rule instead.
+
+<Dynamics preset="sink" />
+
+**Structures and resonance.** A bridge model $M\ddot y+Ky=f$, with mass matrix $M\succ0$ and stiffness $K\succeq0$, becomes first order in the state $(y,\dot y)$ with matrix $\begin{bmatrix}0&I\\-M^{-1}K&0\end{bmatrix}$. Its eigenvalues give the natural frequencies. Forcing the structure at one of them (wind, marching feet) causes resonance; the 1940 Tacoma Narrows collapse is the famous example.
+
+## Application: Google's PageRank
+
+Model the web as a directed graph: node $j$ is a page and an arrow $j\to k$ means page $j$ links to page $k$. Let $n_j$ be the number of outgoing links of page $j$. The idea is that a page's importance $x_k$ is shared equally among its outgoing links, and a page is important if important pages link to it:
+
+$$
+x_k=\sum_{j\to k}\frac{x_j}{n_j}.
+$$
+
+In matrix form this is $Ax=x$, where the **link matrix** has $A_{kj}=1/n_j$ if $j$ links to $k$ and $0$ otherwise. So the importance scores form an **eigenvector for eigenvalue $\lambda=1$**. Each column of $A$ sums to 1.
+
+<Example title="Four pages">
+
+Page 1 links to 2, 3, 4; page 2 to 3, 4; page 3 to 1; page 4 to 1, 3. So $n=(3,2,1,2)$ and
+
+$$
+A=\begin{bmatrix}0&0&1&1/2\\1/3&0&0&0\\1/3&1/2&0&1/2\\1/3&1/2&0&0\end{bmatrix}.
+$$
+
+The eigenspace of $\lambda=1$ is spanned by $(12,4,9,6)$. Scaled to sum to 1, $x=\tfrac1{31}(12,4,9,6)$. Page 1 is the most important, although page 3 has more incoming links.
+
+</Example>
+
+Step the iteration $x\leftarrow Ax$ from any start: it settles on the PageRank vector, because 1 is the eigenvalue of largest modulus.
+
+<Dynamics preset="pagerank" />
+
+## Problems
+
+<Problem id="linalg-22-1" type="matrix" answer="[1, 7; 0, 8]">
+Use diagonalization to compute $A^3$ for $A=\begin{bmatrix}1&1\\0&2\end{bmatrix}$. Give $[a, b; c, d]$.
+
+<Solution>
+$A=V\Lambda V^{-1}$ with $V=\begin{bmatrix}1&1\\0&1\end{bmatrix}$, $\Lambda=\operatorname{diag}(1,2)$. Then $A^3=V\operatorname{diag}(1,8)V^{-1}=\begin{bmatrix}1&7\\0&8\end{bmatrix}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-22-2" type="vector" answer="[2, 1]">
+Write the companion matrix of $p(s)=s^2-3s+2$ and use its eigenvalues to find the roots of $p$. Give them in descending order as $[s_1,s_2]$.
+
+<Solution>
+$A=\begin{bmatrix}0&1\\-2&3\end{bmatrix}$, and $\det(sI-A)=s^2-3s+2=(s-2)(s-1)$. The roots are $[2,1]$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-22-3" type="number" answer="0.9">
+For $x(t+1)=Ax(t)$ with $A=\begin{bmatrix}0.5&0.4\\0.4&0.5\end{bmatrix}$, find the spectral radius $\rho(A)$. Give a number. Is the system stable?
+
+<Solution>
+The eigenvalues are $0.5\pm0.4$, that is $0.9$ and $0.1$. So $\rho(A)=0.9\lt1$ and the system is asymptotically stable: $x(t)$ shrinks roughly like $0.9^t$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-22-4" type="matrix" answer="[1, 1; 0, 1]">
+Compute $e^J$ for $J=\begin{bmatrix}0&1\\0&0\end{bmatrix}$. Give $[a, b; c, d]$.
+
+<Solution>
+$J^2=0$, so every term of the series after the first two vanishes: $e^J=I+J=\begin{bmatrix}1&1\\0&1\end{bmatrix}$. Note that $J$ is not diagonalizable, so the series is the way to go.
+</Solution>
+</Problem>
+
+<Problem id="linalg-22-5" type="number" answer="-1">
+For $\dot x=Ax$ with $A=\begin{bmatrix}-1&2\\0&-3\end{bmatrix}$, give the largest real part among the eigenvalues. Is the system stable?
+
+<Solution>
+$A$ is triangular, so its eigenvalues are the diagonal entries $-1$ and $-3$. The largest real part is $-1\lt0$, so the continuous-time system is asymptotically stable.
+</Solution>
+</Problem>
+
+<Problem id="linalg-22-6" type="vector" answer="[12/31, 4/31, 9/31, 6/31]">
+(Matrix Properties II, PageRank) For the four-page link matrix in the example, find the eigenvector of $\lambda=1$, scaled so its entries sum to 1. Give $[x_1,x_2,x_3,x_4]$.
+
+<Solution>
+From $Ax=x$: row 2 gives $x_2=x_1/3$, row 4 gives $x_4=x_1/3+x_2/2=x_1/2$, and row 1 gives $x_3=x_1-x_4/2=3x_1/4$. With $x_1=12$: $x=(12,4,9,6)$, whose sum is 31. Row 3 checks: $4+2+3=9$. So $x=\tfrac1{31}(12,4,9,6)$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Diagonalizable: $A=V\Lambda V^{-1}$, with eigenvectors as a basis. Symmetric matrices are the special case with orthogonal $V$.
+- Some matrices, like $\begin{bmatrix}0&1\\0&0\end{bmatrix}$, are not diagonalizable; the Jordan form covers them.
+- $A^k=V\Lambda^kV^{-1}$ and $e^A=Ve^\Lambda V^{-1}$. The roots of a polynomial are the eigenvalues of its companion matrix.
+- Stability: discrete time needs $|\lambda_i|\lt1$, continuous time needs $\operatorname{Re}\lambda_i\lt0$.
+- PageRank is the eigenvector for $\lambda=1$ of the column-stochastic link matrix.

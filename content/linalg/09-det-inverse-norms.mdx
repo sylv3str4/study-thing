@@ -1,0 +1,181 @@
+---
+title: Trace, determinant, inverses and matrix norms
+order: 9
+unit: Matrices
+week: 5
+---
+
+# Trace, determinant, inverses and matrix norms
+
+This lesson collects the numbers we attach to a matrix. The trace and determinant summarize a square matrix; the determinant decides whether it can be inverted; and matrix norms measure how much a matrix can stretch a vector, which is what you need to bound errors.
+
+## Trace
+
+The **trace** of a square $A\in\mathbb{R}^{n\times n}$ is the sum of its diagonal entries, $\operatorname{tr}A=\sum_{i=1}^na_{ii}$. It is linear in the entries, $\operatorname{tr}A=\operatorname{tr}A^T$, and, for $A\in\mathbb{R}^{n\times m}$ and $B\in\mathbb{R}^{m\times n}$,
+
+$$
+\operatorname{tr}(AB)=\operatorname{tr}(BA),
+$$
+
+even though $AB$ is $n\times n$ and $BA$ is $m\times m$.
+
+<Example title="tr(AB) = tr(BA) with different sizes">
+
+$a=(1,2)$ as a column, $b^T=(3,4)$ as a row. $ab^T=\begin{bmatrix}3&4\\6&8\end{bmatrix}$ has trace $11$, and $b^Ta=3+8=11$ is a $1\times1$ matrix with the same trace.
+
+</Example>
+
+## Determinant
+
+The determinant is defined recursively. For a scalar, $\det a=a$. For $A\in\mathbb{R}^{n\times n}$, pick any row $i$ and expand (**Laplace expansion**):
+
+$$
+\det A=\sum_{j=1}^n(-1)^{i+j}a_{ij}\det A_{(i,j)},
+$$
+
+where $A_{(i,j)}$ is $A$ with row $i$ and column $j$ removed. For $2\times2$ this gives $\det\begin{bmatrix}a&b\\c&d\end{bmatrix}=ad-bc$.
+
+Main properties, for $A,B\in\mathbb{R}^{n\times n}$ and a scalar $\alpha$:
+
+$$
+\det A^T=\det A,\qquad \det(AB)=\det A\,\det B,\qquad \det(\alpha A)=\alpha^n\det A .
+$$
+
+And the central test:
+
+$$
+A\ \text{singular}\iff\det A=0\iff\mathcal{N}(A)\neq\{0\}.
+$$
+
+**Geometry.** $|\det A|$ is the area (in $\mathbb{R}^2$) or volume (in $\mathbb{R}^n$) of the image of the unit square or cube. A zero determinant means the square is flattened onto a line or point. For an orthonormal $U$, $1=\det(U^TU)=(\det U)^2$, so $\det U=\pm1$: rotations and reflections keep volume.
+
+<Example title="Laplace expansion along row 1">
+
+$$
+\det\begin{bmatrix}1&2&0\\0&3&1\\2&0&2\end{bmatrix}
+=1\cdot\det\begin{bmatrix}3&1\\0&2\end{bmatrix}-2\cdot\det\begin{bmatrix}0&1\\2&2\end{bmatrix}+0
+=1\cdot6-2\cdot(-2)=10 .
+$$
+
+</Example>
+
+<MatrixTransform matrix={[[2, 1], [1, 3]]} />
+
+The unit square maps to a parallelogram of area $|\det A|=5$. Edit the entries to make the columns parallel and watch the area, and the determinant, drop to $0$.
+
+## Matrix inverses
+
+If $\det A\neq0$, the **inverse** $A^{-1}$ is the unique matrix with $AA^{-1}=A^{-1}A=I_n$. For $2\times2$,
+
+$$
+\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\frac1{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}.
+$$
+
+Rules for square invertible $A,B$:
+
+$$
+(AB)^{-1}=B^{-1}A^{-1},\qquad (A^T)^{-1}=(A^{-1})^T,\qquad \det A^{-1}=\frac1{\det A}.
+$$
+
+For a non-square $A\in\mathbb{R}^{m\times n}$ there are **generalized inverses**: if $m\ge n$, a left inverse satisfies $A^{\mathrm{li}}A=I_n$; if $n\ge m$, a right inverse satisfies $AA^{\mathrm{ri}}=I_m$. Any $A^{\mathrm{pi}}$ with $AA^{\mathrm{pi}}A=A$ is called a pseudoinverse.
+
+<Example title="A 2×2 inverse">
+
+$A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ has $\det A=4-6=-2$, so $A^{-1}=-\tfrac12\begin{bmatrix}4&-2\\-3&1\end{bmatrix}=\begin{bmatrix}-2&1\\1.5&-0.5\end{bmatrix}$. Check: the first row of $AA^{-1}$ is $(1\cdot(-2)+2\cdot1.5,\ 1\cdot1+2\cdot(-0.5))=(1,0)$.
+
+</Example>
+
+## Matrix norms
+
+**Frobenius norm.** Treat the matrix as one long vector:
+
+$$
+\|A\|_F=\sqrt{\sum_{i,j}a_{ij}^2}=\sqrt{\operatorname{tr}(A^TA)} .
+$$
+
+By Cauchy–Schwarz on each row, $\|Ax\|_2\le\|A\|_F\|x\|_2$, and it is sub-multiplicative: $\|AB\|_F\le\|A\|_F\|B\|_F$.
+
+**Operator (induced) norms.** Measure the largest gain from input to output, using a vector $p$-norm on both sides:
+
+$$
+\|A\|_p=\max_{u\neq0}\frac{\|Au\|_p}{\|u\|_p}=\max_{\|u\|_p=1}\|Au\|_p .
+$$
+
+So $\|Au\|_p\le\|A\|_p\|u\|_p$ always, and chaining two maps gives $\|AB\|_p\le\|A\|_p\|B\|_p$. The common cases have closed forms:
+
+- $\|A\|_1=\max_j\sum_i|a_{ij}|$, the largest absolute **column** sum.
+- $\|A\|_\infty=\max_i\sum_j|a_{ij}|$, the largest absolute **row** sum.
+- $\|A\|_2=\sqrt{\lambda_{\max}(A^TA)}=\sigma_{\max}(A)$, the spectral norm: the largest stretch of the unit circle.
+
+<Example title="Norms of one matrix">
+
+For $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$:
+
+- $\|A\|_F=\sqrt{1+4+9+16}=\sqrt{30}\approx5.48$.
+- Column sums $4$ and $6$, so $\|A\|_1=6$.
+- Row sums $3$ and $7$, so $\|A\|_\infty=7$.
+
+</Example>
+
+<NormBall mode="matrix" matrix={[[1, 2], [0, 2]]} />
+
+The sim draws the image of the unit circle under $A$, an ellipse. Its farthest point from the origin is $\|A\|_2$. Find the input direction that is stretched the most.
+
+## Problems
+
+<Problem id="linalg-09-1" type="number" answer="10">
+Compute $\det\begin{bmatrix}1&2&0\\0&3&1\\2&0&2\end{bmatrix}$ by Laplace expansion.
+
+<Solution>
+Along row 1: $1\cdot(3\cdot2-1\cdot0)-2\cdot(0\cdot2-1\cdot2)+0=6+4=10$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-09-2" type="number" answer="32">
+$A\in\mathbb{R}^{3\times3}$ has $\det A=4$. Compute $\det(2A)$.
+
+<Solution>
+Scaling a $3\times3$ matrix by $2$ scales each of its 3 rows by 2, so $\det(2A)=2^3\det A=8\cdot4=32$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-09-3" type="matrix" answer="[-2, 1; 1.5, -0.5]">
+Find the inverse of $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$. Give $[a, b; c, d]$.
+
+<Solution>
+$\det A=-2$, so $A^{-1}=\frac1{-2}\begin{bmatrix}4&-2\\-3&1\end{bmatrix}=\begin{bmatrix}-2&1\\1.5&-0.5\end{bmatrix}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-09-4" type="number" answer="sqrt(30)">
+Compute the Frobenius norm of $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$.
+
+<Solution>
+$\|A\|_F=\sqrt{1^2+2^2+3^2+4^2}=\sqrt{30}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-09-5" type="vector" answer="[6, 7]">
+For $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$, compute $\|A\|_1$ and $\|A\|_\infty$. Give $[\|A\|_1, \|A\|_\infty]$.
+
+<Solution>
+$\|A\|_1$ is the largest absolute column sum: $\max(1+3,\ 2+4)=6$. $\|A\|_\infty$ is the largest absolute row sum: $\max(1+2,\ 3+4)=7$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-09-6" type="number" answer="sqrt((9 + sqrt(65))/2)">
+Compute the spectral norm $\|A\|_2$ of $A=\begin{bmatrix}1&2\\0&2\end{bmatrix}$ (the matrix in the sim above). Give an exact expression or a decimal.
+
+<Solution>
+$A^TA=\begin{bmatrix}1&2\\2&8\end{bmatrix}$ has trace $9$ and determinant $4$, so its eigenvalues solve $\lambda^2-9\lambda+4=0$: $\lambda=\frac{9\pm\sqrt{65}}2$. Then $\|A\|_2=\sqrt{\lambda_{\max}}=\sqrt{\tfrac{9+\sqrt{65}}2}\approx2.921$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $\operatorname{tr}(AB)=\operatorname{tr}(BA)$; $\det(AB)=\det A\det B$, $\det A^T=\det A$, $\det(\alpha A)=\alpha^n\det A$.
+- $|\det A|$ is the volume scale of the map, and $\det A=0$ exactly when $A$ is singular ($\mathcal{N}(A)\neq\{0\}$).
+- $A^{-1}$ exists iff $\det A\neq0$, and $(AB)^{-1}=B^{-1}A^{-1}$.
+- $\|A\|_F$ is the entry-wise 2-norm; operator norms measure the largest gain: $\|A\|_1$ = max column sum, $\|A\|_\infty$ = max row sum, $\|A\|_2=\sigma_{\max}$.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 24–26.

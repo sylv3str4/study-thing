@@ -1,0 +1,139 @@
+---
+title: "Review: vectors and matrices"
+order: 10
+unit: Matrices
+week: 5
+---
+
+# Review: vectors and matrices
+
+This review pulls together lessons 1–9 before the first exam. It recaps the main tools in one place and then gives mixed practice, weighted towards Gram–Schmidt and QR, rank and nullspace, the fundamental theorem, determinants and norms.
+
+## Recap: vectors
+
+- **Vectors and scalar products.** $x^Ty=\sum_ix_iy_i=\|x\|_2\|y\|_2\cos\theta$. Orthogonal means $x^Ty=0$.
+- **Subspaces.** A subspace contains $0$ and is closed under addition and scaling. An affine set is a subspace shifted away from the origin, so it fails the test whenever it misses $0$.
+- **Linear and affine functions** $f(x)=a^Tx+b$; hyperplanes $a^Tx=b$ and halfspaces $a^Tx\le b$ with normal $a$.
+- **Norms.** $\|x\|_1$, $\|x\|_2$, $\|x\|_\infty$; Cauchy–Schwarz $|x^Ty|\le\|x\|_2\|y\|_2$.
+- **Projection on a line** through $u$: $\frac{x^Tu}{u^Tu}u$; the residual is orthogonal to $u$.
+
+## Recap: independence and Gram–Schmidt
+
+- Vectors are independent when only the trivial combination gives $0$; a basis is an independent spanning set.
+- In an orthonormal basis, coordinates are scalar products: $x_i=p^Tu_i$.
+- Gram–Schmidt: subtract the projections on the earlier $q$'s, then normalize. A zero leftover means the vector was dependent on the earlier ones.
+
+## Recap: matrices
+
+- $Ax=\sum_jx_ja_j$; $AB=[Ab_1\cdots Ab_p]$; $(AB)^T=B^TA^T$; $AB\neq BA$ in general.
+- A dyad $uv^T$ has rank one; every linear map is $x\mapsto Ax$ with columns $f(e_j)$.
+- **QR:** $A=QR$, $Q^TQ=I$, $R$ upper triangular with $r_{ki}=a_i^Tq_k$ and $r_{ii}=\|\tilde q_i\|_2$. Solve $Ax=y$ through $Rx=Q^Ty$ by back-substitution.
+- **Range, rank, nullspace:** $\operatorname{rank}A=\dim\mathcal{R}(A)=\operatorname{rank}A^T$; $\mathcal{N}(A)\oplus\mathcal{R}(A^T)=\mathbb{R}^n$, so $\dim\mathcal{N}(A)+\operatorname{rank}A=n$.
+- **Determinant:** Laplace expansion; $\det(AB)=\det A\det B$, $\det(\alpha A)=\alpha^n\det A$, $\det A^{-1}=1/\det A$; singular iff $\det A=0$.
+- **Norms:** $\|A\|_F$ entry-wise; $\|A\|_1$ max column sum, $\|A\|_\infty$ max row sum, $\|A\|_2=\sigma_{\max}$.
+
+## Problems
+
+<Problem id="linalg-10-1" type="matrix" answer="[sqrt(2), 1/sqrt(2); 0, sqrt(3/2)]">
+Let $a_1=(1,1,0)$ and $a_2=(1,0,1)$, and $A=[a_1\ a_2]$. Find the $2\times2$ factor $R$ of the QR decomposition (positive diagonal). Give $[a, b; c, d]$.
+
+<Solution>
+$r_{11}=\|a_1\|_2=\sqrt2$, $q_1=\tfrac1{\sqrt2}(1,1,0)$. $r_{12}=a_2^Tq_1=\tfrac1{\sqrt2}$. $\tilde q_2=a_2-\tfrac1{\sqrt2}q_1=(1,0,1)-(\tfrac12,\tfrac12,0)=(\tfrac12,-\tfrac12,1)$, so $r_{22}=\sqrt{\tfrac14+\tfrac14+1}=\sqrt{3/2}$. Hence $R=\begin{bmatrix}\sqrt2&1/\sqrt2\\0&\sqrt{3/2}\end{bmatrix}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-2" type="number" answer="2">
+Find the rank of $\begin{bmatrix}1&2&1\\2&4&3\\3&6&4\end{bmatrix}$.
+
+<Solution>
+Row 3 = row 1 + row 2, so the rank is at most 2. Rows 1 and 2 are not parallel (compare third entries: $1$ vs $3$ while the first entries double), so the rank is 2.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-3" type="vector" answer="[-2, 1, 0]">
+Find a basis vector of the nullspace of $A=\begin{bmatrix}1&2&1\\2&4&3\end{bmatrix}$, scaled so that its second entry is $1$. Give $[x_1, x_2, x_3]$.
+
+<Solution>
+Row 2 minus twice row 1 gives $x_3=0$. Then row 1 gives $x_1+2x_2=0$. With $x_2=1$: $x=(-2,1,0)$. The rank is 2, so $\dim\mathcal{N}(A)=3-2=1$ and this one vector is a basis.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-4" type="number" answer="2">
+What is $\dim\mathcal{N}(A)$ for $A=\begin{bmatrix}1&1&1\end{bmatrix}$?
+
+<Solution>
+$A$ is $1\times3$ with rank 1, so $\dim\mathcal{N}(A)=3-1=2$. The nullspace is the plane $x_1+x_2+x_3=0$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-5" type="vector" answer="[-1, 0, 1]">
+With $A=\begin{bmatrix}1&1&1\end{bmatrix}$, decompose $x=(1,2,3)$ as $x=A^T\xi+z$ with $z\in\mathcal{N}(A)$. Give $z$ as $[z_1, z_2, z_3]$.
+
+<Solution>
+$\mathcal{R}(A^T)=\operatorname{span}\{(1,1,1)\}$. The projection of $x$ on it is $\frac{6}{3}(1,1,1)=(2,2,2)$, so $z=x-(2,2,2)=(-1,0,1)$. Check: $z_1+z_2+z_3=0$ and $z^T(2,2,2)=0$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-6" type="number" answer="8">
+$A\in\mathbb{R}^{3\times3}$ is invertible with $\det A=3$. Compute $\det(2A^{-1}A^T)$.
+
+<Solution>
+$\det(2M)=2^3\det M$ for $3\times3$ $M$, and $\det(A^{-1}A^T)=\frac1{\det A}\cdot\det A=1$. So the answer is $8$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-7" type="vector" answer="[4, 3, sqrt(14)]">
+For $A=\begin{bmatrix}2&-1\\0&3\end{bmatrix}$, compute $\|A\|_1$, $\|A\|_\infty$ and $\|A\|_F$. Give $[\|A\|_1, \|A\|_\infty, \|A\|_F]$.
+
+<Solution>
+Absolute column sums: $2$ and $1+3=4$, so $\|A\|_1=4$. Absolute row sums: $2+1=3$ and $3$, so $\|A\|_\infty=3$. $\|A\|_F=\sqrt{4+1+0+9}=\sqrt{14}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-8" type="vector" answer="[4, 8]">
+Let $u=(1,2)$, $v=(1,-1,2)$, $w=(3,1,1)$. Compute $(uv^T)w$. Give $[y_1, y_2]$.
+
+<Solution>
+Group it as $u(v^Tw)$: $v^Tw=3-1+2=4$, so the result is $4u=(4,8)$. There is no need to form the $2\times3$ matrix.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-9" type="number" answer="6">
+Let $T_n$ be the $n\times n$ tridiagonal matrix with $2$ on the diagonal and $-1$ just above and just below it, and $D_n=\det T_n$. Expanding along the first row shows $D_n=2D_{n-1}-D_{n-2}$. Using $D_1=2$ and $D_2=3$, compute $D_5$.
+
+<Solution>
+$D_3=2\cdot3-2=4$, $D_4=2\cdot4-3=5$, $D_5=2\cdot5-4=6$. In general $D_n=n+1$, which you can prove by induction from the recursion.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-10" type="self">
+Derive the recursion $D_n=2D_{n-1}-D_{n-2}$ for the tridiagonal matrix of the previous problem, then prove $D_n=n+1$ by induction.
+
+<Solution>
+Expand along row 1, whose only nonzero entries are $2$ (column 1) and $-1$ (column 2). The first minor is $T_{n-1}$, contributing $2D_{n-1}$. Removing row 1 and column 2 leaves a matrix whose first column is $(-1,0,\dots,0)$; expanding it along that column gives $-1\cdot D_{n-2}$. With the sign $(-1)^{1+2}=-1$ and the entry $-1$, the second term is $(-1)(-1)(-1)D_{n-2}=-D_{n-2}$. So $D_n=2D_{n-1}-D_{n-2}$. Induction: $D_1=2$, $D_2=3$; if $D_{n-1}=n$ and $D_{n-2}=n-1$ then $D_n=2n-(n-1)=n+1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-11" type="self">
+Decide whether each set is a subspace of $\mathbb{R}^3$. If it is, give a basis and its dimension; if not, show a violation. (a) $S_1=\{x:\ x_1+x_2=1\}$. (b) $S_2=\{x:\ x_1=2x_3\}$.
+
+<Solution>
+(a) Not a subspace: $0\notin S_1$ since $0+0\neq1$. (It is an affine set, a plane shifted off the origin.)
+(b) A subspace: it is $\mathcal{N}(A)$ for $A=\begin{bmatrix}1&0&-2\end{bmatrix}$, and nullspaces are subspaces. Rank 1, so the dimension is $3-1=2$. Basis: $(2,0,1)$ and $(0,1,0)$, which are independent and both satisfy $x_1=2x_3$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-10-12" type="self">
+Let $Q\in\mathbb{R}^{m\times n}$ have orthonormal columns. Show that $\|Qx\|_2=\|x\|_2$ for every $x$, and deduce $\|Q\|_2=1$.
+
+<Solution>
+$\|Qx\|_2^2=(Qx)^T(Qx)=x^TQ^TQx=x^TI_nx=\|x\|_2^2$. So every input keeps its length, and the maximum gain $\max_{\|x\|_2=1}\|Qx\|_2$ is exactly $1$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Gram–Schmidt and QR are the same computation; $R$ stores the projection coefficients and the leftover lengths.
+- Rank counts independent columns (or rows); the fundamental theorem splits every input into a row-space part and a nullspace part, and $\dim\mathcal{N}(A)+\operatorname{rank}A=n$.
+- Determinants multiply, scale by $\alpha^n$, and vanish exactly for singular matrices.
+- Know the three easy matrix norms by heart: max column sum, max row sum, and the Frobenius norm; $\|A\|_2$ is the largest stretch.
