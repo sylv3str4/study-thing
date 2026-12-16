@@ -1,0 +1,171 @@
+---
+title: Multi-objective least-squares
+order: 16
+unit: Linear equations and least-squares
+week: 8
+---
+
+# Multi-objective least-squares
+
+Often we want one $x$ to make several least-squares objectives small at once: fit the data *and* keep the model smooth, track a target *and* use little fuel. These goals conflict. Multi-objective least squares turns them into a single ordinary least-squares problem with weights, and the weights let you slide along the compromise.
+
+## Weighted sum objective
+
+Suppose we have $k$ objectives $J_i=\|A_ix-b_i\|^2$, each with $A_i$ of size $m_i\times n$. Choose positive weights $\lambda_1,\dots,\lambda_k$ and minimize
+
+$$
+J=\lambda_1J_1+\cdots+\lambda_kJ_k=\lambda_1\|A_1x-b_1\|^2+\cdots+\lambda_k\|A_kx-b_k\|^2 .
+$$
+
+Usually $\lambda_1=1$ for the main objective. Only the ratios matter: a larger $\lambda_i$ means we care more about $J_i$ being small.
+
+## Solving by stacking
+
+Because $\lambda_i\|A_ix-b_i\|^2=\|\sqrt{\lambda_i}A_ix-\sqrt{\lambda_i}b_i\|^2$, the weighted sum is one big norm:
+
+$$
+J=\|\tilde Ax-\tilde b\|^2,\qquad
+\tilde A=\begin{bmatrix}\sqrt{\lambda_1}A_1\\\vdots\\\sqrt{\lambda_k}A_k\end{bmatrix},\quad
+\tilde b=\begin{bmatrix}\sqrt{\lambda_1}b_1\\\vdots\\\sqrt{\lambda_k}b_k\end{bmatrix}.
+$$
+
+If $\tilde A$ has linearly independent columns, the unique minimizer is
+
+$$
+\hat x=(\tilde A^\top\tilde A)^{-1}\tilde A^\top\tilde b
+=\big(\lambda_1A_1^\top A_1+\cdots+\lambda_kA_k^\top A_k\big)^{-1}\big(\lambda_1A_1^\top b_1+\cdots+\lambda_kA_k^\top b_k\big).
+$$
+
+Note that $\tilde A$ can have independent columns even when no single $A_i$ does. That is exactly why adding a regularization term makes an underdetermined problem solvable.
+
+<Example title="Two scalar objectives">
+
+Minimize $(x-1)^2+\lambda(x-4)^2$. Here $A_1=A_2=1$, $b_1=1$, $b_2=4$, so
+
+$$
+\hat x=\frac{1\cdot1+\lambda\cdot4}{1+\lambda}.
+$$
+
+At $\lambda=1$ this is $\hat x=2.5$, the midpoint. As $\lambda\to0$, $\hat x\to1$ (only $J_1$ counts); as $\lambda\to\infty$, $\hat x\to4$.
+
+</Example>
+
+## The trade-off curve
+
+For two objectives, let $\hat x(\lambda)$ minimize $J_1+\lambda J_2$. As $\lambda$ grows, $J_2(\hat x(\lambda))$ goes down and $J_1(\hat x(\lambda))$ goes up. Plotting the pairs $\big(J_1(\hat x(\lambda)),J_2(\hat x(\lambda))\big)$ gives the **optimal trade-off curve**. Every point on it is *Pareto optimal*: no $x$ makes both objectives smaller at once. Points above the curve are achievable but wasteful; points below are impossible.
+
+<Example title="Pulling between two targets">
+
+Take $J_1=\|x-p\|^2$ and $J_2=\|x-q\|^2$ with $p=(2,4)$ and $q=(0,0)$. Stacking gives $\hat x(\lambda)=(p+\lambda q)/(1+\lambda)$. At $\lambda=1$, $\hat x=(1,2)$, and $J_1=J_2=5$. As $\lambda$ runs from $0$ to $\infty$, $\hat x$ slides along the segment from $p$ to $q$.
+
+</Example>
+
+<TradeoffCurve />
+
+Move the λ slider from left to right: the solution slides from $p$ to $q$, and the marked point runs along the trade-off curve from "small $J_1$" to "small $J_2$".
+
+## Estimation and inversion
+
+Many measurement problems have the form $y=Ax+v$, where $v$ is noise and $A$ is wide or badly conditioned. Plain least squares then either has no unique answer or amplifies noise. We add **prior knowledge** about $x$ as extra objectives:
+
+- $x$ is small: add $\lambda\|x\|^2$.
+- $x$ is close to a prior guess $x^{\rm prior}$: add $\lambda\|x-x^{\rm prior}\|^2$.
+- $x$ is smooth, e.g. a time series: add $\lambda\|Dx\|^2$ with $D$ the difference matrix $(Dx)_i=x_{i+1}-x_i$.
+
+The general form, **Tikhonov regularization**, minimizes $\|Ax-y\|^2+\lambda\|x\|^2$. Its solution always exists and is unique for $\lambda>0$, since the stacked matrix $\begin{bmatrix}A\\\sqrt\lambda I\end{bmatrix}$ has independent columns:
+
+$$
+\hat x=(A^\top A+\lambda I)^{-1}A^\top y .
+$$
+
+The lecture's examples include estimating a periodic time series (smoothness penalty around the cycle), image de-blurring (smoothness across neighboring pixels) and tomography, where each measurement is a line integral of an unknown image.
+
+<Example title="Underdetermined data, regularized">
+
+One measurement $x_1+x_2=2$ cannot pin down $x$. Minimize $(x_1+x_2-2)^2+\|x\|^2$. With $A=[1\ \ 1]$:
+
+$$
+A^\top A+I=\begin{bmatrix}2&1\\1&2\end{bmatrix},\quad A^\top y=\begin{bmatrix}2\\2\end{bmatrix},\quad \hat x=\begin{bmatrix}2/3\\2/3\end{bmatrix}.
+$$
+
+The penalty shares the effort equally and shrinks it: $\hat x_1+\hat x_2=4/3$ rather than $2$.
+
+</Example>
+
+## Regularized data fitting
+
+In data fitting with model $\hat f(x)=\theta_1f_1(x)+\cdots+\theta_pf_p(x)$, where $f_1=1$, large coefficients make the model sensitive to small changes in $x$. Regularized fitting minimizes
+
+$$
+\|A\theta-y\|^2+\lambda\big(\theta_2^2+\cdots+\theta_p^2\big),
+$$
+
+leaving the constant term $\theta_1$ unpenalized. Small $\lambda$ gives a wiggly model that matches the training data; large $\lambda$ gives a flat one. Choose $\lambda$ by the error on a **test set**: it is usually smallest in between.
+
+<LeastSquaresFit degree={3} controls={["ridge", "split"]} />
+
+Slide λ from 0 upward: the cubic stops wiggling through the four train points, the train RMS rises a little, and the test RMS first falls.
+
+## Practice problems
+
+<Problem id="linalg-16-1" type="number" answer="5/2">
+Minimize $(x-1)^2+\lambda(x-4)^2$ over $x\in\mathbb{R}$ with $\lambda=1$. Give $\hat x$ as a fraction or decimal.
+
+<Solution>
+Set the derivative to 0: $2(x-1)+2(x-4)=0$, so $x=5/2$. Equivalently, stack $\tilde A=\begin{bmatrix}1\\1\end{bmatrix}$, $\tilde b=\begin{bmatrix}1\\4\end{bmatrix}$ and solve $2x=5$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-16-2" type="vector" answer="[1, 2]">
+Minimize $\|x-p\|^2+\lambda\|x-q\|^2$ with $p=(2,4)$, $q=(0,0)$, $\lambda=1$. Give $\hat x$ as $[x_1,x_2]$.
+
+<Solution>
+The gradient is $2(x-p)+2\lambda(x-q)=0$, so $\hat x=(p+\lambda q)/(1+\lambda)=(2,4)/2=(1,2)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-16-3" type="vector" answer="[1/4, 1/4]">
+Ridge regression: minimize $\|Ax-b\|^2+\|x\|^2$ with $A=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix}$ and $b=(1,1,0)$. Give $[x_1,x_2]$.
+
+<Solution>
+$A^\top A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$, so $A^\top A+I=\begin{bmatrix}3&1\\1&3\end{bmatrix}$, and $A^\top b=(1,1)$. By symmetry $x_1=x_2=t$ with $4t=1$, so $\hat x=(1/4,1/4)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-16-4" type="vector" answer="[2/3, 2/3]">
+Minimize $(x_1+x_2-2)^2+\lambda(x_1^2+x_2^2)$ with $\lambda=1$. Give $[x_1,x_2]$.
+
+<Solution>
+Here $A=[1\ \ 1]$, $y=2$. $(A^\top A+I)\hat x=A^\top y$ reads $\begin{bmatrix}2&1\\1&2\end{bmatrix}\hat x=\begin{bmatrix}2\\2\end{bmatrix}$; by symmetry $3t=2$, so $\hat x=(2/3,2/3)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-16-5" type="self">
+(HW2 P6a–b) For $\min_x\|A_1x-b_1\|^2+\lambda\|A_2x-b_2\|^2$ with $\lambda>0$, write the problem as $\min_x\|\hat Ax-\hat b\|^2$ and derive the normal equations for $\hat x(\lambda)$.
+
+<Solution>
+$\hat A=\begin{bmatrix}A_1\\\sqrt\lambda A_2\end{bmatrix}$ and $\hat b=\begin{bmatrix}b_1\\\sqrt\lambda b_2\end{bmatrix}$, because the squared norm of a stacked vector is the sum of the squared norms of its blocks. Then $\hat A^\top\hat A=A_1^\top A_1+\lambda A_2^\top A_2$ and $\hat A^\top\hat b=A_1^\top b_1+\lambda A_2^\top b_2$, so the normal equations are
+
+$$
+(A_1^\top A_1+\lambda A_2^\top A_2)\,\hat x=A_1^\top b_1+\lambda A_2^\top b_2 .
+$$
+</Solution>
+</Problem>
+
+<Problem id="linalg-16-6" type="self">
+(HW2 P6c) Suppose $J_1$ and $J_2$ each have a unique minimizer, $x_1^\star$ and $x_2^\star$. Explain what happens to $\hat x(\lambda)$ as $\lambda\to0^+$ and as $\lambda\to\infty$.
+
+<Solution>
+As $\lambda\to0^+$ the second term hardly counts, and the normal equations tend to $A_1^\top A_1x=A_1^\top b_1$, whose unique solution is $x_1^\star$. So $\hat x(\lambda)\to x_1^\star$. Dividing $J_1+\lambda J_2$ by $\lambda$ gives $\frac1\lambda J_1+J_2$, so the same argument with $1/\lambda\to0$ gives $\hat x(\lambda)\to x_2^\star$ as $\lambda\to\infty$. In between, $\hat x(\lambda)$ traces the optimal trade-off curve from one end to the other.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A weighted sum $\sum\lambda_i\|A_ix-b_i\|^2$ is one ordinary LS problem after stacking $\sqrt{\lambda_i}A_i$ and $\sqrt{\lambda_i}b_i$.
+- Its normal equations are $\big(\sum\lambda_iA_i^\top A_i\big)x=\sum\lambda_iA_i^\top b_i$.
+- Sweeping $\lambda$ traces the Pareto-optimal trade-off curve.
+- Regularization ($\lambda\|x\|^2$, $\lambda\|Dx\|^2$) encodes prior knowledge and makes wide or ill-conditioned problems well posed.
+- Pick $\lambda$ by test-set error, not training error.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 37.

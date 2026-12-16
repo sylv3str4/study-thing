@@ -1,0 +1,210 @@
+---
+title: Constrained least-squares
+order: 17
+unit: Linear equations and least-squares
+week: 9
+---
+
+# Constrained least-squares
+
+Sometimes a fit must satisfy some equations *exactly*: a curve must be continuous, portfolio weights must sum to one, a rocket must end at rest. Constrained least squares minimizes a least-squares objective subject to linear equality constraints, and its solution comes from one linear system, the KKT equations.
+
+## The problem
+
+$$
+\begin{array}{ll}
+\text{minimize} & \|Ax-b\|^2\\
+\text{subject to} & Cx=d
+\end{array}
+$$
+
+The variable is $x\in\mathbb{R}^n$; $A$ is $m\times n$ and $C$ is $p\times n$. A point $x$ is **feasible** if $Cx=d$, and $\hat x$ is a **solution** if it is feasible and $\|A\hat x-b\|^2\le\|Ax-b\|^2$ for every feasible $x$.
+
+Two special cases:
+- No constraints ($p=0$): ordinary least squares.
+- $A=I$, $b=0$: the **least-norm problem**, find the smallest $x$ with $Cx=d$.
+
+<Example title="Piecewise-polynomial fitting">
+
+Fit data with two cubics, $\hat f(x)=p(x)$ for $x\le a$ and $\hat f(x)=q(x)$ for $x>a$, so that the joined curve is continuous and has a continuous slope at $a$. The variable is $\theta=(p_1,\dots,p_4,q_1,\dots,q_4)$. The objective $\sum_i(\hat f(x_i)-y_i)^2$ is a least-squares objective in $\theta$, and the two conditions
+
+$$
+p(a)=q(a),\qquad p'(a)=q'(a)
+$$
+
+are linear equations in $\theta$, i.e. $C\theta=0$ with $C$ of size $2\times8$:
+
+$$
+C=\begin{bmatrix}1&a&a^2&a^3&-1&-a&-a^2&-a^3\\0&1&2a&3a^2&0&-1&-2a&-3a^2\end{bmatrix}.
+$$
+
+</Example>
+
+## Optimality conditions via Lagrange multipliers
+
+Introduce a multiplier vector $z\in\mathbb{R}^p$ and the **Lagrangian**
+
+$$
+L(x,z)=\|Ax-b\|^2+z^\top(Cx-d).
+$$
+
+If $\hat x$ solves the problem, there is a $\hat z$ with
+
+$$
+\frac{\partial L}{\partial x}=2A^\top(A\hat x-b)+C^\top\hat z=0,\qquad
+\frac{\partial L}{\partial z}=C\hat x-d=0 .
+$$
+
+These are the **KKT conditions**. They are $n+p$ linear equations in $n+p$ unknowns:
+
+$$
+\begin{bmatrix}2A^\top A & C^\top\\ C & 0\end{bmatrix}
+\begin{bmatrix}\hat x\\ \hat z\end{bmatrix}
+=
+\begin{bmatrix}2A^\top b\\ d\end{bmatrix}.
+$$
+
+The square matrix on the left is the **KKT matrix**.
+
+**Geometry.** The first condition says $\nabla\|Ax-b\|^2=-C^\top\hat z$: at the optimum the gradient of the objective is a combination of the constraint normals. You cannot decrease the objective by moving along the constraint set.
+
+## When is the solution unique?
+
+**Invertibility condition.** The KKT matrix is invertible if and only if
+
+$$
+C\ \text{has linearly independent rows}\quad\text{and}\quad\begin{bmatrix}A\\C\end{bmatrix}\ \text{has linearly independent columns}.
+$$
+
+Then $\hat x$ and $\hat z$ are unique. This needs $p\le n\le m+p$. The second condition is equivalent to $\mathcal N(A)\cap\mathcal N(C)=\{0\}$: no nonzero direction is invisible to both the objective and the constraints. $A$ itself may be wide.
+
+*Proof sketch.* Suppose $\begin{bmatrix}2A^\top A&C^\top\\C&0\end{bmatrix}\begin{bmatrix}x\\z\end{bmatrix}=0$. Multiply the first block row by $x^\top$ and use $Cx=0$: $2\|Ax\|^2+(Cx)^\top z=2\|Ax\|^2=0$. So $Ax=0$ and $Cx=0$, which forces $x=0$ by the column condition. Then $C^\top z=0$, which forces $z=0$ by the row condition. Conversely, if either condition fails, you can build a nonzero null vector.
+
+**Showing the KKT point is optimal.** If $\hat x$ satisfies the KKT conditions and $Cx=d$, then with $C(x-\hat x)=0$,
+
+$$
+\|Ax-b\|^2=\|A(x-\hat x)\|^2+\|A\hat x-b\|^2\ \ge\ \|A\hat x-b\|^2,
+$$
+
+because the cross term $2(x-\hat x)^\top A^\top(A\hat x-b)=-(x-\hat x)^\top C^\top\hat z=0$.
+
+<Example title="Projecting onto a line">
+
+Minimize $\|x-b\|^2$ subject to $x_1+x_2=2$, with $b=(1,3)$. Here $A=I$, $C=[1\ \ 1]$, $d=2$. The KKT system is
+
+$$
+\begin{bmatrix}2&0&1\\0&2&1\\1&1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\\z\end{bmatrix}=\begin{bmatrix}2\\6\\2\end{bmatrix}.
+$$
+
+Subtract the first two rows: $x_2-x_1=2$; with $x_1+x_2=2$ that gives $\hat x=(0,2)$, then $z=2-2\cdot0=2$. Check: $2(\hat x-b)=(-2,-2)=-z\,(1,1)$. The step from $b$ to $\hat x$ is along the constraint normal, as the geometry says.
+
+</Example>
+
+<ConstrainedLS />
+
+Drag $b$ around: $\hat x$ is always the foot of the perpendicular on the line, and the arrow $2(\hat x-b)$ stays parallel to $c$. Push $b$ to the other side of the line and watch $z$ change sign.
+
+## Least-norm problems
+
+For $\min\|x\|^2$ subject to $Cx=d$, the KKT equations are $2\hat x+C^\top\hat z=0$ and $C\hat x=d$. Substituting $\hat x=-\tfrac12C^\top\hat z$ into the constraint, when $C$ has independent rows:
+
+$$
+\hat x=C^\top(CC^\top)^{-1}d=C^\dagger d .
+$$
+
+This is the pseudo-inverse of a wide matrix from lesson 12, now justified as an optimization.
+
+<Example title="Unit mass with the smallest force (example mass)">
+
+A unit mass starts at rest at position 0. A piecewise-constant force $x_j$ acts during $[j-1,j)$, $j=1,\dots,10$. By Newton's law, the final velocity and position are linear in $x$:
+
+$$
+v^{\rm fin}=\mathbf 1^\top x,\qquad
+p^{\rm fin}=\tfrac{19}{2}x_1+\tfrac{17}{2}x_2+\cdots+\tfrac12x_{10}.
+$$
+
+(Force $x_j$ gives velocity $x_j$, plus half a unit of movement during its own interval and one unit per second for the $10-j$ remaining seconds: coefficient $10-j+\tfrac12$.) To move the mass to $p^{\rm fin}=1$ and stop it there ($v^{\rm fin}=0$) with the smallest total effort $\|x\|^2$, solve the least-norm problem with
+
+$$
+C=\begin{bmatrix}1&1&\cdots&1\\ 19/2&17/2&\cdots&1/2\end{bmatrix},\qquad d=\begin{bmatrix}0\\1\end{bmatrix}.
+$$
+
+The answer is a force that decreases linearly: push first, then brake. With only two intervals the constraints already fix $x$ completely (see Problem 4).
+
+</Example>
+
+## Computing the solution
+
+Solving the KKT system directly costs about $2(n+p)^3$ flops. A faster, more stable method uses a QR factorization of $\begin{bmatrix}A\\C\end{bmatrix}$ and then of a small $p\times n$ block, at about $2(m+p)n^2$ flops. Either way, a constrained LS problem is "just" a linear system.
+
+## Practice problems
+
+<Problem id="linalg-17-1" type="vector" answer="[1, 1, 1]">
+Find the least-norm solution of $x_1+x_2+x_3=3$. Give $[x_1,x_2,x_3]$.
+
+<Solution>
+$C=[1\ \ 1\ \ 1]$, $CC^\top=3$, so $\hat x=C^\top(CC^\top)^{-1}d=(1,1,1)\cdot\frac33=(1,1,1)$. The multiplier is $z=-2$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-17-2" type="vector" answer="[0, 2]">
+Minimize $\|x-b\|^2$ subject to $x_1+x_2=2$, with $b=(1,3)$. Give $\hat x$ as $[x_1,x_2]$.
+
+<Solution>
+See the example: the KKT system gives $\hat x=(0,2)$. Geometrically, $b$ is shifted along the normal $(1,1)$ by $t$ with $(1-t)+(3-t)=2$, so $t=1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-17-3" type="number" answer="2">
+For the problem in Problem 2, with the Lagrangian $L=\|x-b\|^2+z(x_1+x_2-2)$, give the multiplier $\hat z$.
+
+<Solution>
+$2(\hat x-b)+\hat z(1,1)=0$ gives $2(0-1)+\hat z=0$, so $\hat z=2$. Both components agree: $2(2-3)+\hat z=0$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-17-4" type="vector" answer="[1, -1]">
+(Example mass, two intervals.) A unit mass starts at rest at 0. Force $x_1$ acts on $[0,1)$ and $x_2$ on $[1,2)$. Find the forces that leave it at position 1 with velocity 0 at $t=2$. Give $[x_1,x_2]$.
+
+<Solution>
+Velocity: $x_1+x_2=0$. Position: force $x_1$ contributes $\tfrac12x_1$ during its interval plus $x_1\cdot1$ while coasting, so $\tfrac32x_1$; force $x_2$ contributes $\tfrac12x_2$. Solve $x_1+x_2=0$, $\tfrac32x_1+\tfrac12x_2=1$: $x_1=1$, $x_2=-1$. With two constraints and two unknowns the least-norm problem has only one feasible point.
+</Solution>
+</Problem>
+
+<Problem id="linalg-17-5" type="vector" answer="[1, 0]">
+(HW2 P7c style.) Minimize $\|Ax-b\|^2$ subject to $x_1+x_2=1$, where $A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}$ and $b=(1,0,1)$. Give $\hat x$ as $[x_1,x_2]$, and compare with the unconstrained solution.
+
+<Solution>
+$A^\top A=\begin{bmatrix}3&3\\3&5\end{bmatrix}$, $A^\top b=(2,2)$. The KKT system
+
+$$
+\begin{bmatrix}6&6&1\\6&10&1\\1&1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\\z\end{bmatrix}=\begin{bmatrix}4\\4\\1\end{bmatrix}
+$$
+
+gives (subtract row 1 from row 2) $4x_2=0$, so $x_2=0$, $x_1=1$, $z=-2$. The unconstrained solution is $(2/3,0)$: it fits the flat-ish data with intercept $2/3$, and the constraint forces the intercept up to 1.
+</Solution>
+</Problem>
+
+<Problem id="linalg-17-6" type="self">
+(HW2 P7a–b) Derive the KKT system for $\min\|Ax-b\|^2$ subject to $Cx=d$, and state when it has a unique solution.
+
+<Solution>
+$L(x,z)=\|Ax-b\|^2+z^\top(Cx-d)=x^\top A^\top Ax-2b^\top Ax+b^\top b+z^\top Cx-z^\top d$. Its gradient in $x$ is $2A^\top Ax-2A^\top b+C^\top z$, and in $z$ it is $Cx-d$. Setting both to zero gives
+
+$$
+\begin{bmatrix}2A^\top A&C^\top\\C&0\end{bmatrix}\begin{bmatrix}x\\z\end{bmatrix}=\begin{bmatrix}2A^\top b\\d\end{bmatrix}.
+$$
+
+The solution is unique exactly when the KKT matrix is invertible: $C$ has independent rows and $\begin{bmatrix}A\\C\end{bmatrix}$ has independent columns (proof in the section above).
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Constrained LS: minimize $\|Ax-b\|^2$ subject to $Cx=d$.
+- The Lagrangian $\|Ax-b\|^2+z^\top(Cx-d)$ gives the KKT system $\begin{bmatrix}2A^\top A&C^\top\\C&0\end{bmatrix}\begin{bmatrix}x\\z\end{bmatrix}=\begin{bmatrix}2A^\top b\\d\end{bmatrix}$.
+- It is uniquely solvable iff $C$ has independent rows and $\begin{bmatrix}A\\C\end{bmatrix}$ has independent columns.
+- Least norm: $\hat x=C^\top(CC^\top)^{-1}d$.
+- At the optimum, the objective's gradient is a combination of the constraint normals.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 37.

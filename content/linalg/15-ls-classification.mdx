@@ -1,0 +1,176 @@
+---
+title: Least-squares classification
+order: 15
+unit: Linear equations and least-squares
+week: 8
+---
+
+# Least-squares classification
+
+A classifier guesses a label, such as "spam or not" or "digit 0 or not", from a feature vector. The simplest way to build one reuses everything from least-squares fitting: fit a number to the labels $\pm 1$, then keep only its sign.
+
+## Boolean classification
+
+We have data pairs $(x^{(i)}, y^{(i)})$ for $i = 1,\dots,N$, where $x^{(i)}\in\mathbb{R}^n$ is a feature vector and $y^{(i)}\in\{-1,+1\}$ is the label. We want a classifier $\hat f:\mathbb{R}^n\to\{-1,+1\}$ with $\hat f(x)\approx y$ on the data and, more importantly, on new data.
+
+Comparing $\hat y = \hat f(x)$ with $y$ gives four outcomes:
+
+| | $\hat y=+1$ | $\hat y=-1$ |
+|---|---|---|
+| $y=+1$ | true positive $N_{\rm tp}$ | false negative $N_{\rm fn}$ |
+| $y=-1$ | false positive $N_{\rm fp}$ | true negative $N_{\rm tn}$ |
+
+This table is the **confusion matrix**. With $N_p = N_{\rm tp}+N_{\rm fn}$ positives and $N_n = N_{\rm fp}+N_{\rm tn}$ negatives:
+
+$$
+\text{error rate}=\frac{N_{\rm fp}+N_{\rm fn}}{N},\qquad
+\text{true positive rate}=\frac{N_{\rm tp}}{N_p},\qquad
+\text{false positive rate}=\frac{N_{\rm fp}}{N_n}.
+$$
+
+A classifier is judged by these rates on a **test set** it never saw during fitting.
+
+<Example title="Spam filter test results">
+
+In the lecture's spam example the test set has $N = 1266$ messages, of which $N_n = 1139$ are not spam. The classifier makes 19 false positives and 32 false negatives. The error rate is $(19+32)/1266 \approx 4.03\%$ and the false positive rate is $19/1139 \approx 1.67\%$. Wrongly binning a real message is worse than letting a spam through, so the false positive rate matters most here.
+
+</Example>
+
+## The least-squares classifier
+
+**Step 1.** Pick basis functions (features) and fit a real-valued model $\tilde f(x)=\theta_1 f_1(x)+\cdots+\theta_p f_p(x)$ to the numbers $y^{(i)}=\pm1$ by ordinary least squares:
+
+$$
+\hat\theta=\arg\min_\theta \sum_{i=1}^N\big(\tilde f(x^{(i)})-y^{(i)}\big)^2=\arg\min_\theta\|A\theta-y\|^2,\qquad A_{ij}=f_j(x^{(i)}).
+$$
+
+**Step 2.** Classify by the sign:
+
+$$
+\hat f(x)=\operatorname{sign}\big(\tilde f(x)\big).
+$$
+
+The size $|\tilde f(x)|$ hints at confidence: a value near 0 means the point is near the boundary.
+
+With the affine features $(1, x_1,\dots,x_n)$, the model is $\tilde f(x)=\theta_0+w^\top x$ and the **decision boundary** $\tilde f(x)=0$ is a hyperplane. Points on one side get $+1$, points on the other side $-1$. Nothing in the fit asks for few sign errors; it only asks for small squared errors. That is why it is fast and simple, and also why it is not the best classifier possible.
+
+### The added slides: setup and normal equations
+
+Stack the augmented features as rows: row $i$ of $X$ is $(1, x^{(i)}_1, x^{(i)}_2)$. The least-squares problem $\min_\theta\|X\theta-y\|^2$ has the normal equations
+
+$$
+X^\top X\,\theta = X^\top y,
+$$
+
+and the classification rule is $\hat y=\operatorname{sign}(\theta^\top \tilde x)$ with $\tilde x=(1,x)$.
+
+<Example title="Four points in the plane (added slides)">
+
+Data: $(2,3)$ and $(3,4)$ have label $+1$; $(1,1)$ and $(2,1)$ have label $-1$. With features $(1, x_1, x_2)$:
+
+$$
+X=\begin{bmatrix}1&2&3\\1&3&4\\1&1&1\\1&2&1\end{bmatrix},\quad y=\begin{bmatrix}1\\1\\-1\\-1\end{bmatrix},\quad
+X^\top X=\begin{bmatrix}4&8&9\\8&18&21\\9&21&27\end{bmatrix},\quad X^\top y=\begin{bmatrix}0\\2\\5\end{bmatrix}.
+$$
+
+Solving gives $\theta=(-\tfrac43,-\tfrac13,\tfrac89)$, so $\tilde f(x)=-\tfrac43-\tfrac13x_1+\tfrac89x_2$. The fitted values are $\tfrac23,\tfrac{11}9,-\tfrac79,-\tfrac{10}9$: all four signs are right. (The added slides state $\theta=(-1,1,0)$, i.e. $\tilde f=x_2-x_1$. That classifier also separates the data, but its squared error is $1$, while the least-squares $\theta$ above has squared error $2/9$. So $(-1,1,0)$ is not the least-squares solution; the computed value is used here.)
+
+</Example>
+
+<LSClassifier />
+
+Drag a red point across the boundary and watch the confusion matrix change; then move the threshold slider and follow the marked point along the ROC curve.
+
+## Threshold and the ROC curve
+
+We can trade false positives for false negatives with a threshold $\alpha$:
+
+$$
+\hat f_\alpha(x)=\begin{cases}+1 & \tilde f(x)\ge\alpha\\ -1 & \tilde f(x)\lt\alpha.\end{cases}
+$$
+
+Raising $\alpha$ makes the classifier say $+1$ less often: fewer false positives, more false negatives. Plotting the true positive rate against the false positive rate for every $\alpha$ gives the **receiver operating characteristic (ROC) curve**. A perfect classifier reaches the top-left corner. In practice you pick $\alpha$ from this curve by how much each type of error costs.
+
+## Multi-class classifiers
+
+With $K>2$ labels $\{1,\dots,K\}$ the confusion matrix is $K\times K$, with $N_{ij}$ counting points of true class $i$ predicted as $j$. The **one-versus-others** least-squares classifier:
+
+1. For each class $k$, fit a Boolean LS classifier $\tilde f_k$ to "class $k$" ($+1$) against "anything else" ($-1$). That is $K$ fits.
+2. Predict the class that is most confident: $\hat f(x)=\arg\max_k \tilde f_k(x)$.
+
+All $K$ fits share the same matrix $A$; only the right-hand side changes. So one QR factorization of $A$ serves every class, which makes this cheap.
+
+<Example title="Handwritten digits (MNIST)">
+
+The lecture uses the MNIST images: $28\times28$ grayscale pixels, so $n=784$ features, and $60{,}000$ training images. A Boolean "is it a 0?" LS classifier on the raw pixels gets about $1.6\%$ test error. For the full ten-digit problem, one-versus-others needs $K=10$ least-squares fits; on raw pixels the test error is roughly $14\%$. Adding about $5000$ random nonlinear features drops the test error to a few percent, which shows how much good features matter.
+
+</Example>
+
+## Limitations
+
+The added slides close with the weak points of the method:
+
+- **It penalizes being "too right".** A positive point with $\tilde f(x)=5$ costs $(5-1)^2=16$, although it is classified correctly. Far-out but correct points pull the boundary toward them.
+- **Outliers and class imbalance** shift the boundary in the same way.
+- **The values $\tilde f(x)$ are not probabilities**; they can lie outside $[-1,1]$.
+- **Least squares vs likelihood.** Least squares is the maximum-likelihood fit when the errors are Gaussian, which labels $\pm1$ are not. Logistic regression models $P(y=1\mid x)$ directly and maximizes its likelihood; it usually classifies better, at the cost of an iterative solver.
+
+## Practice problems
+
+<Problem id="linalg-15-1" type="vector" answer="[-1, 3/5]">
+One feature $x$. Training data: $x = 0,1,2,3,4$ with labels $y=-1,-1,+1,+1,+1$. Fit $\tilde f(x)=\theta_1+\theta_2x$ by least squares. Give $[\theta_1,\theta_2]$.
+
+<Solution>
+$A=\begin{bmatrix}1&1&1&1&1\\0&1&2&3&4\end{bmatrix}^\top$, so $A^\top A=\begin{bmatrix}5&10\\10&30\end{bmatrix}$ and $A^\top y=\begin{bmatrix}1\\6\end{bmatrix}$. Solving: $\theta_2=\frac{6-10\cdot\frac15}{30-20}=\frac{6-2}{10}=0.6$ and $\theta_1=\frac{1-10\cdot 0.6}{5}=-1$. The boundary $\tilde f=0$ is at $x=5/3$: points with $x\ge 2$ are labeled $+1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-15-2" type="number" answer="3/20">
+A classifier is tested on $200$ examples: $N_{\rm tp}=82$, $N_{\rm fn}=18$, $N_{\rm fp}=12$, $N_{\rm tn}=88$. Give the error rate as a fraction or decimal.
+
+<Solution>
+Error rate $=(N_{\rm fp}+N_{\rm fn})/N=(12+18)/200=0.15$. (For reference: the true positive rate is $82/100$ and the false positive rate is $12/100$.)
+</Solution>
+</Problem>
+
+<Problem id="linalg-15-3" type="vector" answer="[-1, 1]">
+A classifier is $\hat f(x)=\operatorname{sign}(x_1+2x_2-3)$ (exam style, Midterm 2 Q3a). Give the predicted labels for $x^{(1)}=(1,0)$ and $x^{(2)}=(2,1)$ as $[\hat y_1,\hat y_2]$.
+
+<Solution>
+$1+0-3=-2\lt0$, so $\hat y_1=-1$. $2+2-3=1>0$, so $\hat y_2=+1$. The boundary is the line $x_1+2x_2=3$, with $w=(1,2)$ and $v=-3$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-15-4" type="number" answer="3">
+You classify flowers into $K=3$ species with the one-versus-others least-squares method (HW2 P5 setting). How many least-squares fits do you solve?
+
+<Solution>
+One Boolean fit per class: $K=3$. They all share the same matrix $A$, so a single QR factorization is enough; only the right-hand sides differ.
+</Solution>
+</Problem>
+
+<Problem id="linalg-15-5" type="vector" answer="[0, 2, 5]">
+For the four-point example above, compute $X^\top y$ again yourself. Give it as a vector.
+
+<Solution>
+$X^\top y$ sums the rows of $X$ weighted by the labels: $(1,2,3)+(1,3,4)-(1,1,1)-(1,2,1)=(0,2,5)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-15-6" type="self">
+(HW2 P5d) Give one drawback of least-squares classification compared with logistic regression or a support vector machine, and explain it with a one-dimensional example.
+
+<Solution>
+LS punishes points that are correctly classified but far from the boundary. In 1-D, take negatives at $x=0,1$ and positives at $x=2,3$; the LS boundary falls near $1.5$. Add one more positive at $x=20$. It is obviously $+1$, but its fitted value is far above 1, so LS tilts the line to reduce that error. The slope drops and the boundary moves to the right of $x=2$, so the positive point at $x=2$ is now misclassified. Logistic regression and SVMs barely react to a point that is already far on the correct side.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- An LS classifier fits $\tilde f$ to the labels $\pm1$ by ordinary least squares and predicts $\operatorname{sign}\tilde f(x)$.
+- Judge classifiers on a test set by the confusion matrix: error rate, true positive rate, false positive rate.
+- A threshold $\alpha$ trades false positives for false negatives; the ROC curve shows every choice.
+- One-versus-others needs $K$ fits, all with the same $A$, and picks $\arg\max_k\tilde f_k(x)$.
+- LS penalizes being "too right", so it is simple and fast but not the most accurate classifier.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 36.

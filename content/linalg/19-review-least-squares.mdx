@@ -1,0 +1,200 @@
+---
+title: "Review: least-squares"
+order: 19
+unit: Linear equations and least-squares
+week: 9
+---
+
+# Review: least-squares
+
+This is a mock midterm in the format of the course's past least-squares exam: four questions of 25 points each, every one split into a *compute* part, a *derive* part and a *prove* or *explain* part. Give yourself 90 minutes. Compute parts are checked automatically; for the others, write your answer first, then compare it with the solution.
+
+## Quick reference
+
+- Least squares: $\hat x=(A^\top A)^{-1}A^\top b$, residual $r=A\hat x-b\perp\mathcal R(A)$, and $\|b\|^2=\|A\hat x\|^2+\|r\|^2$.
+- Regularized / multi-objective: stack $\begin{bmatrix}A\\\sqrt\lambda D\end{bmatrix}$, giving $(A^\top A+\lambda D^\top D)\hat\theta=A^\top y$.
+- LS classifier: fit $\tilde f(x)=x^\top w+v$ to labels $\pm1$, predict $\operatorname{sign}\tilde f(x)$.
+- Constrained LS: $\begin{bmatrix}2A^\top A&C^\top\\C&0\end{bmatrix}\begin{bmatrix}\hat x\\\hat z\end{bmatrix}=\begin{bmatrix}2A^\top b\\d\end{bmatrix}$.
+
+## Question 1: Least squares and the Pythagorean decomposition (25 points)
+
+Let
+
+$$
+A=\begin{bmatrix}1&1\\1&2\\1&3\end{bmatrix},\qquad b=\begin{bmatrix}1\\2\\2\end{bmatrix}.
+$$
+
+<Problem id="linalg-19-1" type="matrix" answer="[3, 6; 6, 14]">
+(1a, 5 pts) Compute the Gram matrix $G=A^\top A$. Give it as $[a, b; c, d]$.
+
+<Solution>
+$G_{11}=1+1+1=3$, $G_{12}=1+2+3=6$, $G_{22}=1+4+9=14$, so $G=\begin{bmatrix}3&6\\6&14\end{bmatrix}$. Since $\det G=42-36=6\ne0$, $G$ is invertible, as it must be: the columns of $A$ are independent.
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-2" type="vector" answer="[2/3, 1/2]">
+(1a, 5 pts) Compute $A^\top b$ and solve the normal equations. Give $\hat x$ as $[x_1,x_2]$.
+
+<Solution>
+$A^\top b=(1+2+2,\ 1+4+6)=(5,11)$. Then
+
+$$
+\hat x=G^{-1}A^\top b=\frac16\begin{bmatrix}14&-6\\-6&3\end{bmatrix}\begin{bmatrix}5\\11\end{bmatrix}=\frac16\begin{bmatrix}4\\3\end{bmatrix}=\begin{bmatrix}2/3\\1/2\end{bmatrix}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-3" type="vector" answer="[1/6, -1/3, 1/6]">
+(1b, 5 pts) Compute the residual $r=A\hat x-b$ and check that $A^\top r=0$. Give $r$ as $[r_1,r_2,r_3]$.
+
+<Solution>
+$\hat y=A\hat x=(2/3+1/2,\ 2/3+1,\ 2/3+3/2)=(7/6,\ 5/3,\ 13/6)$. So $r=\hat y-b=(1/6,\ -1/3,\ 1/6)$. Check: $\mathbf 1^\top r=1/6-2/6+1/6=0$ and $(1,2,3)^\top r=1/6-4/6+3/6=0$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-4" type="number" answer="1/6">
+(1c, 5 pts) Compute $\|r\|^2$, then verify $\|b\|^2=\|\hat y\|^2+\|r\|^2$. Give $\|r\|^2$ as a fraction.
+
+<Solution>
+$\|r\|^2=\tfrac1{36}+\tfrac4{36}+\tfrac1{36}=\tfrac16$. Also $\|\hat y\|^2=\tfrac{49+100+169}{36}=\tfrac{318}{36}=\tfrac{53}{6}$ and $\|b\|^2=9=\tfrac{54}{6}$. Indeed $\tfrac{53}6+\tfrac16=9$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-5" type="self">
+(1d, 5 pts) Prove that for any $A$ with independent columns and any $b$, $\|b\|^2=\|A\hat x\|^2+\|A\hat x-b\|^2$.
+
+<Solution>
+The normal equations say $A^\top(A\hat x-b)=0$, so $r=A\hat x-b$ is orthogonal to every vector $Az$, in particular to $\hat y=A\hat x$: $\hat y^\top r=\hat x^\top A^\top r=0$. Then $b=\hat y-r$ and
+
+$$
+\|b\|^2=\|\hat y\|^2-2\hat y^\top r+\|r\|^2=\|\hat y\|^2+\|r\|^2 .
+$$
+</Solution>
+</Problem>
+
+## Question 2: Regularized data fitting (25 points)
+
+We fit $\hat f(x)=\theta_1+\theta_2x+\theta_3x^2$ to the data $(x^{(i)},y^{(i)})$: $(-1,2)$, $(0,0)$, $(1,1)$, $(2,3)$.
+
+<Problem id="linalg-19-6" type="self">
+(2a, 5 pts) Write the $4\times3$ design matrix $A$ and the data vector $y^d$ so that $A\theta$ is the vector of predictions.
+
+<Solution>
+Row $i$ is $(1,\ x^{(i)},\ (x^{(i)})^2)$:
+
+$$
+A=\begin{bmatrix}1&-1&1\\1&0&0\\1&1&1\\1&2&4\end{bmatrix},\qquad y^d=\begin{bmatrix}2\\0\\1\\3\end{bmatrix}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-7" type="vector" answer="[3/10, -3/5, 1]">
+(2b, 5 pts) Find the plain least-squares fit (no regularization). Give $\theta$ as $[\theta_1,\theta_2,\theta_3]$.
+
+<Solution>
+$A^\top A=\begin{bmatrix}4&2&6\\2&6&8\\6&8&18\end{bmatrix}$ and $A^\top y^d=(6,5,15)$. Solving gives $\hat\theta=(3/10,\ -3/5,\ 1)$, i.e. $\hat f(x)=0.3-0.6x+x^2$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-8" type="vector" answer="[1/2, -2/5, 4/5]">
+(2c, 10 pts) Penalize curvature: minimize $\|A\theta-y^d\|^2+\lambda\|D\theta\|^2$ with $D=[0\ \ 0\ \ 1]$ (so the penalty is $\lambda\theta_3^2$) and $\lambda=1$. Write it as one least-squares problem and solve it. Give $[\theta_1,\theta_2,\theta_3]$.
+
+<Solution>
+Stack $\tilde A=\begin{bmatrix}A\\\sqrt\lambda D\end{bmatrix}$, $\tilde b=\begin{bmatrix}y^d\\0\end{bmatrix}$, so $\|\tilde A\theta-\tilde b\|^2$ is the regularized objective. The normal equations are $(A^\top A+\lambda D^\top D)\theta=A^\top y^d$, which only adds $1$ to the $(3,3)$ entry:
+
+$$
+\begin{bmatrix}4&2&6\\2&6&8\\6&8&19\end{bmatrix}\theta=\begin{bmatrix}6\\5\\15\end{bmatrix}\ \Rightarrow\ \hat\theta=\left(\tfrac12,\ -\tfrac25,\ \tfrac45\right).
+$$
+
+The curvature coefficient shrank from $1$ to $0.8$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-9" type="self">
+(2d, 5 pts) Prove that for every $\lambda>0$ the regularized problem has a unique solution whenever $\begin{bmatrix}A\\D\end{bmatrix}$ has independent columns, and explain what happens to $\theta_3$ as $\lambda\to\infty$.
+
+<Solution>
+If $(A^\top A+\lambda D^\top D)\theta=0$ then $\theta^\top(\cdot)\theta=\|A\theta\|^2+\lambda\|D\theta\|^2=0$, so $A\theta=0$ and $D\theta=0$. Independence of the columns of $\begin{bmatrix}A\\D\end{bmatrix}$ forces $\theta=0$, so the matrix is invertible and the minimizer is unique. As $\lambda\to\infty$ the penalty dominates and $\hat\theta_3\to0$: the fit tends to the best straight line through the data.
+</Solution>
+</Problem>
+
+## Question 3: Least-squares classification (25 points)
+
+Training data in the plane: $(2,3)$ and $(3,4)$ have label $+1$; $(1,1)$ and $(2,1)$ have label $-1$.
+
+<Problem id="linalg-19-10" type="vector" answer="[-4/3, -1/3, 8/9]">
+(3a, 10 pts) Fit $\tilde f(x)=v+w_1x_1+w_2x_2$ to the labels by least squares. Give $[v, w_1, w_2]$.
+
+<Solution>
+With rows $(1,x_1,x_2)$: $X^\top X=\begin{bmatrix}4&8&9\\8&18&21\\9&21&27\end{bmatrix}$ and $X^\top y=(0,2,5)$. Solving gives $(v,w_1,w_2)=(-4/3,\,-1/3,\,8/9)$. (The course's added slides report $\theta=(-1,1,0)$ for this data. That vector fails the normal equations, e.g. its first row gives $-4+8=4\ne0$, so we use the computed value.)
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-11" type="self">
+(3b, 5 pts) Write the decision boundary, and classify the training points and the new point $(4,3)$.
+
+<Solution>
+Boundary: $-\tfrac43-\tfrac13x_1+\tfrac89x_2=0$, i.e. $8x_2=3x_1+12$. Values of $\tilde f$: $(2,3)\mapsto 2/3$, $(3,4)\mapsto 11/9$, $(1,1)\mapsto -7/9$, $(2,1)\mapsto -10/9$. All four training points are classified correctly. For $(4,3)$: $-\tfrac43-\tfrac43+\tfrac83=0$, so the point lies exactly on the boundary and the sign is a tie.
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-12" type="self">
+(3c, 10 pts) (HW2 P5d) Explain why a least-squares classifier can be pulled the wrong way by points that are classified correctly with a big margin.
+
+<Solution>
+LS penalizes $(\tilde f(x_i)-y_i)^2$, so a $+1$ point with $\tilde f(x_i)=5$ costs as much as one with $\tilde f(x_i)=-3$, even though the first is classified correctly. Far-away correct points therefore drag the boundary towards themselves to shrink $\tilde f$ back towards 1, and can make nearby points flip sign. Logistic regression and SVMs use losses that stop penalizing once a point is on the right side with enough margin, so they do not have this problem.
+</Solution>
+</Problem>
+
+## Question 4: Constrained least squares and KKT (25 points)
+
+Minimize $\|Ax-b\|^2$ subject to $x_1-x_2=1$, where
+
+$$
+A=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix},\qquad b=\begin{bmatrix}1\\1\\1\end{bmatrix}.
+$$
+
+<Problem id="linalg-19-13" type="self">
+(4a, 10 pts) Write the Lagrangian for the general problem $\min\|Ax-b\|^2$ s.t. $Cx=d$, and derive the KKT conditions.
+
+<Solution>
+$L(x,z)=\|Ax-b\|^2+z^\top(Cx-d)$. Then $\nabla_xL=2A^\top(Ax-b)+C^\top z=0$ and $\nabla_zL=Cx-d=0$, which together form
+
+$$
+\begin{bmatrix}2A^\top A&C^\top\\C&0\end{bmatrix}\begin{bmatrix}x\\z\end{bmatrix}=\begin{bmatrix}2A^\top b\\d\end{bmatrix}.
+$$
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-14" type="vector" answer="[7/6, 1/6]">
+(4b, 10 pts) Solve the specific problem. Give $\hat x$ as $[x_1,x_2]$.
+
+<Solution>
+$A^\top A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$, $A^\top b=(2,2)$, $C=[1\ \ -1]$, $d=1$. The KKT system
+
+$$
+\begin{bmatrix}4&2&1\\2&4&-1\\1&-1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\\z\end{bmatrix}=\begin{bmatrix}4\\4\\1\end{bmatrix}
+$$
+
+Adding the first two rows: $6(x_1+x_2)=8$, so $x_1+x_2=4/3$. With $x_1-x_2=1$: $\hat x=(7/6,1/6)$. Then $z=4-4\cdot\tfrac76-2\cdot\tfrac16=-1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-19-15" type="self">
+(4c, 5 pts) Prove that the KKT matrix is invertible when $C$ has independent rows and $\begin{bmatrix}A\\C\end{bmatrix}$ has independent columns, and check both conditions here.
+
+<Solution>
+Suppose $2A^\top Ax+C^\top z=0$ and $Cx=0$. Multiplying the first by $x^\top$: $2\|Ax\|^2+(Cx)^\top z=2\|Ax\|^2=0$, so $Ax=0$. Then $Ax=0$ and $Cx=0$ give $x=0$ by the column condition, and $C^\top z=0$ gives $z=0$ by the row condition. So the only null vector is $0$.
+
+Here $C=[1\ \ -1]$ is a nonzero row, and $A$ already has independent columns, so both hold.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Every LS variant in this unit reduces to a linear system: the normal equations or the KKT equations.
+- Compute parts follow a fixed recipe: form $A^\top A$ and $A^\top b$ (plus $\lambda D^\top D$, or the KKT blocks), then solve.
+- Prove parts almost always use one trick: multiply by $x^\top$ to turn a matrix equation into a sum of squared norms.
+- Check every answer: residual orthogonal to the columns, constraints satisfied exactly, $\|b\|^2=\|\hat y\|^2+\|r\|^2$.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 31–37.
