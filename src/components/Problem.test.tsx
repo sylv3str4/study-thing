@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
-import Problem from './Problem'
+import Problem, { Solution } from './Problem'
 import { ProgressContext, type ProgressValue } from '../lib/progress'
 
 function setup(ui: React.ReactNode, statuses = new Map()) {
@@ -51,4 +51,17 @@ test('self-check problems have no input and save correct on "I got it"', async (
 test('shows a solved badge from saved status', () => {
   setup(<Problem id="p4" answer="1" type="number">Q</Problem>, new Map([['p4', 'correct']]))
   expect(screen.getByLabelText('Solved')).toBeInTheDocument()
+})
+
+test('a <Solution> child is hidden until revealed', async () => {
+  const { user } = setup(
+    <Problem id="p5" answer="1" type="number">
+      Question text
+      <Solution>Hidden steps</Solution>
+    </Problem>,
+  )
+  expect(screen.getByText('Question text')).toBeInTheDocument()
+  expect(screen.queryByText('Hidden steps')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Show solution' }))
+  expect(screen.getByText('Hidden steps')).toBeInTheDocument()
 })

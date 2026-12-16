@@ -21,3 +21,12 @@ test('unknown route shows not found', () => {
   at('/nope/nothing')
   expect(screen.getByText('Not found')).toBeInTheDocument()
 })
+
+test('lesson problems reveal solutions with typeset math', async () => {
+  const { fireEvent } = await import('@testing-library/react')
+  const { container } = at('/calc1/01-limits')
+  const before = container.querySelectorAll('.solution .katex').length
+  fireEvent.click(screen.getAllByRole('button', { name: 'Show solution' })[0])
+  expect(before).toBe(0)
+  expect(container.querySelectorAll('.solution .katex').length).toBeGreaterThan(0)
+})

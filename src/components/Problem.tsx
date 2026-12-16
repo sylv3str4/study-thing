@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from 'react'
+import { Children, isValidElement, useId, useMemo, useState, type ReactNode } from 'react'
 import { checkAnswer, math, type AnswerType } from '../lib/checkAnswer'
 import { useProgressContext } from '../lib/progress'
 import Tex from './Tex'
@@ -19,7 +19,16 @@ function preview(input: string): string | null {
   }
 }
 
-export default function Problem({ id, answer = '', type = 'expr', solution, children }: Props) {
+/** Worked solution, written as a child of <Problem> so it gets normal markdown and LaTeX. */
+export function Solution({ children }: { children?: ReactNode }) {
+  return <>{children}</>
+}
+
+export default function Problem({ id, answer = '', type = 'expr', solution: solutionProp, children }: Props) {
+  const all = Children.toArray(children)
+  const solutionChild = all.find((c) => isValidElement(c) && c.type === Solution)
+  const body = all.filter((c) => c !== solutionChild)
+  const solution = solutionChild ?? solutionProp
   const { statuses, save } = useProgressContext()
   const inputId = useId()
   const [input, setInput] = useState('')
@@ -40,7 +49,7 @@ export default function Problem({ id, answer = '', type = 'expr', solution, chil
       <header id={`${inputId}-title`} className="problem-title">
         Problem {solved && <span className="solved" aria-label="Solved">✓</span>}
       </header>
-      <div>{children}</div>
+      <div>{body}</div>
       {type !== 'self' && (
         <form
           className="answer"
