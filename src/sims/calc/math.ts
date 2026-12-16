@@ -1,4 +1,4 @@
-import { compileExpr, evalAt } from '../../lib/checkAnswer'
+import { compileExpr, evalAt, math } from '../../lib/checkAnswer'
 
 /** Compiles a function of x; returns null if it doesn't parse. Non-real results come back as NaN. */
 export function compileFn(src: string): ((x: number) => number) | null {
@@ -16,10 +16,12 @@ export function compileFn(src: string): ((x: number) => number) | null {
   }
 }
 
-export type RiemannMode = 'left' | 'right' | 'mid'
-const OFFSET: Record<RiemannMode, number> = { left: 0, mid: 0.5, right: 1 }
+export type RiemannMode = 'left' | 'right' | 'mid' | 'trap' | 'simpson'
+const OFFSET = { left: 0, mid: 0.5, right: 1 }
 
 export function riemannSum(f: (x: number) => number, a: number, b: number, n: number, mode: RiemannMode): number {
+  if (mode === 'trap') return trapezoid(f, a, b, n)
+  if (mode === 'simpson') return simpson(f, a, b, n)
   const dx = (b - a) / n
   let sum = 0
   for (let i = 0; i < n; i++) sum += f(a + (i + OFFSET[mode]) * dx)
@@ -43,4 +45,43 @@ export function findDelta(f: (x: number) => number, a: number, L: number, eps: n
     ok = Math.min(t, maxDelta)
   }
   return ok
+}
+
+export function trapezoid(f: (x: number) => number, a: number, b: number, n: number): number {
+  const dx = (b - a) / n
+  let sum = (f(a) + f(b)) / 2
+  for (let i = 1; i < n; i++) sum += f(a + i * dx)
+  return sum * dx
+}
+
+/** Simpson's rule; an odd n is rounded up to the next even number. */
+export function simpson(f: (x: number) => number, a: number, b: number, n: number): number {
+  n = Math.ceil(n / 2) * 2
+  const dx = (b - a) / n
+  let sum = f(a) + f(b)
+  for (let i = 1; i < n; i++) sum += (i % 2 ? 4 : 2) * f(a + i * dx)
+  return (sum * dx) / 3
+}
+
+/** Compiles an expression in the given variables (e.g. x,y or n); null if it doesn't parse or uses other symbols. */
+export function compileWith(src: string, vars: string[]): ((scope: Record<string, number>) => number) | null {
+  try {
+    const node = math.parse(src)
+    const bad = node
+      .filter((n) => n.type === 'SymbolNode')
+      .map((n) => (n as unknown as { name: string }).name)
+      .filter((name) => !vars.includes(name) && !(name in math))
+    if (!src.trim() || bad.length) return null
+    const c = node.compile()
+    return (scope) => {
+      try {
+        const v = c.evaluate({ ...scope })
+        return typeof v === 'number' ? v : NaN
+      } catch {
+        return NaN
+      }
+    }
+  } catch {
+    return null
+  }
 }
