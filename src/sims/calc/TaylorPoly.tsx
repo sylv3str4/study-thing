@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Coordinates, Line, Mafs, Plot, Polygon, useMovablePoint } from 'mafs'
 import { compileFn } from './math'
-import { taylorCoeffs, taylorDerivs, taylorEval } from './taylorPoly.math'
+import { taylorCoefficients, taylorEval } from './taylorPoly.math'
 import Slider, { fmt, SimError, SimFrame } from '../Slider'
 
 const SPAN = 4
@@ -9,12 +9,12 @@ const SPAN = 4
 /** R: radius of convergence, if known, shaded around the center. 'partial' overlays every T_k for k ≤ n. */
 export default function TaylorPoly({ fn = 'cos(x)', a: a0 = 0, nMax = 10, mode = 'taylor', R }: { fn?: string; a?: number; nMax?: number; mode?: 'taylor' | 'partial'; R?: number }) {
   const f = useMemo(() => compileFn(fn), [fn])
-  const derivs = useMemo(() => taylorDerivs(fn, nMax), [fn, nMax])
   const [n, setN] = useState(Math.min(2, nMax))
   const [a, setA] = useState(a0)
   const px = useMovablePoint([a0 + 1, 0], { constrain: ([x]) => [x, 0], color: '#a33b1b' })
-  if (!f || !derivs) return <SimError message={`can't differentiate f(x) = ${fn}`} />
-  const c = taylorCoeffs(derivs, a)
+  const coeffs = useMemo(() => taylorCoefficients(fn, a, nMax), [fn, a, nMax])
+  if (!f || !coeffs) return <SimError message={`can't differentiate f(x) = ${fn}`} />
+  const c = coeffs
   const T = (x: number) => taylorEval(c, a, x, n)
   const x = px.x
   const [fx, Tx] = [f(x), T(x)]
