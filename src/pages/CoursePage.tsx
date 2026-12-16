@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { courses, type Lesson } from '../lib/content'
+import { allLessons, connectionCount, courses, type Lesson } from '../lib/content'
 import { NotFound } from '../App'
 
 export default function CoursePage() {
@@ -25,11 +25,22 @@ export default function CoursePage() {
               <li key={l.slug}>
                 <Link to={`/${c.id}/${l.slug}`}>{l.title}</Link>
                 {l.week != null && <span className="badge">Week {l.week}</span>}
+                <LinkBadge n={connectionCount(l, allLessons)} />
               </li>
             ))}
           </ol>
         </section>
       ))}
     </main>
+  )
+}
+
+function LinkBadge({ n }: { n: number }) {
+  if (!n) return null
+  return (
+    <span className="badge link-badge" title={`Connected to ${n} lesson${n > 1 ? 's' : ''} in another course`}>
+      ⇄ {n}
+      <span className="sr-only"> connections</span>
+    </span>
   )
 }

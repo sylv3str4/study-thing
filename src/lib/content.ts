@@ -74,3 +74,8 @@ export function getLesson(course: string, slug: string): Lesson | undefined {
 }
 
 export const allLessons = courses.flatMap((c) => c.lessons)
+
+export function connectionCount<T extends Linkable>(lesson: T, all: T[]): number {
+  const { outgoing, incoming } = linksFor(lesson, all)
+  return new Set([...outgoing, ...incoming]).size
+}

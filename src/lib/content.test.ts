@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractConnections, extractProblemIds, linksFor, parseLessonPath } from './content'
+import { connectionCount, extractConnections, extractProblemIds, linksFor, parseLessonPath } from './content'
 
 describe('content', () => {
   it('parses lesson paths', () => {
@@ -23,5 +23,15 @@ describe('connections', () => {
     const all = [a, b, c] as never[]
     expect(linksFor(a as never, all)).toEqual({ outgoing: [b], incoming: [c] })
     expect(linksFor(b as never, all)).toEqual({ outgoing: [], incoming: [a] })
+  })
+})
+
+describe('connectionCount', () => {
+  it('counts distinct linked lessons in both directions', () => {
+    const a = { course: 'calc1', slug: 'a', connections: ['linalg/b'] }
+    const b = { course: 'linalg', slug: 'b', connections: ['calc1/a'] }
+    const c = { course: 'linalg', slug: 'c', connections: ['calc1/a'] }
+    expect(connectionCount(a as never, [a, b, c] as never[])).toBe(2)
+    expect(connectionCount(c as never, [a, b, c] as never[])).toBe(1)
   })
 })

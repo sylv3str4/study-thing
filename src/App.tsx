@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import CoursePage from './pages/CoursePage'
 import LessonPage from './pages/LessonPage'
+import ConnectionsPage from './pages/ConnectionsPage'
 import Login from './components/Login'
 import ProgressProvider from './components/ProgressProvider'
 import { useProgressContext } from './lib/progress'
@@ -20,7 +21,9 @@ function TopBar() {
   const { user } = useProgressContext()
   return (
     <header className="topbar">
-      <Link to="/">Study</Link>
+      <nav className="topnav">
+        <Link to="/">Study</Link> <Link to="/connections">Connections</Link>
+      </nav>
       {supabase &&
         (user ? (
           <span>
@@ -40,6 +43,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/connections" element={<ConnectionsPage />} />
         <Route path="/:course" element={<CoursePage />} />
         <Route path="/:course/:slug" element={<LessonPage />} />
         <Route path="*" element={<NotFound />} />

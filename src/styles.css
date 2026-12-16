@@ -40,3 +40,8 @@ button:hover { background: #e9e8e0; }
 .connection-head { font-weight: 600; }
 .connections-panel { margin-top: 2.5rem; padding: 0.75rem 1rem; border: 1px solid #e3e3dc; border-radius: 8px; background: #fff; }
 .connections-panel h2 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+.topnav { display: flex; gap: 1rem; }
+.pairs { width: 100%; border-collapse: collapse; }
+.pairs th, .pairs td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #e3e3dc; }
+.link-badge { background: #efe7f7; color: #6b3fa0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

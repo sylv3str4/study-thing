@@ -30,3 +30,8 @@ test('lesson problems reveal solutions with typeset math', async () => {
   expect(before).toBe(0)
   expect(container.querySelectorAll('.solution .katex').length).toBeGreaterThan(0)
 })
+
+test('connections page is routed', () => {
+  at('/connections')
+  expect(screen.getByRole('heading', { name: 'Connections between courses', level: 1 })).toBeInTheDocument()
+})
