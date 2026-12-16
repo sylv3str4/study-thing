@@ -1,0 +1,179 @@
+---
+title: Linear equations
+order: 11
+unit: Linear equations and least-squares
+week: 5
+---
+
+# Linear equations
+
+A system of linear equations $Ax=y$ is the simplest model of how variables in an engineering problem depend on each other. This lesson asks the three basic questions about it: does a solution exist, is it unique, and what does the whole set of solutions look like?
+
+## A very old problem
+
+The Chinese text *Jiuzhang Suanshu* (about 200 B.C.) already contains linear systems. One of its puzzles: a pint of good wine costs 50 gold pieces and a pint of poor wine costs 10. Two pints were bought for 30 gold pieces in total. How much of each was bought? With $x_1$ pints of good wine and $x_2$ pints of poor wine,
+
+$$
+x_1+x_2=2,\qquad 50x_1+10x_2=30 .
+$$
+
+Two unknowns, two equations: subtract 10 times the first from the second to get $40x_1=10$, so $x_1=\tfrac14$ and $x_2=\tfrac74$.
+
+## Where linear systems come from
+
+Linear equations appear in elastic structures (forces and displacements), resistive circuits (voltages and currents), curve fitting, triangulation and localization, and in discrete-time dynamical systems. A few examples from the lecture:
+
+- **Temperature at equilibrium.** On a grid of points inside a plate with known boundary temperatures, the mean-value property says each interior temperature equals the average of its four neighbours. Each interior node gives one linear equation, so the unknown temperatures solve a square system.
+- **Polynomial interpolation.** A polynomial $p(x)=a_0+a_1x+\cdots+a_{n-1}x^{n-1}$ passes through $(x_i,y_i)$ exactly when $p(x_i)=y_i$. Each condition is linear in the coefficients $a_j$, and stacking them gives $Va=y$ with the **Vandermonde matrix** $V_{ij}=x_i^{\,j-1}$.
+- **Tomography (CAT scans).** The image is a vector of pixel densities $x$. Each X-ray beam measures the total attenuation along its line, which is a weighted sum of the pixels it crosses. Many beams give $Ax=y$, with one row per beam.
+- **Traffic flow.** If no car parks or appears from nowhere, the cars entering an intersection equal the cars leaving it. One equation per intersection gives $Ax=y$, where $A$ is the incidence matrix of the road graph.
+- **Chemical balancing.** Conservation of atoms (and charge) in a reaction gives $Ra=Pb$. Column $j$ of the reactant matrix $R$ counts the atoms of each type in reactant $j$, and $P$ does the same for products.
+- **Dynamics.** Population models $x(t+1)=Ax(t)$ and supply chains $x(t+1)=x(t)+Af(t)+p(t)-s(t)$ are linear maps applied repeatedly. The second one uses the incidence matrix of the transport network.
+
+<Example title="Balancing a redox reaction">
+
+Balance $a_1\,\mathrm{Cr_2O_7^{2-}}+a_2\,\mathrm{Fe^{2+}}+a_3\,\mathrm{H^+}\to b_1\,\mathrm{Cr^{3+}}+b_2\,\mathrm{Fe^{3+}}+b_3\,\mathrm{H_2O}$.
+
+Count chromium, oxygen, iron, hydrogen and charge:
+
+$$
+\text{Cr: }2a_1=b_1,\quad \text{O: }7a_1=b_3,\quad \text{Fe: }a_2=b_2,\quad \text{H: }a_3=2b_3,\quad \text{charge: }-2a_1+2a_2+a_3=3b_1+3b_2 .
+$$
+
+The coefficients can always be scaled, so fix $a_1=1$. Then $b_1=2$, $b_3=7$, $a_3=14$. The charge equation becomes $-2+2a_2+14=6+3a_2$, so $a_2=6$ and $b_2=6$. The answer is $a=(1,6,14)$, $b=(2,6,7)$.
+
+</Example>
+
+<Example title="Traffic around a block">
+
+Four one-way links $x_1,\dots,x_4$ run around a block with intersections A, B, C, D, and the outside flows are known. Flow in equals flow out at each corner:
+
+$$
+x_4+610=x_1+450,\quad x_1+400=x_2+640,\quad x_2+600=x_3,\quad x_3=x_4+520 .
+$$
+
+In matrix form, $Ax=y$ with
+
+$$
+A=\begin{bmatrix}-1&0&0&1\\1&-1&0&0\\0&1&-1&0\\0&0&1&-1\end{bmatrix},\qquad y=\begin{bmatrix}-160\\240\\-600\\520\end{bmatrix}.
+$$
+
+The rows of $A$ add up to zero, and so do the entries of $y$. So the system is consistent, but $A$ is singular: adding the same number to every $x_i$ (more cars just circling the block) changes nothing. The counts on the outer links alone cannot pin down the flows.
+
+</Example>
+
+## The set of solutions
+
+Write $A=[a_1\ \cdots\ a_n]\in\mathbb{R}^{m\times n}$. The product
+
+$$
+Ax=x_1a_1+\cdots+x_na_n
+$$
+
+is a linear combination of the columns, so $Ax$ always lies in the range $\mathcal{R}(A)$. That gives the existence test straight away.
+
+**Existence.** $Ax=y$ has a solution if and only if $y\in\mathcal{R}(A)$, which is the same as
+
+$$
+\operatorname{rank}\,[A\ \ y]=\operatorname{rank}A .
+$$
+
+Adding $y$ as an extra column must not increase the rank.
+
+**All solutions.** Suppose $\bar x$ is one solution. Any other solution $x$ satisfies $A(x-\bar x)=0$, so $x-\bar x\in\mathcal{N}(A)$. If the columns of $N\in\mathbb{R}^{n\times(n-r)}$ span the nullspace ($r=\operatorname{rank}A$), then
+
+$$
+S=\{x:\ Ax=y\}=\{\bar x+Nz:\ z\in\mathbb{R}^{n-r}\}.
+$$
+
+The solution set is an affine set: the nullspace shifted by a particular solution.
+
+**Uniqueness.** The solution is unique exactly when a solution exists and $\mathcal{N}(A)=\{0\}$, that is, when the columns of $A$ are independent.
+
+Try both pictures of a $2\times2$ system. In the row picture each equation is a line, and the solution is where they cross. Drag one normal vector until the lines become parallel and watch the readout switch to "no solution", then move $y$ until the lines coincide.
+
+<LinearSystem2D />
+
+In the column picture you are trying to reach $y$ with $x_1a_1+x_2a_2$. Move the $x_1$ and $x_2$ sliders until the residual is zero, then drag $a_2$ onto the line of $a_1$. Now only targets on that line can be reached.
+
+<LinearSystem2D mode="columns" />
+
+## Three shapes of system
+
+For $A\in\mathbb{R}^{m\times n}$ with rank $r$:
+
+- **Overdetermined** ($m>n$, more equations than unknowns). The range is at most an $n$-dimensional subspace of $\mathbb{R}^m$, so a generic $y$ is not in it and there is no exact solution. If $A$ has full column rank and a solution exists, it is unique. Lesson 12 deals with the no-solution case using least squares.
+- **Underdetermined** ($m\lt n$, fewer equations than unknowns). The nullspace has dimension $n-r\ge n-m>0$, so whenever a solution exists there are infinitely many. If $A$ has full row rank ($r=m$), the range is all of $\mathbb{R}^m$ and a solution exists for every $y$.
+- **Square** ($m=n$). If $A$ is invertible, there is exactly one solution $x=A^{-1}y$ for every $y$. In practice you compute it by factorization (for example $A=QR$, then back-substitution on $Rx=Q^Ty$), not by forming $A^{-1}$.
+
+## Use in optimization
+
+Equality constraints $Ax=b$ appear in many optimization problems $\min_x f_0(x)$ subject to $Ax=b$. When the problem is feasible, every feasible point has the form $x=x_0+Nz$. Substituting this gives the unconstrained problem
+
+$$
+\min_z\ f_0(x_0+Nz),
+$$
+
+in fewer variables, with the constraint built in.
+
+## Practice
+
+<Problem id="linalg-11-1" type="vector" answer="[1/4, 7/4]">
+(Lecture 11, wine puzzle) Good wine costs 50 gold pieces a pint, poor wine 10. Two pints are bought for 30 gold pieces. Find the pints of good wine $x_1$ and of poor wine $x_2$. Give $[x_1, x_2]$.
+
+<Solution>
+The equations are $x_1+x_2=2$ and $50x_1+10x_2=30$. Subtract 10 times the first from the second: $40x_1=10$, so $x_1=\tfrac14$ and $x_2=2-\tfrac14=\tfrac74$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-11-2" type="vector" answer="[1, 3]">
+Solve $2x_1+x_2=5$, $x_1+3x_2=10$. Give $[x_1, x_2]$.
+
+<Solution>
+From the first equation, $x_2=5-2x_1$. Substitute into the second: $x_1+15-6x_1=10$, so $x_1=1$ and $x_2=3$. This is the default system in the sim above, so check that the lines cross at $(1,3)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-11-3" type="number" answer="6">
+For which value of $c$ does the system $x_1+2x_2=3$, $2x_1+4x_2=c$ have a solution? Give $c$.
+
+<Solution>
+$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}$ has rank $1$. A solution exists exactly when $\operatorname{rank}[A\ y]=1$ as well, so $(3,c)$ must be a multiple of the column $(1,2)$. That means $c=6$. For any other $c$ the two lines are parallel and distinct. For $c=6$ they are the same line, so there are infinitely many solutions $x=(3,0)+z(-2,1)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-11-4" type="vector" answer="[6, 14, 2, 6, 7]">
+(Lecture 11) Balance $a_1\,\mathrm{Cr_2O_7^{2-}}+a_2\,\mathrm{Fe^{2+}}+a_3\,\mathrm{H^+}\to b_1\,\mathrm{Cr^{3+}}+b_2\,\mathrm{Fe^{3+}}+b_3\,\mathrm{H_2O}$ with $a_1=1$, conserving Cr, O, Fe, H and charge. Give $[a_2, a_3, b_1, b_2, b_3]$.
+
+<Solution>
+Cr gives $b_1=2$, O gives $b_3=7$, H gives $a_3=2b_3=14$ and Fe gives $b_2=a_2$. Charge: $-2+2a_2+14=3\cdot2+3a_2$, so $a_2=6=b_2$. Check that $Ra=Pb$ holds for all five rows.
+</Solution>
+</Problem>
+
+<Problem id="linalg-11-5" type="vector" answer="[260, 20, 620, 100]">
+(Lecture 11, traffic) In the traffic example above, a sensor measures $x_4=100$. Find all four flows. Give $[x_1, x_2, x_3, x_4]$.
+
+<Solution>
+The equations give $x_1=x_4+160$, $x_2=x_1-240$ and $x_3=x_4+520$. With $x_4=100$: $x_1=260$, $x_2=20$, $x_3=620$. The full solution set is $(160,-80,520,0)+t(1,1,1,1)$; one extra measurement fixes $t$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-11-6" type="vector" answer="[1, -2, 1]">
+Find the quadratic $p(x)=a_0+a_1x+a_2x^2$ that interpolates $(0,1)$, $(1,0)$ and $(2,1)$ by solving the Vandermonde system. Give $[a_0, a_1, a_2]$.
+
+<Solution>
+$$
+\begin{bmatrix}1&0&0\\1&1&1\\1&2&4\end{bmatrix}\begin{bmatrix}a_0\\a_1\\a_2\end{bmatrix}=\begin{bmatrix}1\\0\\1\end{bmatrix}.
+$$
+Row 1 gives $a_0=1$. Then $a_1+a_2=-1$ and $2a_1+4a_2=0$, so $a_1=-2a_2$, $-a_2=-1$, $a_2=1$, $a_1=-2$. So $p(x)=1-2x+x^2=(x-1)^2$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- $Ax=y$ is solvable exactly when $y\in\mathcal{R}(A)$, that is, $\operatorname{rank}[A\ y]=\operatorname{rank}A$.
+- All solutions form the affine set $\bar x+\mathcal{N}(A)$. The solution is unique if and only if $\mathcal{N}(A)=\{0\}$.
+- Overdetermined systems usually have no solution; underdetermined ones have infinitely many or none; square invertible ones have exactly one.
+- Interpolation, tomography, traffic, chemistry and dynamics all reduce to $Ax=y$.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 30.

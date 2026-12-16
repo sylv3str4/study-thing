@@ -1,0 +1,195 @@
+---
+title: Midterm review
+order: 14
+unit: Linear equations and least-squares
+week: 7
+---
+
+# Midterm review
+
+The midterm covers weeks 1–6: vectors and subspaces, matrices and their four subspaces, determinants and norms, and the start of linear equations and least squares. Exam questions come in three kinds: **compute** (a basis, a rank, a fit), **derive** (normal equations, a recursion) and **prove** (a set is a subspace, a dimension formula). This lesson recaps the tools and then gives a mock exam in the style of Homework 1.
+
+## Recap: vectors and subspaces
+
+- **Subspace test.** $S$ is a subspace if $0\in S$ and $S$ is closed under addition and scalar multiplication. A solution set $\{x:\ Ax=0\}$ is always a subspace; $\{x:\ Ax=b\}$ with $b\ne0$ never is.
+- **Disproving.** One explicit counterexample is enough: a sum or multiple that leaves the set, or $0\notin S$.
+- **Independence, basis, dimension.** A basis is an independent spanning set. All bases have the same size, the dimension. In an $n$-dimensional space, more than $n$ vectors are dependent and fewer than $n$ cannot span.
+- **Sums and intersections.** $U+W$ and $U\cap W$ are subspaces, but $U\cup W$ usually is not. $\dim(U+W)=\dim U+\dim W-\dim(U\cap W)$. The sum is direct ($U\oplus W$) when $U\cap W=\{0\}$.
+- **Gram–Schmidt.** It turns independent $a_1,\dots,a_k$ into orthonormal $q_1,\dots,q_k$ with the same span. This is the QR factorization $A=QR$.
+
+## Recap: matrices
+
+- **Four subspaces.** $\mathcal{R}(A)$ and $\mathcal{N}(A^T)$ are orthogonal complements in $\mathbb{R}^m$; $\mathcal{R}(A^T)$ and $\mathcal{N}(A)$ in $\mathbb{R}^n$. **Rank–nullity:** $\operatorname{rank}A+\dim\mathcal{N}(A)=n$.
+- **Linear maps.** A map $T$ is linear if $T(\alpha u+\beta v)=\alpha T(u)+\beta T(v)$. On a finite-dimensional space, write $T$ as a matrix in a basis and read off its kernel and range there.
+- **Determinants.** $\det(AB)=\det A\det B$, $\det A^T=\det A$, and $A$ is invertible if and only if $\det A\ne0$. Cofactor expansion along a row gives recursions for structured matrices.
+- **Norms.** $\|A\|_F$, $\|A\|_1$ (max column sum), $\|A\|_\infty$ (max row sum), and $\|A\|_2$ (largest stretch).
+
+## Recap: linear equations and least squares
+
+- $Ax=y$ is solvable if and only if $\operatorname{rank}[A\ y]=\operatorname{rank}A$. The solutions are $\bar x+\mathcal{N}(A)$.
+- **Least squares:** $A^TA\hat x=A^Ty$. The residual is orthogonal to $\mathcal{R}(A)$, and $P=A(A^TA)^{-1}A^T$ projects onto $\mathcal{R}(A)$.
+- **Ridge:** $\hat x_\lambda=(A^TA+\lambda I)^{-1}A^Ty$. **Minimum norm:** $A^T(AA^T)^{-1}y$.
+
+Use the sim to review the four subspaces and the determinant together. Drag a column until $A$ is singular: the signed area of the square drops to $0$, and a range line and a nullspace line appear.
+
+<MatrixTransform matrix={[[2, 1], [1, 2]]} show={["fundamental", "columns"]} />
+
+## How to write a proof
+
+- **State what must be shown** first, for example "we check $0\in S$ and closure under $+$ and scaling".
+- **Use the definitions** (span, independence, direct sum, projection) rather than pictures.
+- **For "if and only if"**, prove both directions separately.
+- **For dimension counts**, exhibit a basis: list the vectors, show they span, and show they are independent.
+
+## Mock exam
+
+<Problem id="linalg-14-1" type="self">
+(HW1 #1a–b) Show that each set is a subspace, and find a basis and the dimension. (a) $S_1=\{(x,y,z)\in\mathbb{R}^3:\ x+2y-3z=0\}$. (b) $S_2=\{(x_1,\ldots,x_4)\in\mathbb{R}^4:\ x_4=x_1-2x_2+3x_3\}$.
+
+<Solution>
+(a) $S_1=\mathcal{N}\big([1\ 2\ {-3}]\big)$ is a nullspace, so it is a subspace. Directly: $0\in S_1$, and if $a^Tu=a^Tv=0$ with $a=(1,2,-3)$, then $a^T(\alpha u+\beta v)=0$. Solve $x=-2y+3z$ with $y,z$ free: $(x,y,z)=y(-2,1,0)+z(3,0,1)$. These two vectors span $S_1$ and are independent (look at the last two entries), so $\dim S_1=2$.
+
+(b) $S_2=\mathcal{N}\big([1\ {-2}\ 3\ {-1}]\big)$, a subspace for the same reason. With $x_1,x_2,x_3$ free, a basis is $(1,0,0,1)$, $(0,1,0,-2)$, $(0,0,1,3)$. These are independent because of their first three entries, so $\dim S_2=3$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-2" type="number" answer="3">
+(HW1 #1c) Let $\mathcal{P}_4$ be the polynomials of degree at most $4$. Find $\dim S$ for $S=\{p\in\mathcal{P}_4:\ p(1)=0,\ \int_0^1p(x)\,dx=0\}$.
+
+<Solution>
+Write $p=c_0+c_1x+\cdots+c_4x^4$. Both conditions are linear in $c$: $p(1)=c_0+c_1+c_2+c_3+c_4=0$ and $\int_0^1p=c_0+\tfrac{c_1}2+\tfrac{c_2}3+\tfrac{c_3}4+\tfrac{c_4}5=0$. So $S$ is the nullspace of a $2\times5$ matrix whose rows are not proportional (its rank is 2). By rank–nullity, $\dim S=5-2=3$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-3" type="number" answer="5">
+(HW1 #1d) Find the dimension of $S=\{A\in\mathbb{R}^{3\times3}:\ A^T=A,\ \operatorname{trace}A=0\}$.
+
+<Solution>
+A symmetric $3\times3$ matrix is fixed by its 3 diagonal and 3 upper entries, so the symmetric matrices form a 6-dimensional space. The trace condition $a_{11}+a_{22}+a_{33}=0$ is one more nontrivial linear constraint, so $\dim S=6-1=5$. A basis: $E_{11}-E_{33}$, $E_{22}-E_{33}$, $E_{12}+E_{21}$, $E_{13}+E_{31}$, $E_{23}+E_{32}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-4" type="self">
+(HW1 #2b–c, with a variant) Is each set a subspace? Give a one-line reason or counterexample. (a) $\{x\in\mathbb{R}^3:\ x_3=1\}$. (b) $\{x\in\mathbb{R}^2:\ x_1x_2=0\}$. (c) $\{f\in C[0,1]:\ f\ge0\}$ with pointwise operations.
+
+<Solution>
+(a) No: $0$ is not in the set, since its third entry is $0\ne1$.
+
+(b) No: $(1,0)$ and $(0,1)$ are in the set, but their sum $(1,1)$ has $x_1x_2=1$.
+
+(c) No: $f(x)=1$ is in the set, but $(-1)f=-1$ is not. The set is closed under addition and under nonnegative scaling (it is a cone), but not under multiplication by negative scalars.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-5" type="vector" answer="[2, 3, 1, 4]">
+(HW1 #4) In $\mathbb{R}^4$ let $U=\operatorname{span}\{(1,0,0,0),(0,1,0,0),(1,1,0,0)\}$ and $W=\operatorname{span}\{(1,1,0,0),(0,0,1,0),(0,0,0,1)\}$. Give $[\dim U, \dim W, \dim(U\cap W), \dim(U+W)]$.
+
+<Solution>
+$U$: the third vector is the sum of the first two, so a basis is $e_1,e_2$ and $\dim U=2$. $W$: the three vectors are clearly independent, so $\dim W=3$.
+
+$U\cap W$: vectors in $U$ have $x_3=x_4=0$. A vector $a(1,1,0,0)+be_3+ce_4$ of $W$ has that only when $b=c=0$. So $U\cap W=\operatorname{span}\{(1,1,0,0)\}$, of dimension 1.
+
+$U+W$ contains $e_1,e_2,e_3,e_4$, so it is all of $\mathbb{R}^4$, of dimension 4. Check the dimension formula: $2+3=4+1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-6" type="self">
+(HW1 #5) Let $\dim V=n$. Prove: (a) any set of more than $n$ vectors in $V$ is linearly dependent; (b) no set of fewer than $n$ vectors spans $V$.
+
+<Solution>
+(a) Let $b_1,\dots,b_n$ be a basis and $v_1,\dots,v_m\in V$ with $m>n$. Write $v_j=\sum_ia_{ij}b_i$, which gives an $n\times m$ matrix $A$. Since $\operatorname{rank}A\le n\lt m$, rank–nullity gives a nonzero $c\in\mathcal{N}(A)$. Then
+$$
+\sum_jc_jv_j=\sum_i\Big(\sum_ja_{ij}c_j\Big)b_i=\sum_i(Ac)_ib_i=0,
+$$
+a nontrivial dependence.
+
+(b) Suppose $w_1,\dots,w_k$ span $V$ with $k\lt n$. Removing dependent vectors one at a time leaves a basis of $V$ with at most $k$ vectors, so $V$ has dimension at most $k$. By (a) applied to that basis, the $n>k$ vectors of the original basis $b_1,\dots,b_n$ would then be dependent. That is a contradiction.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-7" type="self">
+(HW1 #6) Let $U,W$ be subspaces of $V$. We write $V=U\oplus W$ if every $v\in V$ can be written as $v=u+w$ with $u\in U$, $w\in W$ in exactly one way. Prove that $V=U\oplus W$ if and only if $V=U+W$ and $U\cap W=\{0\}$. Then give one example in $\mathbb{R}^3$ where the sum is direct and one where it fails.
+
+<Solution>
+($\Rightarrow$) Existence of a decomposition for every $v$ is exactly $V=U+W$. If $x\in U\cap W$, then $x=x+0=0+x$ are two decompositions (with $x\in U$ in the first and $x\in W$ in the second). Uniqueness forces $x=0$.
+
+($\Leftarrow$) $V=U+W$ gives existence. If $u+w=u'+w'$, then $u-u'=w'-w$. The left side is in $U$ and the right side is in $W$, so both lie in $U\cap W=\{0\}$. Hence $u=u'$ and $w=w'$.
+
+Examples: $U=\{x_3=0\}$ (the $xy$-plane) and $W=\operatorname{span}\{e_3\}$ give $\mathbb{R}^3=U\oplus W$. With $U$ the $xy$-plane and $W$ the $xz$-plane, $U+W=\mathbb{R}^3$, but $U\cap W$ is the $x$-axis, so the sum is not direct. For example, $e_1=e_1+0=0+e_1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-8" type="self">
+(HW1 #9) Let $U,W$ be finite-dimensional subspaces of $V$. (a) Prove that $U+W$ and $U\cap W$ are subspaces. (b) Is $U\cup W$ always a subspace? (c) Prove $\dim(U+W)=\dim U+\dim W-\dim(U\cap W)$.
+
+<Solution>
+(a) $0=0+0\in U+W$. Also $(u_1+w_1)+(u_2+w_2)=(u_1+u_2)+(w_1+w_2)$ and $\alpha(u+w)=\alpha u+\alpha w$ stay in $U+W$. For $U\cap W$: $0$ lies in both, and if $x,y$ lie in both, so does $\alpha x+\beta y$, because each of $U$ and $W$ is closed.
+
+(b) No. In $\mathbb{R}^2$ take $U$ the $x$-axis and $W$ the $y$-axis: $e_1+e_2\notin U\cup W$. (The union is a subspace only when one subspace contains the other.)
+
+(c) Let $z_1,\dots,z_k$ be a basis of $U\cap W$. Extend it to a basis $z,u_1,\dots,u_p$ of $U$ and to a basis $z,w_1,\dots,w_q$ of $W$. The combined list $z,u,w$ spans $U+W$. For independence, suppose $\sum a_iz_i+\sum b_ju_j+\sum c_lw_l=0$. Then $\sum c_lw_l=-\sum a_iz_i-\sum b_ju_j\in U$, so it lies in $U\cap W$ and equals some $\sum d_iz_i$. Because $z,w$ are independent, all $c_l=0$ (and $d_i=0$). Then $z,u$ independent gives $a=b=0$. So $\dim(U+W)=k+p+q=(k+p)+(k+q)-k$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-9" type="number" answer="1">
+(HW1 #8) On $\mathcal{P}_3$, define $T(p)=(1-x^2)p''-2xp'+2p$. $T$ is linear because differentiation and multiplication by fixed polynomials are linear. Find $\dim\ker T$.
+
+<Solution>
+Apply $T$ to the basis: $T(1)=2$, $T(x)=-2x+2x=0$, $T(x^2)=2(1-x^2)-4x^2+2x^2=2-4x^2$, $T(x^3)=6x(1-x^2)-6x^3+2x^3=6x-10x^3$. So for $p=a+bx+cx^2+dx^3$,
+$$
+T(p)=(2a+2c)+6d\,x-4c\,x^2-10d\,x^3 .
+$$
+$T(p)=0$ forces $c=d=0$ and then $a=0$, with $b$ free. So $\ker T=\operatorname{span}\{x\}$ and $\dim\ker T=1$.
+
+The range is spanned by $2$, $2-4x^2$ and $6x-10x^3$, so a basis is $\{1,\ x^2,\ 3x-5x^3\}$ and $\dim\operatorname{range}T=3$. Rank–nullity checks: $1+3=4=\dim\mathcal{P}_3$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-10" type="self">
+(HW1 #10) Let $A\in\mathbb{R}^{m\times n}$ have full column rank and $y\in\mathbb{R}^m$. (a) Show that a minimizer $\hat x$ of $\|Ax-y\|_2^2$ satisfies $A^TA\hat x=A^Ty$. (b) Show that the residual $r=y-A\hat x$ satisfies $A^Tr=0$. (c) Deduce that $A\hat x$ is the unique closest point of $\mathcal{R}(A)$ to $y$. (d) Show that $P=A(A^TA)^{-1}A^T$ satisfies $P^2=P$ and $P^T=P$, and identify the subspace it projects onto.
+
+<Solution>
+(a) $f(x)=\|Ax-y\|^2=x^TA^TAx-2y^TAx+y^Ty$ is differentiable with $\nabla f(x)=2A^T(Ax-y)$. At a minimizer the gradient is zero, which gives $A^TA\hat x=A^Ty$.
+
+(b) $A^Tr=A^Ty-A^TA\hat x=0$ by (a). So $r$ is orthogonal to every column of $A$.
+
+(c) Any point of $\mathcal{R}(A)$ is $Ax$. Then $y-Ax=r+A(\hat x-x)$, and the cross term is $2(\hat x-x)^TA^Tr=0$, so
+$$
+\|y-Ax\|^2=\|r\|^2+\|A(\hat x-x)\|^2\ge\|r\|^2 .
+$$
+Equality holds only if $A(\hat x-x)=0$, that is, $Ax=A\hat x$. So $A\hat x$ is the unique closest point. Since $A$ has full column rank, $\hat x$ itself is unique too.
+
+(d) $P^2=A(A^TA)^{-1}(A^TA)(A^TA)^{-1}A^T=P$. $P^T=A\big((A^TA)^{-1}\big)^TA^T=P$, because $A^TA$ is symmetric. $Py=A\big[(A^TA)^{-1}A^Ty\big]\in\mathcal{R}(A)$, and $P(Ax)=Ax$, so $P$ is the orthogonal projection onto $\mathcal{R}(A)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-11" type="vector" answer="[34/35, 66/175, 22/35]">
+(HW1 #11e) Fit $y\approx\theta_0+\theta_1x+\theta_2x^2$ by ordinary least squares ($\lambda=0$) to the data $(0,1.0)$, $(0.5,1.2)$, $(1.0,2.1)$, $(1.5,3.0)$, $(2.0,4.1)$, $(2.5,5.9)$. Give $[\theta_0, \theta_1, \theta_2]$ as fractions or decimals.
+
+<Solution>
+The design matrix has rows $(1,x_i,x_i^2)$. Then
+$$
+A^TA=\begin{bmatrix}6&7.5&13.75\\7.5&13.75&28.125\\13.75&28.125&61.1875\end{bmatrix},\qquad A^Ty=\begin{bmatrix}17.3\\30.15\\62.425\end{bmatrix},
+$$
+and solving gives $\hat\theta=\left(\tfrac{34}{35},\tfrac{66}{175},\tfrac{22}{35}\right)\approx(0.971,\ 0.377,\ 0.629)$.
+
+For (e)(ii), ridge with $\lambda=10$ on all three coefficients solves $(A^TA+10I)\theta=A^Ty$, giving $\theta\approx(0.334,\ 0.379,\ 0.662)$. The intercept shrinks the most: with a penalty on every coefficient, $\theta_0$ is the cheapest to drop, because $x^2$ is large on this data. $\|\theta\|_2$ falls from about $1.22$ to about $0.83$, and the training error rises.
+</Solution>
+</Problem>
+
+<Problem id="linalg-14-12" type="vector" answer="[0, 1, 1]">
+Project $y=(1,2,0)$ onto $\operatorname{span}\{(1,0,1),(0,1,1)\}$. Give the projection $[p_1, p_2, p_3]$.
+
+<Solution>
+With $A=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix}$: $A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ and $A^Ty=(1,2)$, so $\hat x=\tfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}(1,2)=(0,1)$. The projection is $A\hat x=(0,1,1)$. Check: the residual $(1,1,-1)$ is orthogonal to both $(1,0,1)$ and $(0,1,1)$.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- Subspace proofs: check $0$ and closure. Disproofs: give one counterexample.
+- Dimension counts come from bases, rank–nullity and the formula $\dim(U+W)=\dim U+\dim W-\dim(U\cap W)$.
+- For a linear map, write it as a matrix in a basis, then read off its kernel and range.
+- Least squares is orthogonal projection: $A^Tr=0$, $P^2=P=P^T$.
+
+**Further reading:** *Linear Algebra without Tears*, review the chapters of lessons 02–13.

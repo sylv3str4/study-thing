@@ -1,0 +1,198 @@
+---
+title: Least-squares data fitting
+order: 13
+unit: Linear equations and least-squares
+week: 6
+---
+
+# Least-squares data fitting
+
+Given data pairs $(x^{(i)},y^{(i)})$, we want a model $\hat f$ that predicts $y$ from $x$. If the model is linear in its parameters, choosing the parameters is a least-squares problem. This lesson covers that setup, the geometry behind it, how to tell a model that generalizes from one that overfits, and how to engineer features.
+
+## Setup: data, model, error
+
+We believe a scalar outcome $y$ depends on a feature vector $x\in\mathbb{R}^n$ through some unknown $f$, so $y\approx f(x)$. We observe $N$ examples $(x^{(1)},y^{(1)}),\ldots,(x^{(N)},y^{(N)})$.
+
+We pick a model that is **linear in the parameters**:
+
+$$
+\hat f(x)=\theta_1f_1(x)+\cdots+\theta_pf_p(x),
+$$
+
+where the basis functions $f_j$ are chosen by us and the parameters $\theta_j$ are fitted. The prediction for example $i$ is $\hat y^{(i)}=\hat f(x^{(i)})$, and the **residual** is $r^{(i)}=y^{(i)}-\hat y^{(i)}$. Least-squares fitting chooses $\theta$ to minimize the RMS prediction error
+
+$$
+\sqrt{\frac{(r^{(1)})^2+\cdots+(r^{(N)})^2}{N}} .
+$$
+
+## Matrix formulation
+
+Collect the outcomes in $y^d=(y^{(1)},\ldots,y^{(N)})$ and define the $N\times p$ matrix
+
+$$
+A_{ij}=f_j\big(x^{(i)}\big).
+$$
+
+Then the predictions are $\hat y^d=A\theta$, and the fitting problem is
+
+$$
+\min_\theta\ \|A\theta-y^d\|_2^2 .
+$$
+
+## Normal equations and their geometry
+
+Expand the objective: $\|A\theta-y\|^2=\theta^TA^TA\theta-2\theta^TA^Ty+y^Ty$. Its gradient is $2A^TA\theta-2A^Ty$. Setting it to zero gives the normal equations
+
+$$
+A^TA\,\hat\theta=A^Ty,\qquad \hat\theta=(A^TA)^{-1}A^Ty\ \text{ if the columns of }A\text{ are independent.}
+$$
+
+Geometrically, $A\hat\theta$ is the point of the column space closest to $y$, and the residual $y-A\hat\theta$ is perpendicular to every column. The map $y\mapsto A\hat\theta$ is given by the **projection matrix**
+
+$$
+P=A(A^TA)^{-1}A^T .
+$$
+
+It satisfies $P^2=P$ (projecting twice changes nothing) and $P^T=P$ (the projection is orthogonal). It projects onto $\mathcal{R}(A)$. The minimum mean-square error is $\|A\hat\theta-y\|^2/N$.
+
+<Example title="Fitting a constant">
+
+With $p=1$ and $f_1(x)=1$, $A=\mathbf 1$ and
+
+$$
+\hat\theta_1=(\mathbf 1^T\mathbf 1)^{-1}\mathbf 1^Ty=\tfrac1N\sum_iy^{(i)}=\operatorname{avg}(y).
+$$
+
+The best constant is the mean, and its RMS error is $\operatorname{std}(y)$. Every fancier model should be compared against this baseline. For $y=(1,2,3)$ the fitted values are $P y=(2,2,2)$, with $P=\tfrac13\mathbf 1\mathbf 1^T$.
+
+</Example>
+
+## Straight-line and polynomial fits
+
+**Straight line.** With $f_1=1$ and $f_2(x)=x$, the model is $\hat f(x)=\theta_1+\theta_2x$, and row $i$ of $A$ is $(1,\ x^{(i)})$. Solving the $2\times2$ normal equations gives
+
+$$
+\hat f(x)=\operatorname{avg}(y)+\rho\,\frac{\operatorname{std}(y)}{\operatorname{std}(x)}\big(x-\operatorname{avg}(x)\big),
+$$
+
+where $\rho$ is the correlation coefficient of $x$ and $y$. The fitted line always passes through the point of averages.
+
+Two classic uses:
+
+- **Time-series trend.** With $x^{(i)}=i$, the line $\hat\theta_1+\hat\theta_2i$ is the trend, $\hat\theta_2$ is the trend coefficient, and $y-\hat y$ is the de-trended series.
+- **Asset alpha and beta.** Regress an asset's return on the market return. The slope is the asset's $\beta$, and the offset beyond the risk-free rate is its $\alpha$.
+
+<Example title="A line through three points">
+
+Fit $\hat f(x)=\theta_1+\theta_2x$ to $(0,0)$, $(1,1)$, $(2,3)$.
+
+$A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}$, so $A^TA=\begin{bmatrix}3&3\\3&5\end{bmatrix}$ and $A^Ty=(4,7)$. Solving: $\det=6$, and $\hat\theta=\tfrac16\begin{bmatrix}5&-3\\-3&3\end{bmatrix}\begin{bmatrix}4\\7\end{bmatrix}=\tfrac16(-1,9)=\left(-\tfrac16,\tfrac32\right)$.
+
+Check with the formula: the slope is $\frac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2}=\frac{3}{2}$, and the intercept is $\bar y-\tfrac32\bar x=\tfrac43-\tfrac32=-\tfrac16$.
+
+</Example>
+
+**Polynomial fit.** With $f_j(x)=x^{j-1}$ for $j=1,\ldots,p$, the model is a polynomial of degree at most $p-1$, and $A$ is the Vandermonde matrix:
+
+$$
+A=\begin{bmatrix}1&x^{(1)}&\cdots&(x^{(1)})^{p-1}\\\vdots&\vdots&&\vdots\\1&x^{(N)}&\cdots&(x^{(N)})^{p-1}\end{bmatrix}.
+$$
+
+Raise the degree one step at a time and watch the residual segments shrink. By degree 6 the curve wiggles through the points.
+
+<LeastSquaresFit />
+
+## Regression as general data fitting
+
+The regression model $\hat y=x^T\beta+v$ is a fit with basis functions $f_1(x)=1$ and $f_{i+1}(x)=x_i$, where $v=\theta_1$ and $\beta=\theta_{2:n+1}$. Conversely, any fit with $f_1=1$ is a regression on the transformed features $\tilde x=(f_2(x),\ldots,f_p(x))$.
+
+**Auto-regressive models** fit the same template: to predict $z_{t+1}$ from $(z_t,\ldots,z_{t-M+1})$, set $y^{(i)}=z_{M+i}$ and $x^{(i)}=(z_{M+i-1},\ldots,z_i)$.
+
+## Validation: underfitting and overfitting
+
+The goal of a model is not to reproduce the data we already have. It is to predict outcomes for **new, unseen** data. A model that does that well *generalizes*. A model that matches the training data closely but predicts new data badly is **overfit**. A model too simple to capture the pattern is **underfit**: its error is high on both sets.
+
+**Validation:** split the data into a training set and a test set (80/20 or 90/10 are typical). Fit on the training set only, then compare the RMS errors on train and test.
+
+- Similar errors suggest the model will generalize with roughly that error.
+- A test error much larger than the training error means overfitting.
+- To choose between models (polynomial degree, which features), pick the one with the lowest test error. In the lecture's example with 100 points, the training error keeps falling as the degree increases, but the test error is lowest around degrees 4–6 and then shoots up.
+
+**Cross-validation** makes this more reliable. Split the data into $k$ folds (often 5 or 10). For each fold, train on the other folds and test on it. Consistent errors across folds mean you can trust the model's error estimate.
+
+Turn on the split: hollow points are the test set. Increase the degree and watch the train bar keep shrinking while the test bar eventually grows.
+
+<LeastSquaresFit controls={["degree", "split"]} />
+
+## Feature engineering
+
+Start from base features $x$ and design basis functions $f_1,\ldots,f_p$ that make a linear-in-parameters model work better. Then check the result by validation. Common transformations:
+
+- **Standardize** (z-scores): replace $x_i$ by $(x_i-b_i)/a_i$, where $b_i$ is the mean and $a_i$ the standard deviation of that feature.
+- **Log transform** a nonnegative feature with a wide range: $\log(1+x_i)$.
+- **Hi and lo versions:** $\max\{x_i-b,0\}$ and $\min\{x_i-a,0\}$ let the slope change at a threshold.
+- **Boolean features** encode categories. For example, groups of zip codes become neighbourhood indicators.
+
+For house prices, the lecture uses area, an extra-area term $\max\{x_1-1.5,0\}$, bedrooms, a condo flag and four neighbourhood indicators. Five-fold validation gives train and test RMS errors that are close to each other, so the model generalizes.
+
+## Practice
+
+<Problem id="linalg-13-1" type="vector" answer="[-1/6, 3/2]">
+Fit the straight line $\hat f(x)=\theta_1+\theta_2x$ to the points $(0,0)$, $(1,1)$, $(2,3)$ by least squares. Give $[\theta_1, \theta_2]$.
+
+<Solution>
+$A^TA=\begin{bmatrix}3&3\\3&5\end{bmatrix}$ and $A^Ty=(4,7)$. Then $\hat\theta=\tfrac16\begin{bmatrix}5&-3\\-3&3\end{bmatrix}(4,7)=\left(-\tfrac16,\tfrac32\right)$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-13-2" type="vector" answer="[2/3, 1/2]">
+Fit $\hat f(x)=\theta_1+\theta_2x$ to $(1,1)$, $(2,2)$, $(3,2)$. Give $[\theta_1, \theta_2]$.
+
+<Solution>
+$\bar x=2$ and $\bar y=\tfrac53$. The slope is $\frac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2}=\frac{(-1)(-\frac23)+0+(1)(\frac13)}{2}=\tfrac12$. The intercept is $\bar y-\tfrac12\bar x=\tfrac53-1=\tfrac23$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-13-3" type="matrix" answer="[1/2, 1/2; 1/2, 1/2]">
+Compute the projection matrix $P=A(A^TA)^{-1}A^T$ onto the span of $(1,1)$ in $\mathbb{R}^2$. Give $[a, b; c, d]$.
+
+<Solution>
+$A=\begin{bmatrix}1\\1\end{bmatrix}$ and $A^TA=2$, so $P=\tfrac12\begin{bmatrix}1&1\\1&1\end{bmatrix}$. Check: $P^2=P$, $P^T=P$, and $P(1,1)=(1,1)$, $P(1,-1)=0$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-13-4" type="vector" answer="[2, 2, 2]">
+Fit a constant model to $y=(1,2,3)$. Give the vector of fitted values $\hat y=Py$ as $[\hat y_1, \hat y_2, \hat y_3]$.
+
+<Solution>
+$A=\mathbf 1$, so $\hat\theta=\operatorname{avg}(y)=2$ and $\hat y=(2,2,2)$. This is the projection of $y$ onto the span of $(1,1,1)$. The residual $(-1,0,1)$ is orthogonal to $\mathbf 1$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-13-5" type="number" answer="23/14">
+Fit the AR model $\hat z_{t+1}=w\,z_t$ (memory $M=1$) to the series $z=(1,2,3,5)$ by least squares. Give $w$ as a fraction.
+
+<Solution>
+The pairs $(z_t,z_{t+1})$ are $(1,2)$, $(2,3)$, $(3,5)$, so $A=(1,2,3)^T$ and $y=(2,3,5)$. Then $w=\frac{A^Ty}{A^TA}=\frac{2+6+15}{1+4+9}=\frac{23}{14}$.
+</Solution>
+</Problem>
+
+<Problem id="linalg-13-6" type="self">
+You fit polynomials of degree $0,1,\ldots,10$ to 50 training points and evaluate each on 50 test points. (a) How does the training RMS error behave as the degree grows, and why? (b) Degree 2 gives train/test RMS $0.90/0.95$, degree 5 gives $0.41/0.44$, and degree 10 gives $0.20/1.30$. Which model do you choose, and what is wrong with the other two?
+
+<Solution>
+(a) It never increases. The polynomials of degree $d$ include all those of lower degree, so the least-squares minimum can only go down (or stay the same) as columns are added to $A$.
+
+(b) Choose degree 5: it has the lowest test error, and its train and test errors are similar, so it should generalize. Degree 2 underfits: both errors are high. Degree 10 overfits: it has a tiny training error but a test error far larger, because it has fitted the noise.
+</Solution>
+</Problem>
+
+## Key takeaways
+
+- A model linear in its parameters gives $\min_\theta\|A\theta-y\|^2$ with $A_{ij}=f_j(x^{(i)})$.
+- $\hat\theta=(A^TA)^{-1}A^Ty$; $P=A(A^TA)^{-1}A^T$ projects $y$ onto $\mathcal{R}(A)$.
+- A constant fit gives the mean, a line fit goes through the point of averages, and polynomial fits use a Vandermonde $A$.
+- Judge a model on test data: a low training error alone can hide overfitting.
+- Feature engineering (standardizing, logs, hi/lo, Booleans) and validation go together.
+
+**Further reading:** *Linear Algebra without Tears*, Ch. 33–35.
