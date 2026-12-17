@@ -6,4 +6,6 @@ create table progress (
   primary key (user_id, item_id)
 );
 alter table progress enable row level security;
-create policy own_rows on progress for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- new Supabase projects give the app no table access by default
+grant select, insert, update on progress to authenticated;
+create policy own_rows on progress for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
