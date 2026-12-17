@@ -6,10 +6,10 @@ import Slider, { fmt, SimError, SimFrame } from '../Slider'
 
 type Props = { A?: number[][]; y?: number[]; mode?: 'rows' | 'columns' }
 
-const C1 = '#2457c5'
-const C2 = '#a33b1b'
-const C3 = '#1b7f3b'
-const C4 = '#6b3fa0'
+const C1 = 'var(--accent)'
+const C2 = 'var(--wrong)'
+const C3 = 'var(--correct)'
+const C4 = 'var(--connect)'
 const isV2 = (v: unknown): v is V2 => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)
 const vec = (v: V2) => `[${fmt(v[0], 3)}, ${fmt(v[1], 3)}]`
 
@@ -114,7 +114,7 @@ function Inner({ A: A0, y: y0, mode }: { A: M2; y: V2; mode: 'rows' | 'columns' 
         <Text x={a2[0]} y={a2[1]} attach="nw" color={C2}>a₂</Text>
         <Vector tip={mid} color={C1} weight={4} />
         <Vector tail={mid} tip={Ax} color={C2} weight={4} />
-        <Line.Segment point1={Ax} point2={yv} color="#999" style="dashed" />
+        <Line.Segment point1={Ax} point2={yv} color="var(--ink-faint)" style="dashed" />
         <Text x={yv[0]} y={yv[1]} attach="ne" color={C4}>y</Text>
         {c1.element}
         {c2.element}

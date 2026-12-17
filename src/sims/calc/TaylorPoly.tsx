@@ -11,7 +11,7 @@ export default function TaylorPoly({ fn = 'cos(x)', a: a0 = 0, nMax = 10, mode =
   const f = useMemo(() => compileFn(fn), [fn])
   const [n, setN] = useState(Math.min(2, nMax))
   const [a, setA] = useState(a0)
-  const px = useMovablePoint([a0 + 1, 0], { constrain: ([x]) => [x, 0], color: '#a33b1b' })
+  const px = useMovablePoint([a0 + 1, 0], { constrain: ([x]) => [x, 0], color: 'var(--wrong)' })
   const coeffs = useMemo(() => taylorCoefficients(fn, a, nMax), [fn, a, nMax])
   if (!f || !coeffs) return <SimError message={`can't differentiate f(x) = ${fn}`} />
   const c = coeffs
@@ -43,11 +43,11 @@ export default function TaylorPoly({ fn = 'cos(x)', a: a0 = 0, nMax = 10, mode =
     >
       <Mafs pan={false} height={320} viewBox={{ x: [xl, xr], y: [yMin, yMax] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
-        {R != null && Number.isFinite(R) && <Polygon points={[[a - R, yMin], [a + R, yMin], [a + R, yMax], [a - R, yMax]]} color="#1b7f3b" fillOpacity={0.08} weight={0} />}
-        <Plot.OfX y={f} color="#2457c5" />
-        {mode === 'partial' && Array.from({ length: n }, (_, k) => <Plot.OfX key={k} y={(t) => taylorEval(c, a, t, k)} color="#999" weight={1} />)}
-        {c.every(Number.isFinite) && <Plot.OfX y={T} color="#a33b1b" />}
-        {Number.isFinite(fx) && Number.isFinite(Tx) && <Line.Segment point1={[x, fx]} point2={[x, Tx]} color="#6b3fa0" style="dashed" />}
+        {R != null && Number.isFinite(R) && <Polygon points={[[a - R, yMin], [a + R, yMin], [a + R, yMax], [a - R, yMax]]} color="var(--correct)" fillOpacity={0.08} weight={0} />}
+        <Plot.OfX y={f} color="var(--accent)" />
+        {mode === 'partial' && Array.from({ length: n }, (_, k) => <Plot.OfX key={k} y={(t) => taylorEval(c, a, t, k)} color="var(--ink-faint)" weight={1} />)}
+        {c.every(Number.isFinite) && <Plot.OfX y={T} color="var(--wrong)" />}
+        {Number.isFinite(fx) && Number.isFinite(Tx) && <Line.Segment point1={[x, fx]} point2={[x, Tx]} color="var(--connect)" style="dashed" />}
         {px.element}
       </Mafs>
     </SimFrame>

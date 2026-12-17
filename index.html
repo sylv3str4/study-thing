@@ -4,10 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Study</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%232457c5%22/%3E%3Ctext x=%2216%22 y=%2224%22 font-size=%2222%22 font-family=%22Georgia,serif%22 font-style=%22italic%22 text-anchor=%22middle%22 fill=%22white%22%3E%E2%88%AB%3C/text%3E%3C/svg%3E" />
+    <!-- apply a saved light/dark choice before first paint, so a reload never flashes the other theme -->
+    <script>
+      try { var t = localStorage.getItem('study-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch (e) {}
+    </script>
+    <!-- Inline, so it works before the bundle and its CSS arrive. Paper colour first (no white flash in dark mode), then
+         the loading bar: the one used before first render here, and by src/components/Loading.tsx after. It appears only
+         after 300ms, so a fast load never flashes it. -->
+    <style>
+      html { background: #fafaf7; }
+      html[data-theme='dark'] { background: #151513; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme='light']) { background: #151513; } }
+      .loading-bar { position: fixed; inset: 0 0 auto; z-index: 10; height: 3px; overflow: hidden; opacity: 0; animation: loading-in 200ms ease 300ms forwards; }
+      .loading-bar::before { content: ''; display: block; width: 40%; height: 100%; border-radius: 0 2px 2px 0; background: var(--accent, #2457c5); animation: loading-slide 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+      @keyframes loading-in { to { opacity: 1; } }
+      @keyframes loading-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @keyframes loading-pulse { 50% { opacity: 0.35; } }
+      @media (prefers-reduced-motion: reduce) { .loading-bar::before { width: 100%; animation: loading-pulse 1.6s ease-in-out infinite; } }
+    </style>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React replaces this on first render -->
+    <div id="root"><div class="loading-bar" role="progressbar" aria-label="Loading"></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

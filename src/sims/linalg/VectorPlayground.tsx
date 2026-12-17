@@ -6,8 +6,8 @@ import Slider, { fmt, SimError, SimFrame } from '../Slider'
 type Show = 'sum' | 'scale' | 'dot' | 'angle' | 'projection' | 'cs'
 type Props = { x?: number[]; y?: number[]; show?: Show[] }
 
-const C1 = '#2457c5'
-const C2 = '#a33b1b'
+const C1 = 'var(--accent)'
+const C2 = 'var(--wrong)'
 const isV2 = (v: unknown): v is V2 => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)
 const vec = (v: V2) => `[${fmt(v[0], 3)}, ${fmt(v[1], 3)}]`
 
@@ -50,8 +50,8 @@ function Playground({ x0, y0, show }: { x0: V2; y0: V2; show: Show[] }) {
           {show.includes('cs') && (
             <div>
               <div>|xᵀy| = {fmt(Math.abs(d), 3)} ≤ ‖x‖‖y‖ = {fmt(bound, 3)}{bound - Math.abs(d) <= 0.01 * bound ? ' · equal (parallel)' : ''}</div>
-              <div role="meter" aria-label="|xᵀy| as a fraction of ‖x‖‖y‖" aria-valuemin={0} aria-valuemax={1} aria-valuenow={ratio} style={{ background: '#ddd', height: 10, width: '100%' }}>
-                <div style={{ background: '#6b3fa0', height: '100%', width: `${ratio * 100}%` }} />
+              <div role="meter" aria-label="|xᵀy| as a fraction of ‖x‖‖y‖" aria-valuemin={0} aria-valuemax={1} aria-valuenow={ratio} style={{ background: 'var(--fill)', height: 10, width: '100%' }}>
+                <div style={{ background: 'var(--connect)', height: '100%', width: `${ratio * 100}%` }} />
               </div>
             </div>
           )}
@@ -62,17 +62,17 @@ function Playground({ x0, y0, show }: { x0: V2; y0: V2; show: Show[] }) {
         <Coordinates.Cartesian subdivisions={false} />
         {show.includes('sum') && (
           <>
-            <Polygon points={[[0, 0], x, s, y]} color="#999" fillOpacity={0.1} weight={1} />
-            <Vector tip={s} color="#1b7f3b" />
-            <Text x={s[0]} y={s[1]} attach="ne" color="#1b7f3b">x+y</Text>
+            <Polygon points={[[0, 0], x, s, y]} color="var(--ink-faint)" fillOpacity={0.1} weight={1} />
+            <Vector tip={s} color="var(--correct)" />
+            <Text x={s[0]} y={s[1]} attach="ne" color="var(--correct)">x+y</Text>
           </>
         )}
-        {show.includes('scale') && <Vector tip={[alpha * x[0], alpha * x[1]]} color="#6b3fa0" opacity={0.7} />}
+        {show.includes('scale') && <Vector tip={[alpha * x[0], alpha * x[1]]} color="var(--connect)" opacity={0.7} />}
         {show.includes('projection') && !yZero && (
           <>
-            <Line.ThroughPoints point1={[0, 0]} point2={y} color="#999" style="dashed" />
-            <Vector tip={proj} color="#1b7f3b" />
-            <Line.Segment point1={proj} point2={x} color="#6b3fa0" style="dashed" />
+            <Line.ThroughPoints point1={[0, 0]} point2={y} color="var(--ink-faint)" style="dashed" />
+            <Vector tip={proj} color="var(--correct)" />
+            <Line.Segment point1={proj} point2={x} color="var(--connect)" style="dashed" />
           </>
         )}
         <Vector tip={x} color={C1} />

@@ -33,20 +33,20 @@ export default function TradeoffCurve({ p = [2, 4], q = [0, 0] }: Props) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <Mafs pan={false} height={300} viewBox={{ x: [x0, x1], y: [y0, y1] }} preserveAspectRatio={false}>
             <Coordinates.Cartesian subdivisions={false} />
-            <Plot.Parametric xy={(t) => xhat(p, q, lam(t))} domain={[-2, 2]} color="#999" />
-            <Point x={p[0]} y={p[1]} color="#2457c5" />
-            <Text x={p[0]} y={p[1]} attach="ne" color="#2457c5">p</Text>
-            <Point x={q[0]} y={q[1]} color="#1b7f3b" />
-            <Text x={q[0]} y={q[1]} attach="ne" color="#1b7f3b">q</Text>
-            <Point x={x[0]} y={x[1]} color="#a33b1b" />
-            <Text x={x[0]} y={x[1]} attach="se" color="#a33b1b">x̂</Text>
+            <Plot.Parametric xy={(t) => xhat(p, q, lam(t))} domain={[-2, 2]} color="var(--ink-faint)" />
+            <Point x={p[0]} y={p[1]} color="var(--accent)" />
+            <Text x={p[0]} y={p[1]} attach="ne" color="var(--accent)">p</Text>
+            <Point x={q[0]} y={q[1]} color="var(--correct)" />
+            <Text x={q[0]} y={q[1]} attach="ne" color="var(--correct)">q</Text>
+            <Point x={x[0]} y={x[1]} color="var(--wrong)" />
+            <Text x={x[0]} y={x[1]} attach="se" color="var(--wrong)">x̂</Text>
           </Mafs>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <Mafs pan={false} height={300} viewBox={{ x: [0, 1.1 * D], y: [0, 1.1 * D] }} preserveAspectRatio={false}>
             <Coordinates.Cartesian subdivisions={false} />
-            <Plot.Parametric xy={(t) => objectives(p, q, lam(t))} domain={[-2, 2]} color="#6b3fa0" />
-            <Point x={j1} y={j2} color="#a33b1b" />
+            <Plot.Parametric xy={(t) => objectives(p, q, lam(t))} domain={[-2, 2]} color="var(--connect)" />
+            <Point x={j1} y={j2} color="var(--wrong)" />
             <Text x={0.95 * D} y={0.05 * D} attach="n">J₁</Text>
             <Text x={0.05 * D} y={0.95 * D} attach="e">J₂</Text>
           </Mafs>

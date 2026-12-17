@@ -32,10 +32,19 @@ export default function CoursePage() {
         <section key={i}>
           {g.unit && (
             <h2>
-              {g.unit} <span className="count">{g.lessons.length} lessons</span>
+              {g.unit}{' '}
+              <span className="count">
+                {g.lessons.length} lessons
+                {g.lessons.every((l) => statuses.get(`lesson:${c.id}/${l.slug}`) === 'done') && (
+                  <span className="unit-done">
+                    {' · all done '}
+                    <span className="qed" aria-hidden="true" />
+                  </span>
+                )}
+              </span>
             </h2>
           )}
-          <ol className="lessons">
+          <ol className={c.lessons.some((l) => l.week != null) ? 'lessons has-weeks' : 'lessons'}>
             {g.lessons.map((l) => (
               <li key={l.slug} className={statuses.get(`lesson:${c.id}/${l.slug}`) === 'done' ? 'done' : undefined}>
                 <span className="num">{String(l.order).padStart(2, '0')}</span>

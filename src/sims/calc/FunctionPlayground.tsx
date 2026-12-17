@@ -11,7 +11,7 @@ const VIEW = { x: [-5, 5] as [number, number], y: [-5, 5] as [number, number] }
 export default function FunctionPlayground({ fn = 'x^2', mode = 'plain' }: Props) {
   const f = useMemo(() => compileFn(fn), [fn])
   const [[a, b, c, d], setABCD] = useState<number[]>([1, 1, 0, 0])
-  const probe = useMovablePoint([0, 1], { constrain: 'vertical', color: '#a33b1b' })
+  const probe = useMovablePoint([0, 1], { constrain: 'vertical', color: 'var(--wrong)' })
   if (!f) return <SimError message={`can't parse f(x) = ${fn}`} />
 
   if (mode === 'transform') {
@@ -27,8 +27,8 @@ export default function FunctionPlayground({ fn = 'x^2', mode = 'plain' }: Props
       >
         <Mafs pan={false} height={320} viewBox={VIEW}>
           <Coordinates.Cartesian />
-          <Plot.OfX y={f} color="#999" style="dashed" />
-          <Plot.OfX y={g} color="#2457c5" />
+          <Plot.OfX y={f} color="var(--ink-faint)" style="dashed" />
+          <Plot.OfX y={g} color="var(--accent)" />
         </Mafs>
       </SimFrame>
     )
@@ -50,10 +50,10 @@ export default function FunctionPlayground({ fn = 'x^2', mode = 'plain' }: Props
       >
         <Mafs pan={false} height={320} viewBox={VIEW}>
           <Coordinates.Cartesian />
-          <Line.ThroughPoints point1={[0, 0]} point2={[1, 1]} color="#999" style="dashed" />
-          <Plot.OfX y={f} color="#2457c5" />
-          <Plot.Parametric xy={(t) => [f(t), t]} domain={VIEW.x} color="#6b3fa0" style="dashed" />
-          <Line.ThroughPoints point1={[0, y]} point2={[1, y]} color="#a33b1b" />
+          <Line.ThroughPoints point1={[0, 0]} point2={[1, 1]} color="var(--ink-faint)" style="dashed" />
+          <Plot.OfX y={f} color="var(--accent)" />
+          <Plot.Parametric xy={(t) => [f(t), t]} domain={VIEW.x} color="var(--connect)" style="dashed" />
+          <Line.ThroughPoints point1={[0, y]} point2={[1, y]} color="var(--wrong)" />
           {probe.element}
         </Mafs>
       </SimFrame>
@@ -74,9 +74,9 @@ export default function FunctionPlayground({ fn = 'x^2', mode = 'plain' }: Props
     >
       <Mafs pan={false} height={320} viewBox={VIEW}>
         <Coordinates.Cartesian />
-        <Plot.OfX y={(x) => f(-x)} color="#1b7f3b" style="dashed" />
-        <Plot.OfX y={(x) => -f(-x)} color="#6b3fa0" style="dashed" />
-        <Plot.OfX y={f} color="#2457c5" />
+        <Plot.OfX y={(x) => f(-x)} color="var(--correct)" style="dashed" />
+        <Plot.OfX y={(x) => -f(-x)} color="var(--connect)" style="dashed" />
+        <Plot.OfX y={f} color="var(--accent)" />
       </Mafs>
     </SimFrame>
   )

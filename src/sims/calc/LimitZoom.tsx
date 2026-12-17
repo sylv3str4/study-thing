@@ -26,10 +26,10 @@ export default function LimitZoom({ fn = 'sin(x)/x', a = 0, L = 1 }: { fn?: stri
     >
       <Mafs pan={false} key={zoom} height={320} viewBox={{ x: [a - w, a + w], y: [L - w, L + w] }}>
         <Coordinates.Cartesian />
-        {band(a - 10 * w, a + 10 * w, L - eps, L + eps, '#1b7f3b')}
-        {delta != null && band(a - delta, a + delta, L - 10 * w, L + 10 * w, '#2457c5')}
+        {band(a - 10 * w, a + 10 * w, L - eps, L + eps, 'var(--correct)')}
+        {delta != null && band(a - delta, a + delta, L - 10 * w, L + 10 * w, 'var(--accent)')}
         <Plot.OfX y={f} />
-        <Point x={a} y={L} color="#a33b1b" svgCircleProps={{ fill: '#fff' }} />
+        <Point x={a} y={L} color="var(--wrong)" svgCircleProps={{ fill: 'var(--paper)' }} />
       </Mafs>
     </SimFrame>
   )

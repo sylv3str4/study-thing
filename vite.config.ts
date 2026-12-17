@@ -6,6 +6,8 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
+import { readFile } from 'node:fs/promises'
+import { extractProblemBlocks, lessonMeta } from './src/lib/lessonMeta'
 
 const mdxPlugin = mdx({
   remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter, remarkMath],
@@ -28,6 +30,31 @@ const preloadFonts: Plugin = {
   },
 }
 
+// `lesson.mdx?meta` -> just the lesson's metadata (src/lib/content.ts globs these eagerly for the course lists).
+// Before, the app bundled every lesson's raw source (~450 kB) only to read titles, problem ids and links from it.
+const lessonMetaPlugin: Plugin = {
+  name: 'lesson-meta',
+  enforce: 'pre',
+  async load(id) {
+    const [file, query] = id.split('?')
+    if (query !== 'meta' || !file.endsWith('.mdx')) return
+    this.addWatchFile(file)
+    return `export default ${JSON.stringify(lessonMeta(await readFile(file, 'utf8')))}`
+  },
+}
+
+// `lesson.mdx?problems` -> only the lesson's <Problem> blocks, compiled as MDX: practice pages load these, not whole lessons.
+const lessonProblemsPlugin: Plugin = {
+  name: 'lesson-problems',
+  enforce: 'pre',
+  async load(id) {
+    const [file, query] = id.split('?')
+    if (query !== 'problems' || !file.endsWith('.mdx')) return
+    this.addWatchFile(file)
+    return extractProblemBlocks(await readFile(file, 'utf8'))
+  },
+}
+
 const transform = mdxPlugin.transform as (this: unknown, code: string, id: string) => unknown
 
 export default defineConfig({
@@ -35,11 +62,13 @@ export default defineConfig({
     {
       ...mdxPlugin,
       enforce: 'pre',
-      // @mdx-js/rollup strips the query before filtering, which would compile `?raw` imports too.
+      // @mdx-js/rollup strips the query before filtering, which would compile `?meta` (already JS) too. `?problems` is MDX.
       transform(code, id) {
-        return id.includes('?') ? undefined : transform.call(this, code, id)
+        return id.includes('?') && !id.endsWith('?problems') ? undefined : transform.call(this, code, id)
       },
     } as Plugin,
+    lessonMetaPlugin,
+    lessonProblemsPlugin,
     preloadFonts,
     react({ include: /\.(jsx|js|mdx|md|tsx|ts)$/ }),
   ],

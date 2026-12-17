@@ -1,4 +1,9 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { createElement, lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { MDXProvider } from '@mdx-js/react'
+import type { LessonMeta, ProblemMeta } from './lessonMeta'
+
+export type { ProblemMeta } from './lessonMeta'
+export { parseFrontmatter, extractProblemIds, extractProblems, extractConnections, extractConnectionNotes } from './lessonMeta'
 
 export type Lesson = {
   course: string
@@ -8,6 +13,10 @@ export type Lesson = {
   unit?: string
   week?: number
   problemIds: string[]
+  /** id, answer type and answer of each problem, for practice pools and exam grading */
+  problems: ProblemMeta[]
+  /** The lesson's problems alone, compiled from its <Problem> blocks (no prose, no sims) */
+  loadProblems: () => Promise<{ default: ComponentType }>
   /** "course/slug" targets of <Connection to=...> in this lesson. */
   connections: string[]
   /** target ("course/slug") -> why, the first sentence of this lesson's callout for it */
@@ -24,48 +33,6 @@ export function parseLessonPath(path: string): { course: string; slug: string } 
   return { course: m[1], slug: m[2] }
 }
 
-/** The leading --- block of simple `key: value` lines (all our lessons use). Read from the raw text: importing the
- * compiled module for it would pull every lesson back into the main bundle. */
-export function parseFrontmatter(raw: string): Record<string, string> {
-  const block = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1]
-  if (!block) return {}
-  return Object.fromEntries(
-    block.split(/\r?\n/).flatMap((line) => {
-      const m = line.match(/^(\w+):\s*(.*)$/)
-      return m ? [[m[1], m[2].replace(/^(["'])(.*)\1$/, '$2')]] : []
-    }),
-  )
-}
-
-export function extractProblemIds(raw: string): string[] {
-  return [...raw.matchAll(/<Problem\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1])
-}
-
-export function extractConnections(raw: string): string[] {
-  return [...new Set([...raw.matchAll(/<Connection\b[^>]*?\bto="([^"]+)"/g)].map((m) => m[1]))]
-}
-
-/** Leading sentences of a callout, at least `min` characters (a short first sentence is usually just the setup).
- * A sentence ends at a period outside $…$ followed by a capital letter, an opening bracket, or the end. */
-function leadSentences(text: string, min = 100): string {
-  let inMath = false
-  for (let i = 0; i < text.length; i++) {
-    if (text[i] === '$') inMath = !inMath
-    else if (text[i] === '.' && !inMath && i + 1 >= min && /^\s*($|[A-Z(])/.test(text.slice(i + 1))) return text.slice(0, i + 1)
-  }
-  return text
-}
-
-/** Connection target -> the opening of this lesson's callout for it (see leadSentences), markdown emphasis removed. */
-export function extractConnectionNotes(raw: string): Record<string, string> {
-  return Object.fromEntries(
-    [...raw.matchAll(/<Connection\b[^>]*?\bto="([^"]+)"[^>]*>([\s\S]*?)<\/Connection>/g)].map((m) => [
-      m[1],
-      leadSentences(m[2].replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/\s+/g, ' ').trim()),
-    ]),
-  )
-}
-
 type Linkable = { course: string; slug: string; connections: string[] }
 const key = (l: Linkable) => `${l.course}/${l.slug}`
 
@@ -80,7 +47,17 @@ export function linksFor<T extends Linkable>(lesson: T, all: T[]): { outgoing: T
 
 type LessonModule = { default: ComponentType; frontmatter?: Record<string, unknown> }
 const loaders = import.meta.glob<LessonModule>('/content/**/*.mdx')
-const raws = import.meta.glob<string>('/content/**/*.mdx', { eager: true, query: '?raw', import: 'default' })
+// ?meta is answered by the lesson-meta plugin in vite.config.ts: titles, problem ids and links, not the lesson text.
+// ?problems (lesson-problems plugin): only the lesson's <Problem> blocks, for the practice pages.
+const problemLoaders = import.meta.glob<LessonModule>('/content/**/*.mdx', { query: '?problems' })
+const metas = import.meta.glob<LessonMeta>('/content/**/*.mdx', { eager: true, query: '?meta', import: 'default' })
+
+/** A lesson body plus the sims and problems it uses, fetched together on first render. The components (mathjs, mafs)
+ * stay out of the main bundle, so the lesson title and course lists paint before they arrive. */
+async function withComponents(load: () => Promise<LessonModule>): Promise<{ default: ComponentType }> {
+  const [{ default: Body }, { mdxComponents }] = await Promise.all([load(), import('../components/mdxComponents')])
+  return { default: () => createElement(MDXProvider, { components: mdxComponents }, createElement(Body)) }
+}
 
 export const COURSE_TITLES: Record<string, string> = { calc1: 'Calculus 1', linalg: 'Linear Algebra' }
 
@@ -93,21 +70,22 @@ export const COURSE_FORMULAS: Record<string, string> = {
 export const courses: Course[] = (Object.keys(COURSE_TITLES) as Course["id"][]).map((id) => ({
   id,
   title: COURSE_TITLES[id],
-  lessons: Object.entries(raws)
-    .map(([path, raw]): Lesson => {
+  lessons: Object.entries(metas)
+    .map(([path, m]): Lesson => {
       const { course, slug } = parseLessonPath(path)
-      const fm = parseFrontmatter(raw)
       return {
         course,
         slug,
-        title: String(fm.title ?? slug),
-        order: Number(fm.order ?? 0),
-        unit: fm.unit,
-        week: fm.week == null ? undefined : Number(fm.week),
-        problemIds: extractProblemIds(raw),
-        connections: extractConnections(raw),
-        connectionNotes: extractConnectionNotes(raw),
-        Component: lazy(loaders[path]),
+        title: String(m.title ?? slug),
+        order: Number(m.order ?? 0),
+        unit: m.unit,
+        week: m.week == null ? undefined : Number(m.week),
+        problemIds: m.problemIds,
+        problems: m.problems,
+        loadProblems: problemLoaders[path],
+        connections: m.connections,
+        connectionNotes: m.connectionNotes,
+        Component: lazy(() => withComponents(loaders[path])),
         load: loaders[path],
       }
     })

@@ -11,7 +11,7 @@ export default function SlopeField({ F: src = 'y', x0 = 0, y0 = 1, exact }: { F?
   const F = useMemo(() => compileWith(src, ['x', 'y']), [src])
   const ex = useMemo(() => (exact ? compileFn(exact) : undefined), [exact])
   const [h, setH] = useState(0.1)
-  const p = useMovablePoint([x0, y0], { color: '#a33b1b' })
+  const p = useMovablePoint([x0, y0], { color: 'var(--wrong)' })
   if (!F) return <SimError message={`can't parse y′ = ${src} (use x and y)`} />
   if (ex === null) return <SimError message={`can't parse exact solution ${exact}`} />
   const slope = (x: number, y: number) => F({ x, y })
@@ -24,7 +24,7 @@ export default function SlopeField({ F: src = 'y', x0 = 0, y0 = 1, exact }: { F?
       const s = slope(x, y)
       if (!Number.isFinite(s)) continue
       const d = (0.35 * cell) / Math.hypot(1, s)
-      segs.push(<Line.Segment key={`${i},${j}`} point1={[x - d, y - s * d]} point2={[x + d, y + s * d]} color="#999" weight={1.5} />)
+      segs.push(<Line.Segment key={`${i},${j}`} point1={[x - d, y - s * d]} point2={[x + d, y + s * d]} color="var(--ink-faint)" weight={1.5} />)
     }
   const k = Math.round(1 / h)
   const path = euler(slope, p.x, p.y, h, Math.max(k, Math.ceil((xr - p.x) / h)))
@@ -50,8 +50,8 @@ export default function SlopeField({ F: src = 'y', x0 = 0, y0 = 1, exact }: { F?
       <Mafs pan={false} height={360} viewBox={{ x: [xl, xr], y: [yl, yr] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {segs}
-        {ex && <Plot.OfX y={clipFn(ex, yl, yr)} color="#1b7f3b" />}
-        {path.length > 1 && <Polyline points={clipToView(path, yl, yr)} color="#2457c5" />}
+        {ex && <Plot.OfX y={clipFn(ex, yl, yr)} color="var(--correct)" />}
+        {path.length > 1 && <Polyline points={clipToView(path, yl, yr)} color="var(--accent)" />}
         {p.element}
       </Mafs>
     </SimFrame>

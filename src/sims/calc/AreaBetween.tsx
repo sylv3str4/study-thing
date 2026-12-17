@@ -11,7 +11,7 @@ export default function AreaBetween({ f: fSrc = 'x', g: gSrc = 'x^2', a = 0, b =
   const f = useMemo(() => compileFn(fSrc), [fSrc])
   const g = useMemo(() => compileFn(gSrc), [gSrc])
   const [n, setN] = useState(4)
-  const slice = useMovablePoint([(a + b) / 2, 0], { constrain: ([x]) => [Math.min(b, Math.max(a, x)), 0], color: '#a33b1b' })
+  const slice = useMovablePoint([(a + b) / 2, 0], { constrain: ([x]) => [Math.min(b, Math.max(a, x)), 0], color: 'var(--wrong)' })
   if (!f) return <SimError message={`can't parse f(x) = ${fSrc}`} />
   if (!g) return <SimError message={`can't parse g(x) = ${gSrc}`} />
   if (!(b > a)) return <p className="err">Need a &lt; b (got a = {a}, b = {b}).</p>
@@ -29,14 +29,14 @@ export default function AreaBetween({ f: fSrc = 'x', g: gSrc = 'x^2', a = 0, b =
   let overlay: React.ReactNode = null
   if (mode === 'arc') {
     const pts = Array.from({ length: n + 1 }, (_, i) => [a + ((b - a) * i) / n, f(a + ((b - a) * i) / n)] as P)
-    overlay = pts.slice(1).map((p, i) => <Line.Segment key={i} point1={pts[i]} point2={p} color="#a33b1b" />)
+    overlay = pts.slice(1).map((p, i) => <Line.Segment key={i} point1={pts[i]} point2={p} color="var(--wrong)" />)
     readout = <>polygon length (n = {n}) = {fmt(polygonLength(f, a, b, n), 6)} · arc length ≈ {fmt(arcLength(f, a, b), 6)}</>
   } else {
     const region = [...xs.map((x) => [x, f(x)] as P), ...xs.map((x) => [x, g(x)] as P).reverse()]
     overlay = (
       <>
-        {region.every(([, y]) => Number.isFinite(y)) && <Polygon points={region} color="#2457c5" fillOpacity={0.2} weight={0} />}
-        <Plot.OfX y={g} color="#1b7f3b" />
+        {region.every(([, y]) => Number.isFinite(y)) && <Polygon points={region} color="var(--accent)" fillOpacity={0.2} weight={0} />}
+        <Plot.OfX y={g} color="var(--correct)" />
       </>
     )
     if (mode === 'area') readout = <>area = ∫ₐᵇ |f − g| dx = {fmt(areaBetween(f, g, a, b), 6)}</>
@@ -44,8 +44,8 @@ export default function AreaBetween({ f: fSrc = 'x', g: gSrc = 'x^2', a = 0, b =
       overlay = (
         <>
           {overlay}
-          <Line.Segment point1={[sx, 0]} point2={[sx, fs]} color="#a33b1b" weight={3} />
-          <Line.Segment point1={[sx, 0]} point2={[sx, gs]} color="#6b3fa0" weight={3} />
+          <Line.Segment point1={[sx, 0]} point2={[sx, fs]} color="var(--wrong)" weight={3} />
+          <Line.Segment point1={[sx, 0]} point2={[sx, gs]} color="var(--connect)" weight={3} />
         </>
       )
       readout = (
@@ -57,8 +57,8 @@ export default function AreaBetween({ f: fSrc = 'x', g: gSrc = 'x^2', a = 0, b =
       overlay = (
         <>
           {overlay}
-          <Line.Segment point1={[0, gs]} point2={[sx, gs]} color="#a33b1b" weight={3} />
-          <Line.Segment point1={[sx, gs]} point2={[sx, fs]} color="#6b3fa0" weight={3} />
+          <Line.Segment point1={[0, gs]} point2={[sx, gs]} color="var(--wrong)" weight={3} />
+          <Line.Segment point1={[sx, gs]} point2={[sx, fs]} color="var(--connect)" weight={3} />
         </>
       )
       readout = (
@@ -78,7 +78,7 @@ export default function AreaBetween({ f: fSrc = 'x', g: gSrc = 'x^2', a = 0, b =
       <Mafs pan={false} height={320} viewBox={{ x: [Math.min(a - padX, mode === 'shell' ? -padX : a), b + padX], y: [yMin - padY, yMax + padY] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {overlay}
-        <Plot.OfX y={f} color="#2457c5" />
+        <Plot.OfX y={f} color="var(--accent)" />
         {(mode === 'washer' || mode === 'shell') && slice.element}
       </Mafs>
     </SimFrame>

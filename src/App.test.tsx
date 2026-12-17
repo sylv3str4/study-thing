@@ -8,7 +8,7 @@ const at = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /
 test('lesson renders inline and display LaTeX', async () => {
   const { container } = at('/calc1/04-limits')
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-  await screen.findAllByRole('button', { name: 'Show solution' })
+  await screen.findAllByRole('button', { name: 'Show solution' }, { timeout: 5000 })
   expect(container.querySelectorAll('.katex').length).toBeGreaterThanOrEqual(2)
   expect(container.querySelector('.katex-display')).not.toBeNull()
 })
@@ -34,9 +34,9 @@ test('lesson problems reveal solutions with typeset math', async () => {
   expect(container.querySelectorAll('.solution .katex').length).toBeGreaterThan(0)
 })
 
-test('connections page is routed', () => {
+test('connections page is routed', async () => {
   at('/connections')
-  expect(screen.getByRole('heading', { name: 'Connections between courses', level: 1 })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Connections between courses', level: 1 })).toBeInTheDocument()
 })
 
 test('navigating to another page scrolls to the top', async () => {
@@ -55,7 +55,9 @@ test('lesson page shows its title immediately while the body loads, in the same 
   const { container } = at('/linalg/02-vectors')
   const h1 = screen.getByRole('heading', { level: 1 })
   expect(container.querySelectorAll('article p')).toHaveLength(0)
-  await waitFor(() => expect(container.querySelectorAll('article p').length).toBeGreaterThan(0))
+  expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeInTheDocument()
+  await waitFor(() => expect(container.querySelectorAll('article p').length).toBeGreaterThan(0), { timeout: 5000 })
+  expect(screen.queryByRole('progressbar')).toBeNull()
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(h1.textContent)
 })
 
@@ -94,4 +96,29 @@ test('tab titles for course, connections and home', () => {
   unmount()
   at('/connections')
   expect(document.title).toBe('Connections · Study')
+})
+
+test('first visit to / goes to the welcome tour once, then home', async () => {
+  localStorage.clear()
+  const first = at('/')
+  expect(await screen.findByRole('heading', { name: 'Math you can move.', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('article', { name: 'Calculus 1' })).toBeInTheDocument()
+  expect(screen.getByRole('article', { name: 'Linear Algebra' })).toBeInTheDocument()
+  first.unmount()
+  at('/')
+  expect(screen.getByRole('heading', { name: 'Courses', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'New here? See how it works' })).toHaveAttribute('href', '/welcome')
+})
+
+test('a lesson shows an outline of its sections with a dot per problem, and J/K move between problems', async () => {
+  at('/calc1/04-limits')
+  const outline = await screen.findByRole('navigation', { name: 'Lesson outline' }, { timeout: 5000 })
+  const { within, fireEvent } = await import('@testing-library/react')
+  expect(within(outline).getAllByRole('button', { name: /^Problem \d+/ }).length).toBeGreaterThan(0)
+  const problems = document.querySelectorAll<HTMLElement>('.problem')
+  problems[0].focus()
+  fireEvent.keyDown(problems[0], { key: 'j' })
+  expect(document.activeElement).toBe(problems[1])
+  fireEvent.keyDown(problems[1], { key: 'k' })
+  expect(document.activeElement).toBe(problems[0])
 })

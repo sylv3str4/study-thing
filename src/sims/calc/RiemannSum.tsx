@@ -61,10 +61,10 @@ export default function RiemannSum({ fn = 'x^2', a = 0, b = 1, exact }: { fn?: s
             if (![y0, y1, y2].every(Number.isFinite)) return null
             const q = (t: number) => y0 * ((t - 1) * (t - 2)) / 2 - y1 * t * (t - 2) + (y2 * t * (t - 1)) / 2
             const top = Array.from({ length: 9 }, (_, j) => [x + (j / 4) * dx, q(j / 4)] as [number, number])
-            return <Polygon key={i} points={[[x, 0], ...top, [x + 2 * dx, 0]]} color="#2457c5" fillOpacity={0.25} weight={1} />
+            return <Polygon key={i} points={[[x, 0], ...top, [x + 2 * dx, 0]]} color="var(--accent)" fillOpacity={0.25} weight={1} />
           }
           const [yl, yr] = mode === 'trap' ? [f(x), f(x + dx)] : Array(2).fill(f(x + { left: 0, mid: 0.5, right: 1 }[mode] * dx))
-          return Number.isFinite(yl) && Number.isFinite(yr) ? <Polygon key={i} points={[[x, 0], [x + dx, 0], [x + dx, yr], [x, yl]]} color="#2457c5" fillOpacity={0.25} weight={1} /> : null
+          return Number.isFinite(yl) && Number.isFinite(yr) ? <Polygon key={i} points={[[x, 0], [x + dx, 0], [x + dx, yr], [x, yl]]} color="var(--accent)" fillOpacity={0.25} weight={1} /> : null
         })}
         <Plot.OfX y={f} />
       </Mafs>

@@ -6,8 +6,8 @@ import Slider, { fmt, SimError, SimFrame } from '../Slider'
 
 type Props = { mode?: 'vector' | 'matrix'; matrix?: number[][] }
 
-const C1 = '#2457c5'
-const C2 = '#a33b1b'
+const C1 = 'var(--accent)'
+const C2 = 'var(--wrong)'
 const pLabel = (p: number) => (p === Infinity ? '∞' : fmt(p, 2))
 const isM2 = (m: unknown): m is M2 => Array.isArray(m) && m.length === 2 && m.every((r) => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite))
 

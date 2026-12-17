@@ -10,7 +10,7 @@ const MAX_STEPS = 20
 
 export default function NewtonMethod({ fn = 'x^2-2', x1 = 1 }: { fn?: string; x1?: number }) {
   const f = useMemo(() => compileFn(fn), [fn])
-  const start = useMovablePoint([x1, 0], { constrain: 'horizontal', color: '#a33b1b' })
+  const start = useMovablePoint([x1, 0], { constrain: 'horizontal', color: 'var(--wrong)' })
   const [steps, setSteps] = useState(0)
   if (!f) return <SimError message={`can't parse f(x) = ${fn}`} />
   const { xs, status } = newton(f, start.x, steps)
@@ -29,7 +29,6 @@ export default function NewtonMethod({ fn = 'x^2-2', x1 = 1 }: { fn?: string; x1
         <>
           <Slider label="x₁" value={start.x} min={x1 - 4} max={x1 + 4} onChange={(v) => { start.setPoint([v, 0]); setSteps(0) }} />
           <button onClick={() => setSteps((s) => s + 1)} disabled={ended}>Next step</button>
-          <button onClick={() => setSteps(0)}>Reset</button>
         </>
       }
       readout={
@@ -44,12 +43,12 @@ export default function NewtonMethod({ fn = 'x^2-2', x1 = 1 }: { fn?: string; x1
         <Plot.OfX y={f} />
         {xs.slice(0, -1).map((x, i) => (
           <g key={i}>
-            <Line.Segment point1={[x, 0]} point2={[x, f(x)]} color="#999" style="dashed" />
-            <Line.Segment point1={[x, f(x)]} point2={[xs[i + 1], 0]} color="#1b7f3b" />
-            <Point x={x} y={f(x)} color="#1b7f3b" />
+            <Line.Segment point1={[x, 0]} point2={[x, f(x)]} color="var(--ink-faint)" style="dashed" />
+            <Line.Segment point1={[x, f(x)]} point2={[xs[i + 1], 0]} color="var(--correct)" />
+            <Point x={x} y={f(x)} color="var(--correct)" />
           </g>
         ))}
-        {xs.slice(1).map((x, i) => <Point key={i} x={x} y={0} color="#2457c5" />)}
+        {xs.slice(1).map((x, i) => <Point key={i} x={x} y={0} color="var(--accent)" />)}
         {start.element}
       </Mafs>
     </SimFrame>

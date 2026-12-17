@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-17T04:42:29.622Z",
+        "reason": "Indeterminate loading bar (no content), shown only while a page loads after a 300ms delay; reduced motion swaps it for a fade."
+      }
+    ]
+  }
+}

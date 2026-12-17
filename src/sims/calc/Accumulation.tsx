@@ -38,8 +38,8 @@ export default function Accumulation({ fn = 'x^2', a = 0, tail = false }: Props)
       >
         <Mafs pan={false} key={logT} height={280} viewBox={{ x: [a, t], y: [Math.min(0, ...gy) - 0.1, Math.max(0.1, ...gy) * 1.15] }} preserveAspectRatio={false}>
           <Coordinates.Cartesian />
-          {G.length > 1 && <Polyline points={G} color="#2457c5" />}
-          {Number.isFinite(gt) && <Point x={t} y={gt} color="#a33b1b" />}
+          {G.length > 1 && <Polyline points={G} color="var(--accent)" />}
+          {Number.isFinite(gt) && <Point x={t} y={gt} color="var(--wrong)" />}
         </Mafs>
       </SimFrame>
     )
@@ -58,15 +58,15 @@ export default function Accumulation({ fn = 'x^2', a = 0, tail = false }: Props)
     >
       <Mafs pan={false} height={220} viewBox={{ x: [lo, hi], y: yRange(f, lo, hi, [0]) }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
-        {shade.length > 2 && <Polygon points={shade} color="#2457c5" fillOpacity={0.25} strokeOpacity={0} />}
+        {shade.length > 2 && <Polygon points={shade} color="var(--accent)" fillOpacity={0.25} strokeOpacity={0} />}
         <Plot.OfX y={f} />
         {Number.isFinite(fx) && <Point x={x} y={fx} />}
       </Mafs>
       <Mafs pan={false} height={220} viewBox={{ x: [lo, hi], y: yRange((s) => gs[Math.round(((s - lo) / (hi - lo)) * 200)], lo, hi, [0]) }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
-        <Polyline points={finitePts(xs, gs)} color="#6b3fa0" />
-        {Number.isFinite(gx) && Number.isFinite(gPrime) && <Line.PointSlope point={[x, gx]} slope={gPrime} color="#1b7f3b" />}
-        {Number.isFinite(gx) && <Point x={x} y={gx} color="#6b3fa0" />}
+        <Polyline points={finitePts(xs, gs)} color="var(--connect)" />
+        {Number.isFinite(gx) && Number.isFinite(gPrime) && <Line.PointSlope point={[x, gx]} slope={gPrime} color="var(--correct)" />}
+        {Number.isFinite(gx) && <Point x={x} y={gx} color="var(--connect)" />}
       </Mafs>
     </SimFrame>
   )

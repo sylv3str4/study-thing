@@ -18,7 +18,7 @@ function draw(canvas: HTMLCanvasElement | null, img: number[][]) {
   ctx.putImageData(data, 0, 0)
 }
 
-const canvasStyle = { width: 200, height: 200, imageRendering: 'pixelated' as const, border: '1px solid #999' }
+const canvasStyle = { width: 200, height: 200, imageRendering: 'pixelated' as const, border: '1px solid var(--line-strong)' }
 
 export default function LowRankImage({ size = 64 }: Props) {
   const n = Math.floor(size)
@@ -80,9 +80,9 @@ export default function LowRankImage({ size = 64 }: Props) {
         <div><canvas ref={orig} width={n} height={n} style={canvasStyle} aria-label="original image" /><div>original</div></div>
         <div><canvas ref={low} width={n} height={n} style={canvasStyle} aria-label={`rank ${k} reconstruction`} /><div>rank {k}</div></div>
         <svg width={W} height={H + 20} viewBox={`0 -10 ${W} ${H + 20}`} role="img" aria-label="energy η_k against k">
-          <polyline points={etas.map((e, i) => xy(i, e)).join(' ')} fill="none" stroke="#2457c5" />
-          <circle cx={xy(k - 1, eta).split(',')[0]} cy={xy(k - 1, eta).split(',')[1]} r={4} fill="#a33b1b" />
-          <text x={4} y={H + 8} fontSize={10} fill="#999">ηₖ vs k</text>
+          <polyline points={etas.map((e, i) => xy(i, e)).join(' ')} fill="none" style={{ stroke: 'var(--accent)' }} />
+          <circle cx={xy(k - 1, eta).split(',')[0]} cy={xy(k - 1, eta).split(',')[1]} r={4} style={{ fill: 'var(--wrong)' }} />
+          <text x={4} y={H + 8} fontSize={10} style={{ fill: 'var(--ink-faint)' }}>ηₖ vs k</text>
         </svg>
       </div>
     </SimFrame>

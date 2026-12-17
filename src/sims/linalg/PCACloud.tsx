@@ -8,7 +8,7 @@ type Props = { points?: number[][]; outlier?: boolean }
 
 export default function PCACloud({ points, outlier = false }: Props) {
   const base = useMemo(() => points ?? gaussianCloud(), [points])
-  const out = useMovablePoint([6, -4], { color: '#a33b1b' })
+  const out = useMovablePoint([6, -4], { color: 'var(--wrong)' })
   const [showOutlier, setShowOutlier] = useState(outlier)
   const [theta, setTheta] = useState(0)
 
@@ -49,13 +49,13 @@ export default function PCACloud({ points, outlier = false }: Props) {
         <Coordinates.Cartesian subdivisions={false} />
         {P && (
           <>
-            {pts.map((p, i) => <Line.Segment key={`r${i}`} point1={p} point2={proj(p)} color="#999" opacity={0.6} weight={1} />)}
-            <Ellipse center={P.mean} radius={[2 * Math.sqrt(P.l1), 2 * Math.sqrt(P.l2)]} angle={Math.atan2(P.pc1[1], P.pc1[0])} color="#6b3fa0" fillOpacity={0.05} />
-            <Line.ThroughPoints point1={P.mean} point2={[P.mean[0] + u[0], P.mean[1] + u[1]]} color="#2457c5" />
-            <Point x={P.mean[0]} y={P.mean[1]} color="#1b7f3b" />
+            {pts.map((p, i) => <Line.Segment key={`r${i}`} point1={p} point2={proj(p)} color="var(--ink-faint)" opacity={0.6} weight={1} />)}
+            <Ellipse center={P.mean} radius={[2 * Math.sqrt(P.l1), 2 * Math.sqrt(P.l2)]} angle={Math.atan2(P.pc1[1], P.pc1[0])} color="var(--connect)" fillOpacity={0.05} />
+            <Line.ThroughPoints point1={P.mean} point2={[P.mean[0] + u[0], P.mean[1] + u[1]]} color="var(--accent)" />
+            <Point x={P.mean[0]} y={P.mean[1]} color="var(--correct)" />
           </>
         )}
-        {(base as V2[]).map((p, i) => <Point key={i} x={p[0]} y={p[1]} color="#2457c5" />)}
+        {(base as V2[]).map((p, i) => <Point key={i} x={p[0]} y={p[1]} color="var(--accent)" />)}
         {showOutlier && out.element}
       </Mafs>
     </SimFrame>

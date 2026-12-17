@@ -10,7 +10,7 @@ export default function TangentLine({ fn = 'x^2', x0 = 1, mode = 'secant' }: Pro
   const f = useMemo(() => compileFn(fn), [fn])
   const [h, setH] = useState(1)
   // trace: drags x₀ itself; error: drags the x where L(x) is compared with f(x)
-  const handle = useMovablePoint([mode === 'error' ? x0 + 1 : x0, 0], { constrain: 'horizontal', color: '#6b3fa0' })
+  const handle = useMovablePoint([mode === 'error' ? x0 + 1 : x0, 0], { constrain: 'horizontal', color: 'var(--connect)' })
   if (!f) return <SimError message={`can't parse f(x) = ${fn}`} />
   const view = { x: [x0 - 3, x0 + 3] as [number, number], y: [f(x0) - 3, f(x0) + 3] as [number, number] }
   const xSlider = (label: string) => (
@@ -30,10 +30,10 @@ export default function TangentLine({ fn = 'x^2', x0 = 1, mode = 'secant' }: Pro
         <Mafs pan={false} height={320} viewBox={view}>
           <Coordinates.Cartesian />
           <Plot.OfX y={f} />
-          <Plot.OfX y={(x) => deriv(f, x)} color="#6b3fa0" />
-          {Number.isFinite(ya) && Number.isFinite(slope) && <Line.PointSlope point={[a, ya]} slope={slope} color="#1b7f3b" />}
+          <Plot.OfX y={(x) => deriv(f, x)} color="var(--connect)" />
+          {Number.isFinite(ya) && Number.isFinite(slope) && <Line.PointSlope point={[a, ya]} slope={slope} color="var(--correct)" />}
           {Number.isFinite(ya) && <Point x={a} y={ya} />}
-          {Number.isFinite(slope) && <Point x={a} y={slope} color="#6b3fa0" />}
+          {Number.isFinite(slope) && <Point x={a} y={slope} color="var(--connect)" />}
           {handle.element}
         </Mafs>
       </SimFrame>
@@ -55,8 +55,8 @@ export default function TangentLine({ fn = 'x^2', x0 = 1, mode = 'secant' }: Pro
         <Mafs pan={false} height={320} viewBox={view}>
           <Coordinates.Cartesian />
           <Plot.OfX y={f} />
-          {Number.isFinite(slope) && <Line.PointSlope point={[x0, y0]} slope={slope} color="#1b7f3b" />}
-          {Number.isFinite(fx) && Number.isFinite(L) && <Line.Segment point1={[x, L]} point2={[x, fx]} color="#a33b1b" weight={3} />}
+          {Number.isFinite(slope) && <Line.PointSlope point={[x0, y0]} slope={slope} color="var(--correct)" />}
+          {Number.isFinite(fx) && Number.isFinite(L) && <Line.Segment point1={[x, L]} point2={[x, fx]} color="var(--wrong)" weight={3} />}
           <Point x={x0} y={y0} />
           {handle.element}
         </Mafs>
@@ -77,10 +77,10 @@ export default function TangentLine({ fn = 'x^2', x0 = 1, mode = 'secant' }: Pro
       <Mafs pan={false} height={320} viewBox={{ x: [x0 - 3, x0 + 3], y: [y0 - 3, y0 + 3] }}>
         <Coordinates.Cartesian />
         <Plot.OfX y={f} />
-        <Line.PointSlope point={[x0, y0]} slope={tangent} color="#1b7f3b" />
-        {Number.isFinite(y1) && <Line.ThroughPoints point1={[x0, y0]} point2={[x0 + h, y1]} color="#a33b1b" style="dashed" />}
+        <Line.PointSlope point={[x0, y0]} slope={tangent} color="var(--correct)" />
+        {Number.isFinite(y1) && <Line.ThroughPoints point1={[x0, y0]} point2={[x0 + h, y1]} color="var(--wrong)" style="dashed" />}
         <Point x={x0} y={y0} />
-        {Number.isFinite(y1) && <Point x={x0 + h} y={y1} color="#a33b1b" />}
+        {Number.isFinite(y1) && <Point x={x0 + h} y={y1} color="var(--wrong)" />}
       </Mafs>
     </SimFrame>
   )

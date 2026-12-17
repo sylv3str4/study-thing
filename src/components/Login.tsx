@@ -1,18 +1,19 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { loadSupabase, supabaseConfigured } from '../lib/supabase'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState<string | null>(null)
 
-  if (!supabase) return <main><h1>Log in</h1><p>Saving progress is off: Supabase isn't configured (see README).</p></main>
+  if (!supabaseConfigured) return <main><h1>Log in</h1><p>Saving progress is off: Supabase isn't configured (see README).</p></main>
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setState('sending')
     setError(null)
-    const { error } = await supabase!.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
+    const client = (await loadSupabase())!
+    const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
     if (error) {
       setError(error.message)
       setState('idle')

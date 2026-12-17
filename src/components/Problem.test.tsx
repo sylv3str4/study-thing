@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import Problem, { Solution } from './Problem'
 import { ProgressContext, type ProgressValue } from '../lib/progress'
+import { PracticeContext, type PracticeValue } from '../lib/practiceContext'
 
 function setup(ui: React.ReactNode, statuses = new Map()) {
   const save = vi.fn(async () => {})
@@ -96,4 +97,44 @@ test('the answer box explains its format, tied to the input for screen readers',
   const input = screen.getByLabelText('Your answer')
   expect(input).toHaveAccessibleDescription(/Put entries in brackets: \[1, -2\]/)
   expect(input).not.toHaveAttribute('placeholder')
+})
+
+describe('in practice', () => {
+  const exam = (over: Partial<Extract<PracticeValue, { mode: 'exam' }>> = {}): PracticeValue => ({
+    mode: 'exam', submitted: false, answers: {}, selfMarks: {}, setAnswer: vi.fn(), setSelfMark: vi.fn(), ...over,
+  })
+  const inPractice = (practice: PracticeValue, ui: React.ReactNode) => <PracticeContext.Provider value={practice}>{ui}</PracticeContext.Provider>
+
+  test('an exam before submit takes the answer but checks and reveals nothing', async () => {
+    const practice = exam()
+    const { save, user } = setup(inPractice(practice, <Problem id="p" answer="2*2" type="number">Q<Solution>S</Solution></Problem>))
+    await user.type(screen.getByLabelText('Your answer'), '4{Enter}')
+    expect(practice.mode === 'exam' && practice.setAnswer).toHaveBeenLastCalledWith('p', '4')
+    expect(screen.getByRole('status').textContent).toBe('')
+    expect(save).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Show solution' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Check' })).toBeNull()
+  })
+
+  test('a submitted exam shows the verdict and the solution, read-only', () => {
+    setup(inPractice(exam({ submitted: true, answers: { p: '4' } }), <Problem id="p" answer="2*2" type="number">Q<Solution>S</Solution></Problem>))
+    expect(screen.getByRole('status').textContent).toBe('Correct ✓')
+    expect(screen.getByLabelText('Your answer')).toHaveAttribute('readonly')
+    expect(screen.getByRole('button', { name: 'Show solution' })).toBeInTheDocument()
+  })
+
+  test('a submitted exam lets the reader mark a show-that question', async () => {
+    const practice = exam({ submitted: true })
+    const { user } = setup(inPractice(practice, <Problem id="p" type="self">Q<Solution>S</Solution></Problem>))
+    await user.click(screen.getByRole('button', { name: 'I got it' }))
+    expect(practice.mode === 'exam' && practice.setSelfMark).toHaveBeenCalledWith('p', true)
+  })
+
+  test('a timed problem checks as in lessons and reports the check', async () => {
+    const onCheck = vi.fn()
+    const { save, user } = setup(inPractice({ mode: 'timed', onCheck }, <Problem id="p" answer="2*2" type="number">Q</Problem>))
+    await user.type(screen.getByLabelText('Your answer'), '4{Enter}')
+    expect(onCheck).toHaveBeenCalledWith('p', true)
+    expect(save).toHaveBeenCalledWith('p', 'correct')
+  })
 })

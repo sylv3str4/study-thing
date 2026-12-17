@@ -6,8 +6,8 @@ import { polyFit, polyval, rms } from './leastSquaresFit.math'
 type Control = 'degree' | 'ridge' | 'split'
 type Props = { points?: number[][]; degree?: number; controls?: Control[] }
 
-const BLUE = '#2457c5'
-const RED = '#a33b1b'
+const BLUE = 'var(--accent)'
+const RED = 'var(--wrong)'
 const DEFAULT: number[][] = [[-4, -2.5], [-3, -1], [-2, -1.2], [-1, 0.3], [0, 0.1], [1, 1.4], [2, 1.2], [3, 2.8]]
 // Slider k ∈ [−4.5, 2]: λ = 0 below −4, else 10^k.
 const lambdaOf = (k: number) => (k < -4 ? 0 : 10 ** k)
@@ -35,7 +35,6 @@ export default function LeastSquaresFit({ points = DEFAULT, degree = 1, controls
       title="Least-squares polynomial fit: drag the points"
       controls={
         <>
-          <button onClick={() => setPts(points.map((p) => [p[0], p[1]]))}>Reset</button>
           {controls.includes('degree') && <Slider label="degree" value={deg} min={0} max={6} step={1} onChange={setDeg} />}
           {controls.includes('ridge') && <Slider label="ridge λ" value={k} min={-4.5} max={2} step={0.1} onChange={setK} format={(v) => (v < -4 ? '0' : lambdaOf(v).toExponential(1))} />}
         </>
@@ -50,8 +49,8 @@ export default function LeastSquaresFit({ points = DEFAULT, degree = 1, controls
             </div>
             {split && (
               <svg width={220} height={44} role="img" aria-label="train and test RMS bars">
-                <rect x={50} y={4} height={14} width={(160 * trainRms) / barMax} fill={BLUE} />
-                <rect x={50} y={24} height={14} width={(160 * testRms) / barMax} fill={RED} />
+                <rect x={50} y={4} height={14} width={(160 * trainRms) / barMax} style={{ fill: BLUE }} />
+                <rect x={50} y={24} height={14} width={(160 * testRms) / barMax} style={{ fill: RED }} />
                 <text x={0} y={15} fontSize={11}>train</text>
                 <text x={0} y={35} fontSize={11}>test</text>
               </svg>
@@ -64,8 +63,8 @@ export default function LeastSquaresFit({ points = DEFAULT, degree = 1, controls
     >
       <Mafs pan={false} height={360} viewBox={{ x: [-5, 5], y: [-4, 4] }}>
         <Coordinates.Cartesian subdivisions={false} />
-        {theta && <Plot.OfX y={(x) => polyval(theta, x)} color="#6b3fa0" />}
-        {theta && pts.map((p, i) => <Line.Segment key={`r${i}`} point1={p} point2={[p[0], polyval(theta, p[0])]} color="#999" style="dashed" />)}
+        {theta && <Plot.OfX y={(x) => polyval(theta, x)} color="var(--connect)" />}
+        {theta && pts.map((p, i) => <Line.Segment key={`r${i}`} point1={p} point2={[p[0], polyval(theta, p[0])]} color="var(--ink-faint)" style="dashed" />)}
         {pts.map((p, i) => (
           <MovablePoint key={i} point={p} color={isTest(i) ? RED : BLUE} onMove={(q) => setPts((old) => old.map((o, j) => (j === i ? q : o)))} />
         ))}

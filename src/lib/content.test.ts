@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { connectionCount, extractConnectionNotes, extractConnections, extractProblemIds, linksFor, parseFrontmatter, parseLessonPath } from './content'
+import { allLessons, connectionCount, extractConnectionNotes, extractConnections, extractProblemIds, extractProblems, linksFor, parseFrontmatter, parseLessonPath } from './content'
 
 describe('content', () => {
   it('parses lesson paths', () => {
     expect(parseLessonPath('/content/calc1/01-limits.mdx')).toEqual({ course: 'calc1', slug: '01-limits' })
+  })
+  it('extractProblems reads id, type and answer, defaulting like <Problem>', () => {
+    expect(extractProblems('<Problem id="a-1" type="number" answer="4">x</Problem>\n<Problem answer="x^2" id="a-2">y</Problem>\n<Problem id="a-3" type="self">z</Problem>'))
+      .toEqual([{ id: 'a-1', type: 'number', answer: '4' }, { id: 'a-2', type: 'expr', answer: 'x^2' }, { id: 'a-3', type: 'self', answer: '' }])
+  })
+  it('every lesson problem has metadata matching its id list', () => {
+    for (const l of allLessons) expect(l.problems.map((p) => p.id)).toEqual(l.problemIds)
   })
   it('extracts problem ids in order', () => {
     expect(extractProblemIds('<Problem id="a-1" answer="4">x</Problem>\n<Problem answer="2" id="a-2">')).toEqual(['a-1', 'a-2'])

@@ -1,6 +1,8 @@
-import { Children, isValidElement, useId, useMemo, useState, type ReactNode } from 'react'
+import { Children, isValidElement, useContext, useId, useMemo, useState, type ReactNode } from 'react'
 import { checkAnswer, math, type AnswerType } from '../lib/checkAnswer'
 import { useProgressContext } from '../lib/progress'
+import { SOLVED_EVENT } from '../lib/events'
+import { PracticeContext } from '../lib/practiceContext'
 import Tex from './Tex'
 
 type Props = {
@@ -38,8 +40,13 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
   const body = all.filter((c) => c !== solutionChild)
   const solution = solutionChild ?? solutionProp
   const { statuses, save } = useProgressContext()
+  const practice = useContext(PracticeContext)
+  // An exam keeps answers in the exam (saved as typed) and reveals nothing until it is submitted.
+  const exam = practice?.mode === 'exam' ? practice : null
+  const sealed = exam != null && !exam.submitted
   const inputId = useId()
-  const [input, setInput] = useState('')
+  const [ownInput, setOwnInput] = useState('')
+  const input = exam ? (exam.answers[id] ?? '') : ownInput
   const [result, setResult] = useState<{ ok: boolean; error?: string } | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [showSolution, setShowSolution] = useState(false)
@@ -47,18 +54,36 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
   const solved = statuses.get(id) === 'correct'
 
   function check() {
-    if (type === 'self') return
+    if (type === 'self' || exam) return
     const r = checkAnswer(input, answer, type)
     setResult(r)
     setAttempt((n) => n + 1)
-    if (!r.error) void save(id, r.ok ? 'correct' : 'attempted')
+    if (!r.error) {
+      void save(id, r.ok ? 'correct' : 'attempted')
+      if (practice?.mode === 'timed') practice.onCheck(id, r.ok)
+    }
+    // only a solve the reader just made (not progress loading in) gets the outline and lesson-close flourishes
+    if (r.ok && !solved) document.dispatchEvent(new CustomEvent(SOLVED_EVENT, { detail: id }))
   }
 
+  // a submitted exam shows its verdict from the saved answer; lessons and timed sets show the last check
+  const verdict =
+    exam?.submitted && type !== 'self'
+      ? !input.trim()
+        ? { key: 'blank', cls: 'bad', text: 'No answer' }
+        : checkAnswer(input, answer, type).ok
+          ? { key: 'ok', cls: 'ok', text: 'Correct ✓' }
+          : { key: 'bad', cls: 'bad', text: 'Not correct' }
+      : !exam && result
+        ? { key: attempt, cls: result.error ? 'err' : result.ok ? 'ok' : 'bad', text: result.error ?? (result.ok ? 'Correct ✓' : 'Not quite. Try again.') }
+        : null
+  const selfMark = exam?.selfMarks[id]
+
   return (
-    <section className="problem" aria-labelledby={`${inputId}-title`}>
+    <section className="problem" aria-labelledby={`${inputId}-title`} data-problem-id={id} tabIndex={-1}>
       <header id={`${inputId}-title`} className="problem-title">
-        Problem {solved && <span className="solved" aria-label="Solved">✓</span>}
-        {statuses.get(id) === 'attempted' && <span className="tried">Tried, not solved yet</span>}
+        Problem {!exam && solved && <span className="solved" aria-label="Solved">✓</span>}
+        {!exam && statuses.get(id) === 'attempted' && <span className="tried">Tried, not solved yet</span>}
       </header>
       <div>{body}</div>
       {type !== 'self' && (
@@ -73,15 +98,17 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
           <input
             id={inputId}
             value={input}
+            readOnly={exam?.submitted}
             onChange={(e) => {
-              setInput(e.target.value)
+              if (exam) exam.setAnswer(id, e.target.value)
+              else setOwnInput(e.target.value)
               setResult(null)
             }}
             autoComplete="off"
             spellCheck={false}
             aria-describedby={`${inputId}-format`}
           />
-          <button type="submit">Check</button>
+          {!exam && <button type="submit">Check</button>}
           <p id={`${inputId}-format`} className="format">
             {FORMAT[type]}
           </p>
@@ -92,25 +119,36 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
           )}
         </form>
       )}
+      {sealed && type === 'self' && <p className="format">You'll mark this one yourself after submitting.</p>}
       <div role="status" aria-live="polite" className="result">
         {/* keyed by attempt so a repeated identical result still replays its fade: the check visibly ran */}
-        {result && (
-          <span key={attempt} className={result.error ? "err" : result.ok ? "ok" : "bad"}>
-            {result.error ?? (result.ok ? "Correct ✓" : "Not quite. Try again.")}
+        {verdict && (
+          <span key={verdict.key} className={verdict.cls}>
+            {verdict.text}
           </span>
         )}
       </div>
-      {solution != null && (
+      {solution != null && !sealed && (
         <div className="solution-row">
-          <button type="button" aria-expanded={showSolution} onClick={() => setShowSolution((v) => !v)}>
+          <button type="button" data-action="solution" aria-expanded={showSolution} onClick={() => setShowSolution((v) => !v)}>
             {showSolution ? 'Hide solution' : 'Show solution'}
           </button>
           {showSolution && <div className="solution">{solution}</div>}
-          {type === 'self' && showSolution && !solved && (
+          {type === 'self' && !exam && showSolution && !solved && (
             <button type="button" onClick={() => void save(id, 'correct')}>
               I got it
             </button>
           )}
+        </div>
+      )}
+      {type === 'self' && exam?.submitted && (
+        <div className="self-mark" role="group" aria-label="Mark your answer">
+          <button type="button" aria-pressed={selfMark === true} onClick={() => exam.setSelfMark(id, true)}>
+            I got it
+          </button>
+          <button type="button" aria-pressed={selfMark === false} onClick={() => exam.setSelfMark(id, false)}>
+            I didn't
+          </button>
         </div>
       )}
     </section>

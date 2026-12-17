@@ -10,7 +10,7 @@ const showZ = (z: Complex) => (Math.abs(z.im) < 1e-12 ? fmt(z.re, 3) : `${fmt(z.
 
 export default function Dynamics({ preset, A, mode = 'discrete' }: Props) {
   const M = A ?? PRESETS[preset ?? 'sink']
-  const x0 = useMovablePoint([1, 1], { color: '#a33b1b' })
+  const x0 = useMovablePoint([1, 1], { color: 'var(--wrong)' })
   const [steps, setSteps] = useState(20)
 
   const n = Array.isArray(M) ? M.length : 0
@@ -38,7 +38,7 @@ export default function Dynamics({ preset, A, mode = 'discrete' }: Props) {
         <svg width={60 * n} height={170} role="img" aria-label="bar chart of normalized x_t">
           {x.map((v, i) => (
             <g key={i}>
-              <rect x={60 * i + 10} y={140 - 130 * Math.min(Math.abs(v), 1)} width={40} height={130 * Math.min(Math.abs(v), 1)} fill="#2457c5" />
+              <rect x={60 * i + 10} y={140 - 130 * Math.min(Math.abs(v), 1)} width={40} height={130 * Math.min(Math.abs(v), 1)} style={{ fill: 'var(--accent)' }} />
               <text x={60 * i + 30} y={158} textAnchor="middle" fontSize={12}>{i + 1}</text>
             </g>
           ))}
@@ -70,9 +70,9 @@ export default function Dynamics({ preset, A, mode = 'discrete' }: Props) {
     >
       <Mafs pan={false} height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
         <Coordinates.Cartesian subdivisions={false} />
-        {eigLines.map((p, i) => <Line.ThroughPoints key={i} point1={[0, 0]} point2={p.vector} color="#6b3fa0" style="dashed" />)}
-        {finite.length > 1 && <Polyline points={finite} color="#2457c5" />}
-        {mode === 'discrete' && finite.slice(1).map((p, i) => <Point key={i} x={p[0]} y={p[1]} color="#2457c5" />)}
+        {eigLines.map((p, i) => <Line.ThroughPoints key={i} point1={[0, 0]} point2={p.vector} color="var(--connect)" style="dashed" />)}
+        {finite.length > 1 && <Polyline points={finite} color="var(--accent)" />}
+        {mode === 'discrete' && finite.slice(1).map((p, i) => <Point key={i} x={p[0]} y={p[1]} color="var(--accent)" />)}
         {x0.element}
       </Mafs>
     </SimFrame>

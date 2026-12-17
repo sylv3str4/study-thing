@@ -7,9 +7,9 @@ import Slider, { fmt, SimError, SimFrame } from '../Slider'
 type Mode = 'halfspace' | 'gradient' | 'descent'
 type Props = { mode?: Mode; a?: number[]; b?: number; H?: number[][]; c?: number[] }
 
-const C1 = '#2457c5'
-const C2 = '#a33b1b'
-const C3 = '#1b7f3b'
+const C1 = 'var(--accent)'
+const C2 = 'var(--wrong)'
+const C3 = 'var(--correct)'
 const isV2 = (v: unknown): v is V2 => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)
 const vec = (v: V2) => `[${fmt(v[0], 3)}, ${fmt(v[1], 3)}]`
 
@@ -61,7 +61,7 @@ function Halfspace({ a, b: b0 }: { a: V2; b: number }) {
 }
 
 function Quadratic({ H, c, descentMode }: { H: M2; c: V2; descentMode: boolean }) {
-  const x = useMovablePoint([2, 1], { color: '#6b3fa0' })
+  const x = useMovablePoint([2, 1], { color: 'var(--connect)' })
   const [alpha, setAlpha] = useState(0.3)
   const x0: V2 = [x.x, x.y]
   const g = grad(H, c, x0)
@@ -99,7 +99,7 @@ function Quadratic({ H, c, descentMode }: { H: M2; c: V2; descentMode: boolean }
         {pd &&
           levels.map((k) => {
             const xy = levelCurve(H, c, k)
-            return xy && <Plot.Parametric key={k} xy={xy} domain={[0, 2 * Math.PI]} color="#999" weight={1} />
+            return xy && <Plot.Parametric key={k} xy={xy} domain={[0, 2 * Math.PI]} color="var(--ink-faint)" weight={1} />
           })}
         {through && <Plot.Parametric xy={through} domain={[0, 2 * Math.PI]} color={C3} style="dashed" />}
         {xs && <Point x={xs[0]} y={xs[1]} color={C3} />}

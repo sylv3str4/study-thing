@@ -2,10 +2,10 @@ import { makeClient } from './supabase'
 import { nextStatus, summarize } from './progress'
 import type { Course } from './content'
 
-test('makeClient is null without config', () => {
-  expect(makeClient(undefined, 'k')).toBeNull()
-  expect(makeClient('https://x.supabase.co', undefined)).toBeNull()
-  expect(makeClient('', '')).toBeNull()
+test('makeClient is null without config', async () => {
+  expect(await makeClient(undefined, 'k')).toBeNull()
+  expect(await makeClient('https://x.supabase.co', undefined)).toBeNull()
+  expect(await makeClient('', '')).toBeNull()
 })
 
 test('nextStatus never downgrades', () => {

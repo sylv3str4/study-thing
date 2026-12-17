@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import Problem, { Solution } from './Problem'
+import { resettable } from '../sims/Slider'
 import Example from './Example'
 import Connection from './Connection'
 import TangentLine from '../sims/calc/TangentLine'
@@ -28,7 +29,12 @@ import PCACloud from '../sims/linalg/PCACloud'
 import LowRankImage from '../sims/linalg/LowRankImage'
 import Dynamics from '../sims/linalg/Dynamics'
 
-export const mdxComponents: Record<string, ComponentType<any>> = {
-  Problem, Solution, Example, Connection, TangentLine, RiemannSum, LimitZoom, FunctionPlayground, CriticalPoints, NewtonMethod, Accumulation, AreaBetween, SlopeField, PartialSums, TaylorPoly, MatrixTransform,
+const sims: Record<string, ComponentType<any>> = {
+  TangentLine, RiemannSum, LimitZoom, FunctionPlayground, CriticalPoints, NewtonMethod, Accumulation, AreaBetween, SlopeField, PartialSums, TaylorPoly, MatrixTransform,
   VectorPlayground, NormBall, HyperplaneGradient, SpanBasis, GramSchmidt, LinearSystem2D, LeastSquaresFit, LSClassifier, TradeoffCurve, ConstrainedLS, PCACloud, LowRankImage, Dynamics,
+}
+
+export const mdxComponents: Record<string, ComponentType<any>> = {
+  Problem, Solution, Example, Connection,
+  ...Object.fromEntries(Object.entries(sims).map(([name, Sim]) => [name, resettable(Sim)])),
 }

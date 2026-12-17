@@ -7,10 +7,10 @@ import Tex from '../../components/Tex'
 
 type Props = { a1?: number[]; a2?: number[] }
 
-const C1 = '#2457c5'
-const C2 = '#a33b1b'
-const C3 = '#1b7f3b'
-const C4 = '#6b3fa0'
+const C1 = 'var(--accent)'
+const C2 = 'var(--wrong)'
+const C3 = 'var(--correct)'
+const C4 = 'var(--connect)'
 const isV2 = (v: unknown): v is V2 => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)
 const vec = (v: V2) => `[${fmt(v[0], 3)}, ${fmt(v[1], 3)}]`
 const f = (v: number) => fmt(v, 3)
@@ -56,7 +56,7 @@ function Inner({ a1: a10, a2: a20 }: { a1: V2; a2: V2 }) {
     >
       <Mafs pan={false} height={360} viewBox={{ x: [-5, 5], y: [-5, 5] }}>
         <Coordinates.Cartesian subdivisions={false} />
-        <Circle center={[0, 0]} radius={1} color="#999" fillOpacity={0} />
+        <Circle center={[0, 0]} radius={1} color="var(--ink-faint)" fillOpacity={0} />
         <Vector tip={a1} color={C1} opacity={step >= 1 ? 0.4 : 1} />
         <Vector tip={a2} color={C2} opacity={step >= 3 ? 0.4 : 1} />
         <Text x={a1[0]} y={a1[1]} attach="ne" color={C1}>a₁</Text>
@@ -66,7 +66,7 @@ function Inner({ a1: a10, a2: a20 }: { a1: V2; a2: V2 }) {
         {q1 && step >= 2 && (
           <>
             <Vector tip={proj} color={C4} />
-            <Line.Segment point1={a2} point2={proj} color="#999" style="dashed" />
+            <Line.Segment point1={a2} point2={proj} color="var(--ink-faint)" style="dashed" />
           </>
         )}
         {q1 && step === 3 && !dependent && <Vector tip={q2tilde} color={C2} />}

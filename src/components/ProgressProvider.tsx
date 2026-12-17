@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { supabase } from '../lib/supabase'
+import { loadSupabase } from '../lib/supabase'
 import { nextStatus, ProgressContext, type Status } from '../lib/progress'
 
 type User = { id: string; email?: string }
@@ -27,7 +27,18 @@ function writeLocal(m: Map<string, Status>) {
   }
 }
 
-export default function ProgressProvider({ client = supabase, children }: { client?: SupabaseClient | null; children: ReactNode }) {
+/** `client` is for tests; left out, the app's client is loaded after first paint (progress shows from this browser meanwhile). */
+export default function ProgressProvider({ client: clientProp, children }: { client?: SupabaseClient | null; children: ReactNode }) {
+  const [loaded, setLoaded] = useState<SupabaseClient | null>(null)
+  useEffect(() => {
+    if (clientProp !== undefined) return
+    let live = true
+    void loadSupabase().then((c) => live && setLoaded(c))
+    return () => {
+      live = false
+    }
+  }, [clientProp])
+  const client = clientProp !== undefined ? clientProp : loaded
   const [user, setUser] = useState<User | null>(null)
   const [statuses, setStatuses] = useState<Map<string, Status>>(readLocal)
   const [error, setError] = useState<string | null>(null)

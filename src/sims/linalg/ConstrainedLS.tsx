@@ -21,7 +21,6 @@ export default function ConstrainedLS({ c = [1, 1], d = 2, b = [1, 3] }: Props) 
       title="Least squares with one equality constraint: drag b"
       controls={
         <>
-          <button onClick={() => setB([b[0], b[1]])}>Reset</button>
           <Slider label="d" value={dv} min={-5} max={5} step={0.1} onChange={setD} />
         </>
       }
@@ -39,16 +38,16 @@ export default function ConstrainedLS({ c = [1, 1], d = 2, b = [1, 3] }: Props) 
         <Coordinates.Cartesian subdivisions={false} />
         {'x' in r && (
           <>
-            <Line.ThroughPoints point1={p0} point2={[p0[0] - c[1], p0[1] + c[0]]} color="#999" />
-            <Line.Segment point1={bp} point2={r.x} color="#999" style="dashed" />
-            <Vector tail={r.x} tip={[r.x[0] + 2 * (r.x[0] - bp[0]), r.x[1] + 2 * (r.x[1] - bp[1])]} color="#1b7f3b" />
-            <Text x={r.x[0] + 2 * (r.x[0] - bp[0])} y={r.x[1] + 2 * (r.x[1] - bp[1])} attach="e" color="#1b7f3b">2(x̂ − b)</Text>
-            <Point x={r.x[0]} y={r.x[1]} color="#a33b1b" />
-            <Text x={r.x[0]} y={r.x[1]} attach="sw" color="#a33b1b">x̂</Text>
+            <Line.ThroughPoints point1={p0} point2={[p0[0] - c[1], p0[1] + c[0]]} color="var(--ink-faint)" />
+            <Line.Segment point1={bp} point2={r.x} color="var(--ink-faint)" style="dashed" />
+            <Vector tail={r.x} tip={[r.x[0] + 2 * (r.x[0] - bp[0]), r.x[1] + 2 * (r.x[1] - bp[1])]} color="var(--correct)" />
+            <Text x={r.x[0] + 2 * (r.x[0] - bp[0])} y={r.x[1] + 2 * (r.x[1] - bp[1])} attach="e" color="var(--correct)">2(x̂ − b)</Text>
+            <Point x={r.x[0]} y={r.x[1]} color="var(--wrong)" />
+            <Text x={r.x[0]} y={r.x[1]} attach="sw" color="var(--wrong)">x̂</Text>
           </>
         )}
-        <Text x={bp[0]} y={bp[1]} attach="ne" color="#2457c5">b</Text>
-        <MovablePoint point={bp} color="#2457c5" onMove={setB} />
+        <Text x={bp[0]} y={bp[1]} attach="ne" color="var(--accent)">b</Text>
+        <MovablePoint point={bp} color="var(--accent)" onMove={setB} />
       </Mafs>
     </SimFrame>
   )
