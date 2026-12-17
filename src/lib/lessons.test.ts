@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseAnswer, type AnswerType } from './checkAnswer'
+import { checkAnswer, math, parseAnswer, type AnswerType } from './checkAnswer'
 
 // Every <Problem> in every lesson must have a unique id and an answer that parses as its type.
 const files = readdirSync('content', { recursive: true, encoding: 'utf8' })
@@ -8,9 +8,10 @@ const files = readdirSync('content', { recursive: true, encoding: 'utf8' })
   .map((f) => join('content', f))
 
 const problems = files.flatMap((file) =>
-  [...readFileSync(file, 'utf8').matchAll(/<Problem\b([^>]*)>/g)].map((m) => {
+  [...readFileSync(file, 'utf8').matchAll(/<Problem\b([^>]*)>([\s\S]*?)<\/Problem>/g)].map((m) => {
     const attr = (name: string) => m[1].match(new RegExp(`\\b${name}="([^"]*)"`))?.[1]
-    return { file, id: attr('id'), answer: attr('answer'), type: (attr('type') ?? 'expr') as AnswerType | 'self' }
+    const prompt = m[2].split(/<Solution\b/)[0]
+    return { file, id: attr('id'), answer: attr('answer'), type: (attr('type') ?? 'expr') as AnswerType | 'self', prompt }
   }),
 )
 
@@ -42,3 +43,16 @@ test('every Connection callout gives a short why for the Connections page', asyn
   )
   expect(bad).toEqual([])
 })
+
+// A student who types the answer as a decimal, rounded to 3 significant figures, must be marked right.
+for (const p of problems.filter((q) => (q.type === 'number' || q.type === 'vector') && /decimal|approximat|estimate|≈/i.test(q.prompt)))
+  test(`${p.file} ${p.id} accepts a decimal rounded to 3+ significant figures`, () => {
+    const v = math.evaluate(p.answer ?? '')
+    const entries: number[] = typeof v === 'number' ? [v] : (math.flatten(math.matrix(v)).toArray() as number[])
+    // 3 significant figures, but always with a decimal point (258.75 -> 258.8): whole numbers are checked exactly on purpose
+    const typed = entries.map((x) => x.toFixed(Math.max(1, 2 - Math.floor(Math.log10(Math.abs(x) || 1)))))
+    // integers or short exact decimals are typed as-is; only check entries that really need rounding
+    if (typed.every((t, i) => Number(t) === entries[i])) return
+    const input = p.type === 'number' ? typed[0] : `[${typed.join(', ')}]`
+    expect(checkAnswer(input, p.answer ?? '', p.type as AnswerType)).toEqual({ ok: true })
+  })

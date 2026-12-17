@@ -16,6 +16,9 @@ a { color: #2457c5; }
 .problem, .example { margin: 1.5rem 0; padding: 1rem; border: 1px solid #e3e3dc; border-radius: 8px; background: #fff; }
 .problem-title { font-weight: 600; }
 .solved { color: #1b7f3b; margin-left: 0.35rem; }
+/* a quiet amber dot + words, so exam-prep revisits can find the misses without the page shouting */
+.tried { margin-left: 0.5rem; font-size: 0.85rem; font-weight: 400; color: #7a5a00; }
+.tried::before { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.35rem; border-radius: 50%; background: #c98a00; vertical-align: 0.1em; }
 .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
 .answer input { font: inherit; padding: 0.3rem 0.5rem; min-width: 14rem; border: 1px solid #c9c9c0; border-radius: 6px; }
 button { font: inherit; padding: 0.3rem 0.8rem; border: 1px solid #c9c9c0; border-radius: 6px; background: #f3f2ec; cursor: pointer; transition: transform 160ms var(--ease-out); }
@@ -142,3 +145,8 @@ h1 { font-size: 2rem; font-weight: 650; }
 
 /* the cross-course link mark sits on the text baseline like a glyph would */
 .link-icon { display: inline-block; vertical-align: -0.125em; flex: none; }
+
+/* "6 problems · 2 solved": at the top so you know what's ahead, and by Mark done so "done" means something */
+.lesson-tally { font-size: 0.85rem; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.crumbs .lesson-tally { margin-left: auto; }
+.lesson-done { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }

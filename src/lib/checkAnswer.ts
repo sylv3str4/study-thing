@@ -10,7 +10,22 @@ math.import({ ln: math.log }, { override: true })
 const SAMPLES = Array.from({ length: 10 }, (_, i) => 0.1 + i * 0.29 + 0.0137) // within [0.1, 3]
 const MIN_VALID = 5
 
-const close = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b))
+const STRICT = 1e-6
+// strict: absolute near 0, relative above 1; typed decimals: purely relative, so 0.263 isn't judged as loosely as 263
+const closeTo = (tol: number) => (a: number, b: number) =>
+  Math.abs(a - b) <= tol * (tol === STRICT ? Math.max(1, Math.abs(a), Math.abs(b)) : Math.max(Math.abs(a), Math.abs(b)))
+
+/** A typed decimal with s >= 3 significant figures is judged to its own precision: relative error up to 5·10^-s,
+ * the most rounding can cost at s figures. Exact forms (fractions, integers, short decimals like 0.5) stay strict. */
+export function toleranceFor(input: string): number {
+  const sigs = (input.match(/\d*\.\d+|\d+\.\d*/g) ?? [])
+    .map((lit) => lit.replace('.', '').replace(/^0+/, '').length)
+    .filter((s) => s >= 3)
+  return sigs.length ? Math.max(STRICT, 5 * 10 ** -Math.min(...sigs) + 1e-12) : STRICT
+}
+
+/** Drops a leading "y =", "f(x) =" or "v =" so students can write the answer the way the problem phrases it. */
+const stripName = (input: string) => input.replace(/^\s*[a-zA-Z]\w*(\([^()]*\))?\s*=(?!=)/, '')
 const errorOf = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 function toNumber(v: unknown): number {
@@ -70,6 +85,8 @@ export function parseAnswer(src: string, type: AnswerType): CheckResult {
 }
 
 export function checkAnswer(input: string, answer: string, type: AnswerType): CheckResult {
+  input = stripName(input)
+  const close = closeTo(toleranceFor(input))
   try {
     if (type === 'expr') {
       const f = compileExpr(input)

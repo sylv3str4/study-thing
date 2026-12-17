@@ -50,6 +50,7 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
     <section className="problem" aria-labelledby={`${inputId}-title`}>
       <header id={`${inputId}-title`} className="problem-title">
         Problem {solved && <span className="solved" aria-label="Solved">✓</span>}
+        {statuses.get(id) === 'attempted' && <span className="tried">Tried, not solved yet</span>}
       </header>
       <div>{body}</div>
       {type !== 'self' && (

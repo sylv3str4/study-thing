@@ -86,3 +86,32 @@ describe('wrong answer shape gets a plain-language hint', () => {
     expect(checkAnswer('[1,2]', '3', 'number').error).toBe('Expected a single real number')
   })
 })
+
+describe('typed decimals', () => {
+  it('accepts a decimal rounded to the digits typed (3+ significant figures)', () => {
+    expect(checkAnswer('[0.263, 0.238]', '[5/19, 5/21]', 'vector').ok).toBe(true)
+    expect(checkAnswer('0.333', '1/3', 'number').ok).toBe(true)
+    expect(checkAnswer('0.3333x', 'x/3', 'expr').ok).toBe(true)
+  })
+  it('still rejects decimals that are wrong or too rough', () => {
+    expect(checkAnswer('0.27', '5/19', 'number').ok).toBe(false) // 2 sig figs: too rough
+    expect(checkAnswer('0.271', '5/19', 'number').ok).toBe(false) // 3 sig figs, wrong
+    expect(checkAnswer('[0.263, 0.248]', '[5/19, 5/21]', 'vector').ok).toBe(false)
+  })
+})
+
+describe('leading name =', () => {
+  it('ignores "y =" or "f(x) =" before the answer', () => {
+    expect(checkAnswer('y = x/4 + 1/4', '(x+1)/4', 'expr').ok).toBe(true)
+    expect(checkAnswer('f(x) = 2x', '2*x', 'expr').ok).toBe(true)
+    expect(checkAnswer('v = [1, 2]', '[1,2]', 'vector').ok).toBe(true)
+  })
+})
+
+describe('typed decimal precision is relative', () => {
+  it('rejects a small decimal off in its third figure', () => {
+    expect(checkAnswer('0.265', '5/19', 'number').ok).toBe(false) // 5/19 = 0.26316
+    expect(checkAnswer('0.104', '0.1005', 'number').ok).toBe(false)
+    expect(checkAnswer('0.101', '0.1005', 'number').ok).toBe(true) // rounding up at 3 figures
+  })
+})

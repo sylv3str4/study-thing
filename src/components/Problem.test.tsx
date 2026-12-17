@@ -85,3 +85,8 @@ test('solution can be hidden again', async () => {
   await user.click(screen.getByRole('button', { name: 'Hide solution' }))
   expect(screen.queryByText('Because.')).toBeNull()
 })
+
+test('a problem tried but not solved says so on a revisit', () => {
+  setup(<Problem id="p1" answer="4" type="number">Q</Problem>, new Map([['p1', 'attempted']]))
+  expect(screen.getByText('Tried, not solved yet')).toBeInTheDocument()
+})

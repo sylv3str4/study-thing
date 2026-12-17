@@ -18,11 +18,16 @@ export default function LessonPage() {
   const prev = lessons[i - 1]
   const next = lessons[i + 1]
   const { Component } = lesson
+  const solved = lesson.problemIds.filter((id) => statuses.get(id) === 'correct').length
+  const tally = lesson.problemIds.length > 0 && (
+    <span className="lesson-tally">{`${lesson.problemIds.length} problems · ${solved} solved`}</span>
+  )
   return (
     <main className="lesson">
       <nav className="crumbs">
         <Link to={`/${course}`}>← {courses.find((c) => c.id === course)!.title}</Link>
         {lesson.week != null && <span className="badge">Week {lesson.week}</span>}
+        {tally}
       </nav>
       {/* Everything below the crumbs waits for the lesson body, so nothing is pushed down when it arrives. The
           fallback is the lesson's own first line (its h1 is the frontmatter title), at the same place. */}
@@ -39,7 +44,8 @@ export default function LessonPage() {
           <Component />
         </MDXProvider>
       </article>
-      <p>
+      <p className="lesson-done">
+        {tally}
         {statuses.get(`lesson:${course}/${slug}`) === 'done' ? (
           <span className="ok">Lesson done ✓</span>
         ) : (
