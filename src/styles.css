@@ -9,7 +9,7 @@ a { color: #2457c5; }
 .topbar { padding: 0.75rem 1rem; border-bottom: 1px solid #e3e3dc; font-weight: 600; }
 .topbar a { text-decoration: none; color: inherit; }
 .muted { color: #6b6b6b; }
-.badge { display: inline-block; margin-left: 0.5rem; padding: 0 0.45rem; border-radius: 999px; background: #ecebe4; font-size: 0.8rem; color: #555; }
+.badge { display: inline-block; margin-left: 0.5rem; padding: 0 0.45rem; border-radius: 999px; background: #ecebe4; font-size: 0.8rem; color: #555; white-space: nowrap; }
 .crumbs, .prevnext { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .prevnext { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #e3e3dc; }
 .katex-display { overflow-x: auto; overflow-y: hidden; }
@@ -26,7 +26,7 @@ button:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { button:hover { background: #e9e8e0; } }
 .preview { color: #444; }
 /* the format hint gets its own row under the box; the live preview stays beside Check */
-.answer .format { order: 1; flex: 1 1 100%; margin: 0; font-family: var(--sans); font-size: 0.85rem; color: #6b6b6b; }
+.answer .format { order: 1; flex: 1 1 100%; margin: 0; font-size: 0.85rem; color: #6b6b6b; }
 .result { min-height: 1.6em; margin-top: 0.4rem; }
 .ok { color: #1b7f3b; } .bad { color: #a33b1b; } .err { color: #8a6d00; }
 .solution-row { display: flex; gap: 0.75rem; align-items: flex-start; flex-wrap: wrap; }
@@ -82,7 +82,7 @@ input[type='range'] { accent-color: #2457c5; }
 
 /* Type: serif for reading lessons (pairs with KaTeX), Inter for UI, headings and numbers. */
 .lesson article { font-family: var(--serif); font-size: 1.125rem; line-height: 1.65; }
-.lesson article :is(h1, h2, h3, figcaption, .problem-title, .answer, .controls, .readout, button, summary, .connection-head) { font-family: var(--sans); }
+.lesson article :is(h1, h2, h3, figcaption, .problem-title, .answer, .controls, .readout, button, summary, .connection-head, .result) { font-family: var(--sans); }
 .lesson article .readout, .lesson article .controls { font-size: 0.95rem; }
 h1, h2, h3 { letter-spacing: -0.015em; line-height: 1.25; }
 h1 { font-size: 2rem; font-weight: 650; }
@@ -153,5 +153,7 @@ h1 { font-size: 2rem; font-weight: 650; }
 
 /* "6 problems · 2 solved": at the top so you know what's ahead, and by Mark done so "done" means something */
 .lesson-tally { font-size: 0.85rem; color: #6b6b6b; font-variant-numeric: tabular-nums; }
-.crumbs .lesson-tally { margin-left: auto; }
+/* wraps as whole items on phones instead of breaking "Week 3" or the tally mid-phrase */
+.crumbs { flex-wrap: wrap; row-gap: 0.25rem; }
+.crumbs .lesson-tally { margin-left: auto; white-space: nowrap; }
 .lesson-done { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }

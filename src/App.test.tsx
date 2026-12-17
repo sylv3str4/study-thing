@@ -82,3 +82,16 @@ test('Back returns to where you were scrolled; new pages open at the top', async
   await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith(0, 600))
   scrollTo.mockRestore()
 })
+
+test('the tab title names the page, so tabs, history and bookmarks are tellable apart', () => {
+  at('/linalg/02-vectors')
+  expect(document.title).toBe('Vectors · Linear Algebra')
+})
+
+test('tab titles for course, connections and home', () => {
+  const { unmount } = at('/calc1')
+  expect(document.title).toBe('Calculus 1 · Study')
+  unmount()
+  at('/connections')
+  expect(document.title).toBe('Connections · Study')
+})

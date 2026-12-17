@@ -8,6 +8,7 @@ import Login from './components/Login'
 import ProgressProvider from './components/ProgressProvider'
 import { useProgressContext } from './lib/progress'
 import { supabase } from './lib/supabase'
+import { courses, getLesson } from './lib/content'
 
 export function NotFound() {
   return (
@@ -41,6 +42,18 @@ function TopBar() {
 // shortcut: in memory only, so after a reload Back opens at the top; use sessionStorage if that bites.
 const scrollPositions = new Map<string, number>()
 
+/** Tab title per page, so tabs, history and bookmarks can be told apart. */
+function PageTitle() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const [courseId, slug] = pathname.split('/').filter(Boolean)
+    const course = courses.find((c) => c.id === courseId)
+    const lesson = course && slug ? getLesson(course.id, slug) : undefined
+    document.title = lesson ? `${lesson.title} · ${course!.title}` : course ? `${course.title} · Study` : pathname === '/connections' ? 'Connections · Study' : 'Study'
+  }, [pathname])
+  return null
+}
+
 function ScrollManager() {
   const { key } = useLocation()
   const navType = useNavigationType()
@@ -73,6 +86,7 @@ export default function App() {
   return (
     <ProgressProvider>
       <ScrollManager />
+      <PageTitle />
       <TopBar />
       <Routes>
         <Route path="/" element={<Home />} />
