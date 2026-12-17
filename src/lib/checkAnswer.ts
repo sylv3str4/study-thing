@@ -26,7 +26,25 @@ export function toleranceFor(input: string): number {
 
 /** Drops a leading "y =", "f(x) =" or "v =" so students can write the answer the way the problem phrases it. */
 const stripName = (input: string) => input.replace(/^\s*[a-zA-Z]\w*(\([^()]*\))?\s*=(?!=)/, '')
-const errorOf = (e: unknown) => (e instanceof Error ? e.message : String(e))
+/** mathjs parser messages, rewritten for a student: what's wrong and how to fix it, never a character position. */
+const PLAIN: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
+  [/^(Parenthesis \) expected|End of matrix \] expected)/, "A bracket isn't closed. Check your ( ) and [ ]."],
+  [/^Unexpected operator [)\]]/, 'There is an extra closing bracket.'],
+  [/^Unexpected operator ,/, 'To give several values, put them in brackets: [a, b].'],
+  [/^Unexpected end of expression/, 'The answer looks unfinished. Something is missing at the end.'],
+  [/^Value expected/, 'Two operators in a row. Something is missing between them.'],
+  [/^(Column )?[Dd]imension(s)? mismatch/, 'Every row needs the same number of entries.'],
+  [/^Undefined symbol (\w+)/, (m) => `Unknown name ${m[1]}. Use numbers and functions like sqrt(), pi, e.`],
+  [/\(char \d+\)$/, "Couldn't read that. Check it against the format under the answer box."],
+]
+function errorOf(e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e)
+  for (const [re, plain] of PLAIN) {
+    const m = msg.match(re)
+    if (m) return typeof plain === 'string' ? plain : plain(m)
+  }
+  return msg
+}
 
 function toNumber(v: unknown): number {
   if (typeof v === 'number' && Number.isFinite(v)) return v
@@ -55,7 +73,7 @@ export function compileExpr(src: string): EvalFunction {
     .filter((n) => n.type === 'SymbolNode' && !(n as unknown as { name: string }).name.match(/^x$/))
     .map((n) => (n as unknown as { name: string }).name)
     .filter((name) => !(name in math) || typeof (math as unknown as Record<string, unknown>)[name] === 'undefined')
-  if (unknown.length) throw new Error(`Unknown symbol: ${unknown[0]} (use x as the variable)`)
+  if (unknown.length) throw new Error(`Unknown name ${unknown[0]}. Use x as the variable.`)
   return node.compile()
 }
 
@@ -105,7 +123,14 @@ export function checkAnswer(input: string, answer: string, type: AnswerType): Ch
     if (type === 'number') return { ok: close(toNumber(evalConstant(input)), toNumber(evalConstant(answer))) }
     const a = toArray(evalConstant(input), type)
     const b = toArray(evalConstant(answer), type)
-    if (a.size.join('x') !== b.size.join('x')) return { ok: false, error: `Expected size ${b.size.join('×')}, got ${a.size.join('×')}` }
+    if (a.size.join('x') !== b.size.join('x'))
+      return {
+        ok: false,
+        error:
+          type === 'vector'
+            ? `This needs ${b.size[0]} entries; you gave ${a.size[0]}.`
+            : `This needs a ${b.size.join('×')} matrix; you gave ${a.size.join('×')}.`,
+      }
     return { ok: a.flat.every((v, i) => close(v, b.flat[i])) }
   } catch (e) {
     return { ok: false, error: errorOf(e) }

@@ -90,3 +90,10 @@ test('a problem tried but not solved says so on a revisit', () => {
   setup(<Problem id="p1" answer="4" type="number">Q</Problem>, new Map([['p1', 'attempted']]))
   expect(screen.getByText('Tried, not solved yet')).toBeInTheDocument()
 })
+
+test('the answer box explains its format, tied to the input for screen readers', () => {
+  setup(<Problem id="p1" answer="[1,2]" type="vector">Q</Problem>)
+  const input = screen.getByLabelText('Your answer')
+  expect(input).toHaveAccessibleDescription(/Put entries in brackets: \[1, -2\]/)
+  expect(input).not.toHaveAttribute('placeholder')
+})

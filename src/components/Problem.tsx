@@ -19,6 +19,14 @@ function preview(input: string): string | null {
   }
 }
 
+/** The answer format, shown under every box: examples of the syntax, never values that could pass for an answer. */
+const FORMAT: Record<AnswerType, string> = {
+  number: 'A number or expression: 3/4, 0.75, sqrt(2), pi/3, e^2.',
+  expr: 'An expression in x: 2x cos(x^2), sqrt(x), e^x, ln(x).',
+  vector: 'Put entries in brackets: [1, -2] or [1/2, sqrt(3)].',
+  matrix: 'Rows in brackets, separated by ; like [1, 2; 3, 4].',
+}
+
 /** Worked solution, written as a child of <Problem> so it gets normal markdown and LaTeX. */
 export function Solution({ children }: { children?: ReactNode }) {
   return <>{children}</>
@@ -71,9 +79,12 @@ export default function Problem({ id, answer = '', type = 'expr', solution: solu
             }}
             autoComplete="off"
             spellCheck={false}
-            placeholder={type === 'matrix' ? '[1,2;3,4]' : type === 'vector' ? '[1,2]' : type === 'number' ? '3/4' : '2x cos(x^2)'}
+            aria-describedby={`${inputId}-format`}
           />
           <button type="submit">Check</button>
+          <p id={`${inputId}-format`} className="format">
+            {FORMAT[type]}
+          </p>
           {tex && (
             <span className="preview" aria-hidden="true">
               <Tex tex={tex} />

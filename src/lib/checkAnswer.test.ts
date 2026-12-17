@@ -115,3 +115,30 @@ describe('typed decimal precision is relative', () => {
     expect(checkAnswer('0.101', '0.1005', 'number').ok).toBe(true) // rounding up at 3 figures
   })
 })
+
+describe('plain-language errors', () => {
+  const err = (input: string, answer: string, type: 'number' | 'expr' | 'vector' | 'matrix') => checkAnswer(input, answer, type).error
+  it('explains unclosed and stray brackets', () => {
+    expect(err('(1+2', '3', 'number')).toBe("A bracket isn't closed. Check your ( ) and [ ].")
+    expect(err('[1,2', '[1,2]', 'vector')).toBe("A bracket isn't closed. Check your ( ) and [ ].")
+    expect(err('1)', '1', 'number')).toBe('There is an extra closing bracket.')
+  })
+  it('explains a list without brackets', () => {
+    expect(err('5/19, 5/21', '[5/19,5/21]', 'vector')).toBe('To give several values, put them in brackets: [a, b].')
+  })
+  it('explains an unfinished expression', () => {
+    expect(err('1+', '1', 'number')).toBe('The answer looks unfinished. Something is missing at the end.')
+    expect(err('2 +* 3', '5', 'number')).toBe('Two operators in a row. Something is missing between them.')
+  })
+  it('explains wrong sizes and ragged rows', () => {
+    expect(err('[1]', '[1,2]', 'vector')).toBe('This needs 2 entries; you gave 1.')
+    expect(err('[1,2;3,4;5,6]', '[1,2;3,4]', 'matrix')).toBe('This needs a 2×2 matrix; you gave 3×2.')
+    expect(err('[1,2;3]', '[1,2;3,4]', 'matrix')).toBe('Every row needs the same number of entries.')
+  })
+  it('explains unknown names in a number answer', () => {
+    expect(err('y+1', '2', 'number')).toBe("Unknown name y. Use numbers and functions like sqrt(), pi, e.")
+  })
+  it('never shows the parser position', () => {
+    expect(err('1 2 3', '1', 'number')).not.toMatch(/char/)
+  })
+})
