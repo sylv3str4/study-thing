@@ -44,7 +44,7 @@ function Halfspace({ a, b: b0 }: { a: V2; b: number }) {
         )
       }
     >
-      <Mafs height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {ok && (
           <>
@@ -94,7 +94,7 @@ function Quadratic({ H, c, descentMode }: { H: M2; c: V2; descentMode: boolean }
         </>
       }
     >
-      <Mafs height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {pd &&
           levels.map((k) => {

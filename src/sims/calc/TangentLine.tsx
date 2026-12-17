@@ -27,7 +27,7 @@ export default function TangentLine({ fn = 'x^2', x0 = 1, mode = 'secant' }: Pro
         controls={xSlider('x₀')}
         readout={<>at x₀ = {fmt(a)}: f(x₀) = {fmt(ya)}, slope f′(x₀) ≈ {fmt(slope)} (purple curve = f′)</>}
       >
-        <Mafs height={320} viewBox={view}>
+        <Mafs pan={false} height={320} viewBox={view}>
           <Coordinates.Cartesian />
           <Plot.OfX y={f} />
           <Plot.OfX y={(x) => deriv(f, x)} color="#6b3fa0" />
@@ -52,7 +52,7 @@ export default function TangentLine({ fn = 'x^2', x0 = 1, mode = 'secant' }: Pro
         controls={xSlider('x')}
         readout={<>at x = {fmt(x)}: L(x) = {fmt(L)}, f(x) = {fmt(fx)}, error |f(x) − L(x)| = {fmt(Math.abs(fx - L))}</>}
       >
-        <Mafs height={320} viewBox={view}>
+        <Mafs pan={false} height={320} viewBox={view}>
           <Coordinates.Cartesian />
           <Plot.OfX y={f} />
           {Number.isFinite(slope) && <Line.PointSlope point={[x0, y0]} slope={slope} color="#1b7f3b" />}
@@ -74,7 +74,7 @@ export default function TangentLine({ fn = 'x^2', x0 = 1, mode = 'secant' }: Pro
       controls={<Slider label="h" value={h} min={0.01} max={2} onChange={setH} />}
       readout={<>secant slope = {fmt(secant)} · tangent slope f′({x0}) ≈ {fmt(tangent)}</>}
     >
-      <Mafs height={320} viewBox={{ x: [x0 - 3, x0 + 3], y: [y0 - 3, y0 + 3] }}>
+      <Mafs pan={false} height={320} viewBox={{ x: [x0 - 3, x0 + 3], y: [y0 - 3, y0 + 3] }}>
         <Coordinates.Cartesian />
         <Plot.OfX y={f} />
         <Line.PointSlope point={[x0, y0]} slope={tangent} color="#1b7f3b" />

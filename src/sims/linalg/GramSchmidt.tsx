@@ -54,7 +54,7 @@ function Inner({ a1: a10, a2: a20 }: { a1: V2; a2: V2 }) {
         )
       }
     >
-      <Mafs height={360} viewBox={{ x: [-5, 5], y: [-5, 5] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-5, 5], y: [-5, 5] }}>
         <Coordinates.Cartesian subdivisions={false} />
         <Circle center={[0, 0]} radius={1} color="#999" fillOpacity={0} />
         <Vector tip={a1} color={C1} opacity={step >= 1 ? 0.4 : 1} />

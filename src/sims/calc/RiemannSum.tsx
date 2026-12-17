@@ -50,7 +50,7 @@ export default function RiemannSum({ fn = 'x^2', a = 0, b = 1, exact }: { fn?: s
         </>
       }
     >
-      <Mafs height={320} viewBox={{ x: [a - pad, b + pad], y: [yMin - 0.1 * (yMax - yMin + 1), yMax + 0.1 * (yMax - yMin + 1)] }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={320} viewBox={{ x: [a - pad, b + pad], y: [yMin - 0.1 * (yMax - yMin + 1), yMax + 0.1 * (yMax - yMin + 1)] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {Array.from({ length: n }, (_, i) => {
           const x = a + i * dx

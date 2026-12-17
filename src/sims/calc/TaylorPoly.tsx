@@ -41,7 +41,7 @@ export default function TaylorPoly({ fn = 'cos(x)', a: a0 = 0, nMax = 10, mode =
         )
       }
     >
-      <Mafs height={320} viewBox={{ x: [xl, xr], y: [yMin, yMax] }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={320} viewBox={{ x: [xl, xr], y: [yMin, yMax] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {R != null && Number.isFinite(R) && <Polygon points={[[a - R, yMin], [a + R, yMin], [a + R, yMax], [a - R, yMax]]} color="#1b7f3b" fillOpacity={0.08} weight={0} />}
         <Plot.OfX y={f} color="#2457c5" />

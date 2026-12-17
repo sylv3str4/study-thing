@@ -45,7 +45,7 @@ export default function PCACloud({ points, outlier = false }: Props) {
         )
       }
     >
-      <Mafs height={360} viewBox={{ x: [-5, 6], y: [-5, 5] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-5, 6], y: [-5, 5] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {P && (
           <>

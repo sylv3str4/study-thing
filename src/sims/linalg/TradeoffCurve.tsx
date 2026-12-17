@@ -31,7 +31,7 @@ export default function TradeoffCurve({ p = [2, 4], q = [0, 0] }: Props) {
     >
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Mafs height={300} viewBox={{ x: [x0, x1], y: [y0, y1] }} preserveAspectRatio={false}>
+          <Mafs pan={false} height={300} viewBox={{ x: [x0, x1], y: [y0, y1] }} preserveAspectRatio={false}>
             <Coordinates.Cartesian subdivisions={false} />
             <Plot.Parametric xy={(t) => xhat(p, q, lam(t))} domain={[-2, 2]} color="#999" />
             <Point x={p[0]} y={p[1]} color="#2457c5" />
@@ -43,7 +43,7 @@ export default function TradeoffCurve({ p = [2, 4], q = [0, 0] }: Props) {
           </Mafs>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Mafs height={300} viewBox={{ x: [0, 1.1 * D], y: [0, 1.1 * D] }} preserveAspectRatio={false}>
+          <Mafs pan={false} height={300} viewBox={{ x: [0, 1.1 * D], y: [0, 1.1 * D] }} preserveAspectRatio={false}>
             <Coordinates.Cartesian subdivisions={false} />
             <Plot.Parametric xy={(t) => objectives(p, q, lam(t))} domain={[-2, 2]} color="#6b3fa0" />
             <Point x={j1} y={j2} color="#a33b1b" />

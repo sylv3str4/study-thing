@@ -47,7 +47,7 @@ export default function SlopeField({ F: src = 'y', x0 = 0, y0 = 1, exact }: { F?
         </>
       }
     >
-      <Mafs height={360} viewBox={{ x: [xl, xr], y: [yl, yr] }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={360} viewBox={{ x: [xl, xr], y: [yl, yr] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {segs}
         {ex && <Plot.OfX y={clipFn(ex, yl, yr)} color="#1b7f3b" />}

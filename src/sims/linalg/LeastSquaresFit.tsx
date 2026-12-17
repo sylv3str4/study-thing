@@ -62,7 +62,7 @@ export default function LeastSquaresFit({ points = DEFAULT, degree = 1, controls
         )
       }
     >
-      <Mafs height={360} viewBox={{ x: [-5, 5], y: [-4, 4] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-5, 5], y: [-4, 4] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {theta && <Plot.OfX y={(x) => polyval(theta, x)} color="#6b3fa0" />}
         {theta && pts.map((p, i) => <Line.Segment key={`r${i}`} point1={p} point2={[p[0], polyval(theta, p[0])]} color="#999" style="dashed" />)}

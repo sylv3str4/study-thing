@@ -25,7 +25,7 @@ export default function FunctionPlayground({ fn = 'x^2', mode = 'plain' }: Props
         ))}
         readout={<>g(x) = a·f(b(x − c)) + d = {fmt(a)}·f({fmt(b)}(x − {fmt(c)})) + {fmt(d)}</>}
       >
-        <Mafs height={320} viewBox={VIEW}>
+        <Mafs pan={false} height={320} viewBox={VIEW}>
           <Coordinates.Cartesian />
           <Plot.OfX y={f} color="#999" style="dashed" />
           <Plot.OfX y={g} color="#2457c5" />
@@ -48,7 +48,7 @@ export default function FunctionPlayground({ fn = 'x^2', mode = 'plain' }: Props
           </>
         }
       >
-        <Mafs height={320} viewBox={VIEW}>
+        <Mafs pan={false} height={320} viewBox={VIEW}>
           <Coordinates.Cartesian />
           <Line.ThroughPoints point1={[0, 0]} point2={[1, 1]} color="#999" style="dashed" />
           <Plot.OfX y={f} color="#2457c5" />
@@ -72,7 +72,7 @@ export default function FunctionPlayground({ fn = 'x^2', mode = 'plain' }: Props
         </>
       }
     >
-      <Mafs height={320} viewBox={VIEW}>
+      <Mafs pan={false} height={320} viewBox={VIEW}>
         <Coordinates.Cartesian />
         <Plot.OfX y={(x) => f(-x)} color="#1b7f3b" style="dashed" />
         <Plot.OfX y={(x) => -f(-x)} color="#6b3fa0" style="dashed" />

@@ -39,7 +39,7 @@ export default function NewtonMethod({ fn = 'x^2-2', x1 = 1 }: { fn?: string; x1
         </>
       }
     >
-      <Mafs height={320} viewBox={{ x: [x1 - 4, x1 + 4], y: yRange(f, x1 - 4, x1 + 4) }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={320} viewBox={{ x: [x1 - 4, x1 + 4], y: yRange(f, x1 - 4, x1 + 4) }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         <Plot.OfX y={f} />
         {xs.slice(0, -1).map((x, i) => (

@@ -60,7 +60,7 @@ export default function MatrixTransform({ matrix = [[1, 1], [0, 1]], show = [] }
         </>
       }
     >
-      <Mafs height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {grid.map((k) => seg([k, -6], [k, 6], `v${k}`))}
         {grid.map((k) => seg([-6, k], [6, k], `h${k}`))}

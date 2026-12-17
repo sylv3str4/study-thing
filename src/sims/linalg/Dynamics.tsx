@@ -68,7 +68,7 @@ export default function Dynamics({ preset, A, mode = 'discrete' }: Props) {
         </>
       }
     >
-      <Mafs height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {eigLines.map((p, i) => <Line.ThroughPoints key={i} point1={[0, 0]} point2={p.vector} color="#6b3fa0" style="dashed" />)}
         {finite.length > 1 && <Polyline points={finite} color="#2457c5" />}

@@ -41,7 +41,7 @@ function Inner({ a0, b0, mode }: { a0: V2; b0: V2; mode: 'span' | 'coords' }) {
         </>
       }
     >
-      <Mafs height={360} viewBox={{ x: [-5, 5], y: [-5, 5] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-5, 5], y: [-5, 5] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {mode === 'span' && ind && <Polygon points={[[-50, -50], [50, -50], [50, 50], [-50, 50]]} color="#1b7f3b" fillOpacity={0.12} weight={0} />}
         {mode === 'span' && !ind && norm(dir) >= 1e-9 && <Line.ThroughPoints point1={[0, 0]} point2={dir} color="#1b7f3b" weight={4} />}

@@ -36,7 +36,7 @@ export default function Accumulation({ fn = 'x^2', a = 0, tail = false }: Props)
         controls={<Slider label="t" value={logT} min={0.01} max={4} step={0.01} onChange={setLogT} format={(v) => fmt(a + 10 ** v - 1, 2)} />}
         readout={<>∫ from {a} to t = {fmt(t, 2)} of f = {fmt(gt, 6)}</>}
       >
-        <Mafs key={logT} height={280} viewBox={{ x: [a, t], y: [Math.min(0, ...gy) - 0.1, Math.max(0.1, ...gy) * 1.15] }} preserveAspectRatio={false}>
+        <Mafs pan={false} key={logT} height={280} viewBox={{ x: [a, t], y: [Math.min(0, ...gy) - 0.1, Math.max(0.1, ...gy) * 1.15] }} preserveAspectRatio={false}>
           <Coordinates.Cartesian />
           {G.length > 1 && <Polyline points={G} color="#2457c5" />}
           {Number.isFinite(gt) && <Point x={t} y={gt} color="#a33b1b" />}
@@ -56,13 +56,13 @@ export default function Accumulation({ fn = 'x^2', a = 0, tail = false }: Props)
       controls={<Slider label="x" value={x} min={lo} max={hi} step={0.01} onChange={setX} />}
       readout={<>g({fmt(x)}) = {fmt(gx)} · slope of g there ≈ {fmt(gPrime)} · f({fmt(x)}) = {fmt(fx)}, so g′ = f</>}
     >
-      <Mafs height={220} viewBox={{ x: [lo, hi], y: yRange(f, lo, hi, [0]) }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={220} viewBox={{ x: [lo, hi], y: yRange(f, lo, hi, [0]) }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {shade.length > 2 && <Polygon points={shade} color="#2457c5" fillOpacity={0.25} strokeOpacity={0} />}
         <Plot.OfX y={f} />
         {Number.isFinite(fx) && <Point x={x} y={fx} />}
       </Mafs>
-      <Mafs height={220} viewBox={{ x: [lo, hi], y: yRange((s) => gs[Math.round(((s - lo) / (hi - lo)) * 200)], lo, hi, [0]) }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={220} viewBox={{ x: [lo, hi], y: yRange((s) => gs[Math.round(((s - lo) / (hi - lo)) * 200)], lo, hi, [0]) }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         <Polyline points={finitePts(xs, gs)} color="#6b3fa0" />
         {Number.isFinite(gx) && Number.isFinite(gPrime) && <Line.PointSlope point={[x, gx]} slope={gPrime} color="#1b7f3b" />}

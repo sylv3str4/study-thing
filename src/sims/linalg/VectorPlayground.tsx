@@ -58,7 +58,7 @@ function Playground({ x0, y0, show }: { x0: V2; y0: V2; show: Show[] }) {
         </>
       }
     >
-      <Mafs height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {show.includes('sum') && (
           <>

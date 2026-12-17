@@ -75,7 +75,7 @@ export default function AreaBetween({ f: fSrc = 'x', g: gSrc = 'x^2', a = 0, b =
       controls={mode === 'arc' ? <Slider label="n (segments)" value={n} min={1} max={64} step={1} onChange={setN} format={String} /> : undefined}
       readout={readout}
     >
-      <Mafs height={320} viewBox={{ x: [Math.min(a - padX, mode === 'shell' ? -padX : a), b + padX], y: [yMin - padY, yMax + padY] }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={320} viewBox={{ x: [Math.min(a - padX, mode === 'shell' ? -padX : a), b + padX], y: [yMin - padY, yMax + padY] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {overlay}
         <Plot.OfX y={f} color="#2457c5" />

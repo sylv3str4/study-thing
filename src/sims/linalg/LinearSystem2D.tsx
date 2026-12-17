@@ -61,7 +61,7 @@ function Inner({ A: A0, y: y0, mode }: { A: M2; y: V2; mode: 'rows' | 'columns' 
           </>
         }
       >
-        <Mafs height={360} viewBox={view}>
+        <Mafs pan={false} height={360} viewBox={view}>
           <Coordinates.Cartesian subdivisions={false} />
           {line(rows[0], ys[0], C1, 0)}
           {line(rows[1], ys[1], C2, 1)}
@@ -106,7 +106,7 @@ function Inner({ A: A0, y: y0, mode }: { A: M2; y: V2; mode: 'rows' | 'columns' 
         </>
       }
     >
-      <Mafs height={360} viewBox={view}>
+      <Mafs pan={false} height={360} viewBox={view}>
         <Coordinates.Cartesian subdivisions={false} />
         <Vector tip={a1} color={C1} opacity={0.5} />
         <Vector tip={a2} color={C2} opacity={0.5} />

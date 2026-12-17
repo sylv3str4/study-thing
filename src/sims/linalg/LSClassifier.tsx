@@ -52,7 +52,7 @@ export default function LSClassifier({ points = DEFAULT }: Props) {
     >
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Mafs height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
+          <Mafs pan={false} height={360} viewBox={{ x: [-4, 4], y: [-4, 4] }}>
             <Coordinates.Cartesian subdivisions={false} />
             {theta && Math.abs(theta[2]) > 1e-9 && <Plot.OfX y={(x) => (alpha - theta[0] - theta[1] * x) / theta[2]} color="#6b3fa0" />}
             {theta && Math.abs(theta[2]) <= 1e-9 && Math.abs(theta[1]) > 1e-9 && (

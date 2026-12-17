@@ -35,7 +35,7 @@ export default function ConstrainedLS({ c = [1, 1], d = 2, b = [1, 3] }: Props) 
         )
       }
     >
-      <Mafs height={360} viewBox={{ x: [-5, 5], y: [-5, 5] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-5, 5], y: [-5, 5] }}>
         <Coordinates.Cartesian subdivisions={false} />
         {'x' in r && (
           <>

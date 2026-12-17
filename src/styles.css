@@ -58,6 +58,9 @@ button:active { transform: scale(0.97); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Light Mafs theme to match the page (Mafs defaults to black). */
 .MafsView {
+  /* Mafs sets touch-action: none, so a swipe that starts on a plot never scrolls the page. Plots do not pan
+     (every Mafs plot sets pan to false); touches that start on a draggable point are cancelled in SimFrame (Slider.tsx). */
+  touch-action: manipulation;
   --mafs-bg: #ffffff;
   --mafs-fg: #1d1d1f;
   --mafs-origin-color: #1d1d1f;

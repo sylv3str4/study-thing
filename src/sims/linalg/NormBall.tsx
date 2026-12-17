@@ -40,7 +40,7 @@ function VectorMode() {
         </>
       }
     >
-      <Mafs height={360} viewBox={{ x: [-2, 2], y: [-2, 2] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-2, 2], y: [-2, 2] }}>
         <Coordinates.Cartesian subdivisions={false} />
         <Plot.Parametric xy={(t) => ballPoint(t, p)} domain={[0, 2 * Math.PI]} color={C1} minSamplingDepth={10} />
         <Vector tip={x} color={C2} />
@@ -72,7 +72,7 @@ function MatrixMode({ A }: { A: M2 }) {
         </>
       }
     >
-      <Mafs height={360} viewBox={{ x: [-r, r], y: [-r, r] }}>
+      <Mafs pan={false} height={360} viewBox={{ x: [-r, r], y: [-r, r] }}>
         <Coordinates.Cartesian subdivisions={false} />
         <Plot.Parametric xy={(t) => ballPoint(t, p)} domain={[0, 2 * Math.PI]} color={C1} minSamplingDepth={10} />
         <Plot.Parametric xy={(t) => apply(A, ballPoint(t, p))} domain={[0, 2 * Math.PI]} color={C2} minSamplingDepth={10} />

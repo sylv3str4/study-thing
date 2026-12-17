@@ -52,7 +52,7 @@ export default function CriticalPoints({ fn = 'x^3-3x' }: { fn?: string }) {
         </>
       }
     >
-      <Mafs height={300} viewBox={{ x: [LO, HI], y: yRange(f, LO, HI, special.map((p) => p.y)) }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={300} viewBox={{ x: [LO, HI], y: yRange(f, LO, HI, special.map((p) => p.y)) }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         <Plot.OfX y={f} />
         {cp.maxima.map((p, i) => <Point key={`M${i}`} x={p.x} y={p.y} color="#a33b1b" />)}

@@ -24,7 +24,7 @@ export default function LimitZoom({ fn = 'sin(x)/x', a = 0, L = 1 }: { fn?: stri
       }
       readout={delta == null ? <>No δ works for this ε, so L = {L} is not the limit.</> : <>For ε = {fmt(eps)}, δ ≈ {fmt(delta)} works.</>}
     >
-      <Mafs key={zoom} height={320} viewBox={{ x: [a - w, a + w], y: [L - w, L + w] }}>
+      <Mafs pan={false} key={zoom} height={320} viewBox={{ x: [a - w, a + w], y: [L - w, L + w] }}>
         <Coordinates.Cartesian />
         {band(a - 10 * w, a + 10 * w, L - eps, L + eps, '#1b7f3b')}
         {delta != null && band(a - delta, a + delta, L - 10 * w, L + 10 * w, '#2457c5')}

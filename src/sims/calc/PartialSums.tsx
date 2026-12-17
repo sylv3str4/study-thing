@@ -32,7 +32,7 @@ export default function PartialSums({ term = '1/(n*(n+1))', compare, limit }: { 
         </>
       }
     >
-      <Mafs height={320} viewBox={{ x: [0, N + 1], y: [yMin - padY, yMax + padY] }} preserveAspectRatio={false}>
+      <Mafs pan={false} height={320} viewBox={{ x: [0, N + 1], y: [yMin - padY, yMax + padY] }} preserveAspectRatio={false}>
         <Coordinates.Cartesian />
         {s.terms.map((v, i) =>
           Number.isFinite(v) ? <Polygon key={i} points={[[i + 0.7, 0], [i + 1.3, 0], [i + 1.3, v], [i + 0.7, v]]} color="#2457c5" fillOpacity={0.3} weight={0} /> : null,
