@@ -26,6 +26,7 @@ Learn the actual course material, not a generic textbook version of it. The app 
 - Courses → units → lessons, with week labels.
 - Lessons in MDX: LaTeX (KaTeX), worked examples, `<Connection>` callouts.
 - Problem types: number, expression (checked for equivalence), vector, matrix, and self-checked proofs with revealable solutions.
+- English–Vietnamese dictionary of the terms the lessons use, searchable in either language, each linked to its lesson.
 - 21+ interactive simulations (calculus and linear algebra), driven by sliders and draggable points, with keyboard support.
 - Optional login (Supabase magic link). Lessons can be read without logging in; progress (problems attempted or correct, lessons done) is saved only when logged in.
 

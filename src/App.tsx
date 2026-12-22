@@ -16,6 +16,7 @@ import { courses, getLesson } from './lib/content'
 // stay eager for their title; their sims and problems load with the lesson body (lib/content.ts).
 const Welcome = lazy(() => import('./pages/Welcome'))
 const ConnectionsPage = lazy(() => import('./pages/ConnectionsPage'))
+const DictionaryPage = lazy(() => import('./pages/DictionaryPage'))
 const Login = lazy(() => import('./components/Login'))
 
 export function NotFound() {
@@ -42,7 +43,7 @@ function TopBar() {
           <Mark />
           Study
         </Link>{' '}
-        <Link to="/connections">Connections</Link>
+        <Link to="/connections">Connections</Link> <Link to="/dictionary">Dictionary</Link>
       </nav>
       <div className="topbar-end">
         {supabaseConfigured &&
@@ -70,7 +71,7 @@ function PageTitle() {
     const [courseId, slug] = pathname.split('/').filter(Boolean)
     const course = courses.find((c) => c.id === courseId)
     const lesson = course && slug ? getLesson(course.id, slug) : undefined
-    document.title = lesson ? `${lesson.title} · ${course!.title}` : course ? `${course.title} · Study` : pathname === '/connections' ? 'Connections · Study' : pathname === '/welcome' ? 'Welcome · Study' : 'Study'
+    document.title = lesson ? `${lesson.title} · ${course!.title}` : course ? `${course.title} · Study` : pathname === '/connections' ? 'Connections · Study' : pathname === '/dictionary' ? 'Dictionary · Study' : pathname === '/welcome' ? 'Welcome · Study' : 'Study'
   }, [pathname])
   return null
 }
@@ -127,6 +128,7 @@ export default function App() {
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/login" element={<Login />} />
           <Route path="/connections" element={<ConnectionsPage />} />
+          <Route path="/dictionary" element={<DictionaryPage />} />
           <Route path="/:course" element={<CoursePage />} />
           <Route path="/:course/:slug" element={<LessonPage />} />
           <Route path="*" element={<NotFound />} />
