@@ -87,8 +87,15 @@ export default function ProgressProvider({ client: clientProp, children }: { cli
       statusesRef.current = updated
       setStatuses(updated)
       if (!client || !user) return writeLocal(updated)
-      const { error } = await client.from('progress').upsert({ item_id: itemId, status: next, updated_at: new Date().toISOString() })
-      if (error) setError(`Progress not saved: ${error.message}`)
+      const { error } = await client.from('progress').upsert(
+        { item_id: itemId, status: next, updated_at: new Date().toISOString() },
+        // this tab may not know the item was solved on another device; a wrong attempt must not overwrite that
+        { ignoreDuplicates: next === 'attempted' },
+      )
+      if (!error) return
+      // kept in this browser; the next load merges it into the account
+      writeLocal(readLocal().set(itemId, next))
+      setError(`Progress not synced yet, kept on this device: ${error.message}`)
     },
     [client, user],
   )

@@ -32,15 +32,21 @@ test('loads rows on sign-in and upserts without downgrading', async () => {
   expect(upsert).not.toHaveBeenCalled()
   await act(() => ctx.save('p2', 'attempted'))
   expect(ctx.statuses.get('p2')).toBe('attempted')
-  expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ item_id: 'p2', status: 'attempted' }))
+  // an attempt never overwrites a row another device may have marked solved
+  expect(upsert).toHaveBeenLastCalledWith(expect.objectContaining({ item_id: 'p2', status: 'attempted' }), { ignoreDuplicates: true })
+  await act(() => ctx.save('p2', 'correct'))
+  expect(upsert).toHaveBeenLastCalledWith(expect.objectContaining({ item_id: 'p2', status: 'correct' }), { ignoreDuplicates: false })
 })
 
-test('surfaces save errors', async () => {
+test('surfaces save errors and keeps the progress on this device for the next load', async () => {
+  localStorage.clear()
   const { client } = fakeClient([], { message: 'boom' })
   render(<ProgressProvider client={client}><Probe /></ProgressProvider>)
   await screen.findByText('me@x.com')
   await act(() => ctx.save('p1', 'correct'))
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/boom/))
+  expect(JSON.parse(localStorage.getItem('study-progress')!)).toEqual({ p1: 'correct' })
+  localStorage.clear()
 })
 
 test('without a client, nothing breaks', async () => {

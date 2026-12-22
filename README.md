@@ -17,13 +17,15 @@ The app works without any setup. Without Supabase configured, every lesson, simu
 
 1. Create a project at <https://supabase.com>.
 2. In the dashboard, open **SQL Editor**, paste `supabase/schema.sql`, and run it. It creates the `progress` table with row-level security, so each user sees only their own rows.
-3. Copy `.env.example` to `.env` and fill in the two values from **Project Settings → API**:
+3. Copy `.env.example` to `.env` and fill in the two values from **Project Settings → API Keys** (use the publishable key; never put the secret key here):
    ```
    VITE_SUPABASE_URL=https://<your-project>.supabase.co
-   VITE_SUPABASE_ANON_KEY=<anon public key>
+   VITE_SUPABASE_ANON_KEY=<publishable key, sb_publishable_...>
    ```
 4. Under **Authentication → URL Configuration**, add `http://localhost:5173` to the redirect URLs. When you deploy, also add the deployed URL.
 5. Restart `npm run dev`. Click **Log in**, enter your email, and open the link that arrives.
+
+Supabase's built-in email is for testing: it sends only about 2 emails an hour. Before other people use the app, set up your own SMTP provider in the Supabase auth settings.
 
 Free Supabase projects pause after about a week with no activity. To un-pause one, open its dashboard. No data is lost.
 
