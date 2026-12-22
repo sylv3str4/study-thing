@@ -77,4 +77,5 @@ $|3| + |-4| + |0| = 7$.
 - **Problem ids:** every problem `id` must be unique across all lessons.
 - **Solutions:** put worked solutions in a `<Solution>` child, not in an attribute. MDX reads braces inside attributes as JavaScript, so LaTeX there breaks.
 - **Content test:** `npm test` checks that every `answer` parses as its declared type and that ids are unique.
+- **Dictionary:** new terms go in `src/lib/dictionary.ts`, under the lesson that explains them, as `['eigenvalue', 'giá trị riêng']`. `npm test` checks that the lesson really uses the term. The page is at `/dictionary`.
 - **Course material:** keep source PDFs in `DEV_CONTENTS/`. That folder is git-ignored because it holds copyrighted course material.

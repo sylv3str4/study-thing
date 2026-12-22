@@ -39,6 +39,13 @@ test('connections page is routed', async () => {
   expect(await screen.findByRole('heading', { name: 'Connections between courses', level: 1 })).toBeInTheDocument()
 })
 
+test('dictionary page is routed, titled and linked from the top bar', async () => {
+  at('/dictionary')
+  expect(await screen.findByRole('heading', { name: 'English–Vietnamese dictionary', level: 1 })).toBeInTheDocument()
+  expect(document.title).toBe('Dictionary · Study')
+  expect(screen.getByRole('link', { name: 'Dictionary' })).toHaveAttribute('href', '/dictionary')
+})
+
 test('navigating to another page scrolls to the top', async () => {
   const { fireEvent } = await import('@testing-library/react')
   // Newer browsers return a Promise from scrollTo; React crashes if an effect returns it.
